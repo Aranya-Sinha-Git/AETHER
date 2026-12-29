@@ -1,0 +1,133 @@
+import asyncio
+from pathlib import Path
+import tempfile
+import threading
+import time
+import unittest
+
+from fastapi.testclient import TestClient
+
+from aether.providers import CompletionRequest
+from aether.providers.local import LocalLlamaProvider, MODEL_ID
+from aether.gateway import create_app
+
+
+class FakeLlama:
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.last_call = None
+        self.calls = []
+
+    def create_chat_completion(self, **kwargs):
+        self.last_call = kwargs
+        self.calls.append(kwargs)
+        return {
+            "choices": [{
+                "message": {"role": "assistant", "content": "2 hours"},
+                "finish_reason": "stop",
+            }],
+            "usage": {"prompt_tokens": 37, "completion_tokens": 2, "total_tokens": 39},
+        }
+
+
+class LocalProviderTest(unittest.TestCase):
+    def test_missing_model_is_not_ready_and_gateway_explains_setup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.gguf"
+            provider = LocalLlamaProvider(path, llama_factory=FakeLlama)
+            self.assertFalse(provider.ready)
+            self.assertIn("download_local_model.py", provider.readiness_error)
+            with TestClient(create_app(provider, api_key="key")) as client:
+                ready = client.get("/ready")
+                self.assertEqual(ready.status_code, 503)
+                self.assertEqual(ready.json()["provider"], "unavailable")
+                self.assertIn("download_local_model.py", ready.json()["error"])
+                response = client.post(
+                    "/v1/chat/completions",
+                    headers={"Authorization": "Bearer key"},
+                    json={"model": MODEL_ID, "messages": [{"role": "user", "content": "What is this?"}]},
+                )
+                self.assertEqual(response.status_code, 503)
+                self.assertEqual(response.json()["error"]["category"], "provider_unavailable")
+                self.assertIn("download_local_model.py", response.json()["error"]["message"])
+
+    def test_provider_uses_model_chat_template_and_token_usage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model.gguf"
+            path.write_bytes(b"fake model marker")
+            instances = []
+
+            def factory(**kwargs):
+                model = FakeLlama(**kwargs)
+                instances.append(model)
+                return model
+
+            provider = LocalLlamaProvider(path, llama_factory=factory, n_ctx=2048)
+            request = CompletionRequest(
+                version="v1",
+                system="Use only the supplied handbook excerpt.",
+                question="What is the GPU reservation for students?",
+                temperature=0,
+                max_tokens=32,
+            )
+            result = asyncio.run(provider.complete_chat(request))
+            self.assertTrue(provider.ready)
+            self.assertEqual(provider.model_name, MODEL_ID)
+            self.assertEqual(result.text, "2 hours")
+            with TestClient(create_app(provider, api_key="key")) as client:
+                response = client.post(
+                    "/v1/chat/completions",
+                    headers={"Authorization": "Bearer key"},
+                    json={"model": MODEL_ID, "messages": [{"role": "user", "content": request.question}]},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["model"], MODEL_ID)
+            self.assertEqual((result.prompt_tokens, result.completion_tokens), (37, 2))
+            self.assertEqual(result.finish_reason, "stop")
+            self.assertEqual(instances[0].calls[0]["messages"], [
+                {"role": "system", "content": request.system},
+                {"role": "user", "content": request.question},
+            ])
+            self.assertEqual(instances[0].calls[0]["max_tokens"], 32)
+            self.assertEqual(instances[0].calls[0]["temperature"], 0)
+
+    def test_cancelled_waiter_keeps_native_call_slot_until_worker_finishes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model.gguf"
+            path.write_bytes(b"fake model marker")
+
+            class BlockingLlama(FakeLlama):
+                def __init__(self, **kwargs):
+                    super().__init__(**kwargs)
+                    self.first_started = threading.Event()
+                    self.first_finished = threading.Event()
+                    self.second_entered_after_first = False
+
+                def create_chat_completion(self, **kwargs):
+                    question = kwargs["messages"][-1]["content"]
+                    if question == "first":
+                        self.first_started.set()
+                        time.sleep(0.1)
+                        self.first_finished.set()
+                    else:
+                        self.second_entered_after_first = self.first_finished.is_set()
+                    return super().create_chat_completion(**kwargs)
+
+            model = BlockingLlama()
+            provider = LocalLlamaProvider(path, llama_factory=lambda **_: model)
+
+            async def run():
+                request = lambda question: CompletionRequest("v1", None, question, 0, 8)
+                first = asyncio.create_task(provider.complete_chat(request("first")))
+                self.assertTrue(await asyncio.to_thread(model.first_started.wait, 1))
+                first.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await first
+                await provider.complete_chat(request("second"))
+
+            asyncio.run(run())
+            self.assertTrue(model.second_entered_after_first)
+
+
+if __name__ == "__main__":
+    unittest.main()

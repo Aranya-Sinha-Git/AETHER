@@ -11,7 +11,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; Windows CI run 52520362153 passed | Fixture is synthetic and does not interpret instructions or sample | Complete |
 | T04 | Exact cache and invalidation | T03 | verified | Codex | `f3504cf`: Windows CPU 46/46, CI 52529227557 and independent Gate 1 review passed | Fixture-only cache eligibility | Complete |
 | T05 | Coalescing and first demonstration | T04 | verified | Codex | `f3504cf`: focused races 9/9, CPU 46/46, CI and independent Gate 1 review passed | Two tests retain timing/polling scheduling risk | Complete |
-| T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
+| T06 | Real local inference | T03 | verified | Codex | `t06-inference-evidence.json`; optional CPU runtime and gateway smoke passed, 49/49 CPU suite | Two examples only; 0.5B candidate failed abstention | Complete |
 | T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
 | T09 | Compression | T06 and T07 | pending | — | — | — | Read T09 |

@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from aether.cache import CacheRecordError, fingerprint
 from aether.coalescing import Coalescer, CoalescingOverload
 from aether.cedar import RULES
-from aether.providers import CompletionRequest, CompletionProvider, UnknownQuestion
+from aether.providers import CompletionRequest, CompletionProvider, ProviderUnavailable, UnknownQuestion
 from aether.providers.fixture import FixtureProvider, IncompleteResponse
 
 
@@ -59,6 +59,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
     slots = asyncio.Semaphore(capacity)
     coalescer = Coalescer(max_pending=capacity)
     app.state.coalescer = coalescer
+    configured_model = getattr(provider, 'model_name', 'cedar-fixture') if provider is not None else 'cedar-fixture'
 
     def error(status, category, message, request_id):
         return JSONResponse(status_code=status, content={'error': {'category': category, 'message': message, 'request_id': request_id}}, headers={'X-Aether-Request-Id': request_id})
@@ -106,13 +107,18 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
 
     @app.get('/ready')
     async def ready():
-        return JSONResponse(status_code=200 if provider is not None else 503, content={'provider': 'ready' if provider is not None else 'unavailable', 'cache': 'ready' if cache is not None else 'unavailable', 'compression': 'unavailable'})
+        provider_ready = provider is not None and bool(getattr(provider, 'ready', True))
+        content = {'provider': 'ready' if provider_ready else 'unavailable', 'cache': 'ready' if cache is not None else 'unavailable', 'compression': 'unavailable'}
+        readiness_error = getattr(provider, 'readiness_error', None) if not provider_ready else None
+        if readiness_error:
+            content['error'] = readiness_error
+        return JSONResponse(status_code=200 if provider_ready else 503, content=content)
 
     def respond(rid, result, cache_status, reason, *, upstream):
         usage = {'prompt_tokens': result['prompt_tokens'], 'completion_tokens': result['completion_tokens'],
                  'total_tokens': result['prompt_tokens'] + result['completion_tokens']}
         return JSONResponse(content={'id': rid, 'object': 'chat.completion', 'created': int(time.time()),
-            'model': 'cedar-fixture', 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': result['text']},
+            'model': configured_model, 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': result['text']},
             'finish_reason': result['finish_reason']}], 'usage': usage,
             'aether': {'upstream_usage': usage if upstream else {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0}}},
             headers={'X-Aether-Cache': cache_status, 'X-Aether-Reason': reason, 'X-Aether-Request-Id': rid})
@@ -138,7 +144,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             return error(422, 'unsupported_feature', 'Unsupported request option.', rid)
         if body.get('stream', False) is not False:
             return error(422, 'unsupported_feature', 'Streaming is unavailable.', rid)
-        if body.get('model') != 'cedar-fixture':
+        if body.get('model') != configured_model:
             return error(400, 'invalid_model', 'Unknown model.', rid)
         messages = body.get('messages')
         if not isinstance(messages, list) or not messages:
@@ -158,8 +164,9 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             return error(422, 'unsupported_feature', 'Only off and exact modes are available.', rid)
         if mode == 'exact' and cache is None:
             return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
-        if provider is None:
-            return error(503, 'provider_unavailable', 'Provider unavailable.', rid)
+        if provider is None or not bool(getattr(provider, 'ready', True)):
+            message = getattr(provider, 'readiness_error', None) if provider is not None else None
+            return error(503, 'provider_unavailable', message or 'Provider unavailable.', rid)
         provider_request = CompletionRequest(version, messages[0]['content'] if len(messages) == 2 else None, messages[-1]['content'], temperature, max_tokens)
         # The fixture provider must answer from the same snapshot we fingerprint.
         # Recheck the live source before replay or delivery after slow work.
@@ -263,6 +270,8 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             return error(504, 'provider_timeout', 'Provider timed out.', rid)
         except IncompleteResponse:
             return error(503, 'provider_unavailable', 'Provider returned an incomplete response.', rid)
+        except ProviderUnavailable as exc:
+            return error(503, 'provider_unavailable', str(exc), rid)
         if type(provider) is FixtureProvider and fingerprint(RULES) != corpus_digest:
             return error(503, 'source_changed', 'Source changed before delivery.', rid)
         if not leader:

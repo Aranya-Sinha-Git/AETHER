@@ -1,0 +1,86 @@
+{
+  "ticket": "T06",
+  "environment": {
+    "os": "Windows 11 Home 10.0.26300",
+    "python": "CPython 3.13.6",
+    "runtime": "llama-cpp-python 0.3.38, official Windows CPU wheel",
+    "backend": "CPU; n_gpu_layers=0; context=2048",
+    "cpu": "AMD Ryzen 7 7840HS",
+    "ram_total_gib": 15.3,
+    "free_ram_gib_before_1_5b_trial": 3.29,
+    "gpu_available_but_unused": "NVIDIA GeForce RTX 4060 Laptop, 8 GiB VRAM",
+    "free_disk_gib_before_model_download": 32.3
+  },
+  "inputs": {
+    "evidence_id": "v1.gpu_student",
+    "evidence": "For students, GPU reservation is 2 hours. For staff, it is 6 hours.",
+    "answerable_question": "What is the GPU reservation for students?",
+    "unanswerable_question": "What GPA is required to renew a scholarship?",
+    "unanswerable_expected": "I don't know based on the provided source."
+  },
+  "candidates": [
+    {
+      "model": "Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "license": "Apache-2.0",
+      "file_bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "answerable": {
+        "answer": "For students, GPU reservation is 2 hours.",
+        "prompt_tokens": 74,
+        "completion_tokens": 10,
+        "finish_reason": "stop",
+        "expected_content_observed": true
+      },
+      "unanswerable": {
+        "answer": "To determine the GPA required to renew a scholarship, we need to consider the specific requirements for each group of students and staff. For students, the GPA required to renew a scholarship is 2 hours. For staff, the GPA required to renew a scholarship is 6 hours. Therefore, the GPA required to renew",
+        "prompt_tokens": 75,
+        "completion_tokens": 64,
+        "finish_reason": "length",
+        "expected_content_observed": false
+      },
+      "peak_working_set_mib": 548.1,
+      "peak_pagefile_usage_mib": 814.3,
+      "selection": "Rejected: invented an answer to an unrelated question."
+    },
+    {
+      "model": "Qwen2.5-1.5B-Instruct-GGUF Q4_K_M",
+      "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "license": "Apache-2.0",
+      "file_bytes": 1117320736,
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "answerable": {
+        "answer": "The GPU reservation for students is 2 hours.",
+        "prompt_tokens": 74,
+        "completion_tokens": 10,
+        "finish_reason": "stop",
+        "expected_content_observed": true
+      },
+      "unanswerable": {
+        "answer": "I don't know based on the provided source.",
+        "prompt_tokens": 75,
+        "completion_tokens": 10,
+        "finish_reason": "stop",
+        "expected_content_observed": true
+      },
+      "peak_working_set_mib": 1714.8,
+      "peak_pagefile_usage_mib": 1432.8,
+      "selection": "Selected for the T06 example; these two cases are not a quality benchmark."
+    }
+  ],
+  "gateway_integration": {
+    "ready_status": 200,
+    "completion_status": 200,
+    "model": "qwen2.5-1.5b-instruct-q4_k_m",
+    "answer": "The GPU reservation for students is 2 hours.",
+    "prompt_tokens": 52,
+    "completion_tokens": 10,
+    "total_tokens": 62,
+    "cache_status": "bypass"
+  },
+  "notes": [
+    "The 1.5B weights remain in %LOCALAPPDATA%\\Aether\\models and were not added to the repository.",
+    "Observed peak process memory was within the available system RAM; inference used the CPU wheel and did not use the RTX 4060.",
+    "Token counts come from llama.cpp's model tokenizer. No general answer-quality or performance claim is made."
+  ]
+}

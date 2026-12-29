@@ -8,12 +8,22 @@ class IncompleteResponse(Exception):
 
 
 class FixtureProvider:
+    model_name = 'cedar-fixture'
+
     def __init__(self, *, delay=0.0, incomplete=False):
         if delay < 0:
             raise ValueError('delay must be nonnegative')
         self.delay = delay
         self.incomplete = incomplete
         self.calls = 0
+
+    @property
+    def ready(self) -> bool:
+        return True
+
+    @property
+    def readiness_error(self) -> str | None:
+        return None
 
     async def complete(self, version, rule_id, question_type='direct', *, timeout=None, rules=RULES):
         self.calls += 1

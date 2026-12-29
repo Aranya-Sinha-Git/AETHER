@@ -40,3 +40,28 @@ Gate 1 expiry repair: exact hits and coalesced followers recheck cache authority
 Gate 1 concurrency repair: SQLite cache operations execute in worker threads under the request deadline. A cancelled or timed-out request can leave a worker running briefly; writes carry a monotonic deadline and recheck before publication. A separate SQLite guard file (`<cache-path>.guard`) coordinates cache API readers and writers across processes until a late commit is either accepted or removed. Keep both files together and use the cache API from every process; direct SQL reads and writers that bypass the guard are not supported. Fixture source content is checked again after the final cache validation.
 
 Gate 1 replay authorization: final source, generation and expiry validation run under the publication guard, without inference inside the guard. A concurrent clear waits for that validation to finish; a replay may linearize immediately before an overlapping clear. The final expiry clock check runs after source fingerprinting. Existing cache API calls must use the same guard file.
+
+## Optional real local inference (T06)
+
+The fixture remains the zero-dependency default. The optional `models` extra pins `llama-cpp-python==0.3.38`; on Windows CPython 3.13, install the API and model extras with the prebuilt CPU wheel:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[gateway,models]" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+$modelPath = Join-Path $env:LOCALAPPDATA "Aether\models\qwen2.5-1.5b-instruct-q4_k_m.gguf"
+.\.venv\Scripts\python.exe scripts\download_local_model.py --variant 1.5b $modelPath
+$env:AETHER_MODEL_PATH = $modelPath
+.\.venv\Scripts\python.exe scripts\demo_local_inference.py
+```
+
+Set `AETHER_API_KEY` in the local shell before serving; the example process listens only on loopback:
+
+```powershell
+$env:AETHER_API_KEY = "<locally configured secret>"
+.\.venv\Scripts\python.exe scripts\serve_local.py
+```
+
+Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` and send full source evidence in the optional system message. `AETHER_PORT` defaults to 8000. `/ready` reports model file or runtime setup failures, and the inference provider is not eligible for exact cache reuse.
+
+T06 uses [Qwen/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) at revision `91cad51170dc346986eccefdc2dd33a9da36ead9`, file `qwen2.5-1.5b-instruct-q4_k_m.gguf` (1,117,320,736 bytes, SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`). The model card declares Apache-2.0. llama.cpp reads the model's embedded tokenizer and chat template; AETHER forwards the resulting tokenizer usage counts. The downloader verifies size and hash, refuses to overwrite a different existing file, and defaults to `%LOCALAPPDATA%\Aether\models`; weights stay outside the repository. The inspected Windows 11 laptop has 15.3 GiB RAM (3.3 GiB free immediately before the 1.5B model download), an RTX 4060 with 8 GiB VRAM, and about 32 GiB free on C:. This setup uses the [official llama-cpp-python CPU wheel](https://github.com/abetlen/llama-cpp-python) and does not claim GPU inference. The smaller 0.5B variant (491,400,032 bytes, Apache-2.0) was tested first; it answered the supported question but invented an answer for an unrelated GPA question. The 1.5B variant passed the same two examples; raw output and memory observations are in [t06-inference-evidence.json](../project/t06-inference-evidence.json). This is a small smoke demonstration, not a quality benchmark.
+
+`LocalLlamaProvider` eagerly loads the configured GGUF and reports a missing file or runtime through `/ready` and 503 responses with setup guidance. It uses a 2,048-token context by default and serializes calls to its llama.cpp context. Run the demo with the full versioned Cedar GPU reservation passage as system evidence plus one unrelated unanswerable question. Its output includes generated text, expected-content checks, tokenizer-reported prompt/completion token counts, finish reason, and Windows peak working-set/process pagefile memory. These two examples are a smoke demonstration, not a quality benchmark. The local provider is cache-ineligible; use `X-Aether-Mode: off` for its HTTP endpoint.

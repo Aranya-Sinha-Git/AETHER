@@ -49,3 +49,7 @@ Use a separate SQLite guard file to serialize cache API readers and writers acro
 ## D15 - 2026-12-29 - Guarded replay authorization
 
 Combine the final source check with authoritative generation and expiry validation under the existing SQLite publication guard. The final clock check follows the source fingerprint; an overlapping scope clear waits, so a replay can linearize before that clear. Inference never runs under the guard. Tests synchronize leader and follower explicitly rather than assuming event-loop scheduling order. Hosted CI and independent review remain necessary.
+
+## D16 - 2026-12-29 - Optional local inference
+
+Keep `llama-cpp-python==0.3.38` and the Apache-2.0 Qwen2.5-1.5B Q4_K_M model optional so the fixture-only CPU install remains independent of model downloads and GPU libraries. Pin the GGUF repository revision and verify its SHA-256 outside the checkout. Use the model's built-in tokenizer and chat template for measured token counts. The 0.5B candidate failed the unanswerable demonstration by inventing facts; the 1.5B candidate answered the evidence-backed question and abstained on that near-miss, but two examples do not establish general quality. Inference uses CPU, returns no cache hits, and serializes native work; a timed-out waiter cannot release the model's call slot until its worker finishes.

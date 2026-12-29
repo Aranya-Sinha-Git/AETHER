@@ -25,5 +25,17 @@ class UnknownQuestion(Exception):
     """The synthetic fixture has no answer for this question."""
 
 
+class ProviderUnavailable(Exception):
+    """A configured completion provider cannot currently serve requests."""
+
+
 class CompletionProvider(Protocol):
+    model_name: str
+
+    @property
+    def ready(self) -> bool: ...
+
+    @property
+    def readiness_error(self) -> str | None: ...
+
     async def complete_chat(self, request: CompletionRequest) -> CompletionResult: ...
