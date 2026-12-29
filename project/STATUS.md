@@ -15,7 +15,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T07 | CPU search oracle | T04 | verified | Codex | `3161fd2`; focused retrieval 11/11, full CPU 60/60, real pinned model in `project/t07-embedding-evidence.json`; Windows CI 52569705159 passed and remote SHA matched | T08 must enforce protected-fact mismatches; cosine is only candidate ranking | Complete |
 | T08 | Verified reuse | T05 and T07 | verified | Codex | `c979c29`; Windows CPython 3.13.6: focused 18/18, CPU 78/78, real pinned NLI dev run accepted 4/15; CI run 52576661077 passed; see `t08-verification-evidence.json` and `t08-gateway-demo.json` | Local provider cache eligibility was deferred to T10 and is now implemented | Complete |
 | T09 | Compression | T06 and T07 | verified | Codex | `b62cd30`: focused 8/8, local-provider 4/4, CPU 87/87; fresh `.[dev,compression]` install and CPU 87/87; real Qwen/MiniLM evidence; Windows CI 52586648593 passed and remote SHA matched | Two public curated examples only | Complete |
-| T10 | End-to-end application demo | T05, T08 and T09 | active | Codex | Local Windows 11 / CPython 3.13.6: CPU suite 96/96; all 10 real-demo checks passed; evidence in `t10-end-to-end-evidence.json`: exact/semantic, role, user/version, 721→292 tokens, prompt-count agreement, and 1/20 concurrent calls | Commit, hosted CI and independent Gate 2 review pending | Push T10, verify CI, then request Gate 2 |
+| T10 | End-to-end application demo | T05, T08 and T09 | verified | Codex | `f863302`: Windows CI 52592928738 passed and remote SHA matched; local CPU 96/96; independent Gate 2 PASS; all 10 real-demo checks in `t10-end-to-end-evidence.json` | One curated local run and small synthetic question set; no held-out quality estimate | Stop after Gate 2; T11 not started |
 | T11 | Eviction study | T05 | pending | — | — | — | Read T11 |
 | T12 | Library HNSW comparison | T07 | pending | — | — | — | Read T12 |
 | T13 | GPU similarity benchmark | T07 | pending | — | — | — | Read T13 |
@@ -24,6 +24,10 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T16 | Interactive public replay | T15 | pending | — | — | — | Read T16 |
 | T17 | Python package and contributor experience | T10 | pending | — | — | — | Read T17 |
 | T18 | Final audit and application link | T15–T17 | pending | — | — | — | Read T18 |
+
+## Gate 2 final review - 2026-12-29
+
+**PASS** for T10 code commit `f863302`. The independent read-only reviewer reran the Windows 11 / CPython 3.13.6 CPU suite (96/96) and `scripts/demo_t10.py` (exit 0, all 10 checks true). Reported evidence matched: exact hit, approved semantic hit, protected-role miss, user/version isolation, full/compressed 721/292 tokens, and one provider call for 20 concurrent identical requests. Reviewer found no gate-blocking cache, source invalidation, compression, protected-fact or evaluation-integrity issue. Windows CI run 52592928738 passed for the same implementation commit. Model quality and compression quality remain limited to curated synthetic Cedar observations; no held-out estimate is claimed. Stop before T11.
 
 
 
