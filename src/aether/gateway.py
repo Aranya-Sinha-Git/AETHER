@@ -171,7 +171,15 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             if cached is not None:
                 if fingerprint(RULES) != corpus_digest:
                     return error(503, 'source_changed', 'Source changed during lookup.', rid)
-                return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
+                try:
+                    current = cache.is_current(scope, key, generation, cached)
+                except (sqlite3.Error, CacheRecordError):
+                    current = False
+                    generation = None
+                if current:
+                    return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
+        deadline = time.monotonic() + timeout
+
         async def generate(*, cache_result=True):
             if slots.locked():
                 raise ProviderOverloaded()
@@ -195,7 +203,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                             'tokenizer': 'fixture-whitespace-v1'}),
                         'question': provider_request.question, 'corpus_digest': corpus_digest,
                         'corpus_version': version, 'model_revision': 'cedar-fixture-v1',
-                        'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started})
+                        'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started}, deadline=deadline)
                 except sqlite3.Error:
                     pass  # Cache outages do not prevent a fresh answer.
             return value, stored
@@ -237,6 +245,11 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         if type(provider) is FixtureProvider and fingerprint(RULES) != corpus_digest:
             return error(503, 'source_changed', 'Source changed before delivery.', rid)
         if not leader:
+            try:
+                if not cache.is_current(scope, key, generation, value):
+                    return error(503, 'expired', 'Shared result is no longer reusable.', rid)
+            except (sqlite3.Error, CacheRecordError):
+                return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
             return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
         reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'

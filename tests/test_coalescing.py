@@ -130,8 +130,10 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_provider_timeout_releases_followers(self):
         with tempfile.TemporaryDirectory() as directory:
-            provider = FixtureProvider(delay=.2)
-            app = create_app(provider, api_key='key', cache=ExactCache(Path(directory) / 'db'), timeout=.03)
+            # Keep the 20/3 delay-to-timeout ratio while allowing hosted Windows
+            # scheduling and SQLite work on the successful retry.
+            provider = FixtureProvider(delay=2)
+            app = create_app(provider, api_key='key', cache=ExactCache(Path(directory) / 'db'), timeout=.3)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
@@ -226,3 +228,46 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([r.status_code for r in results], [200, 200])
                 self.assertEqual(results[1].headers['x-aether-reason'], 'cache_unavailable')
                 self.assertEqual(provider.calls, 2)
+
+    async def test_timed_out_write_does_not_populate_cache(self):
+        import time
+        with tempfile.TemporaryDirectory() as directory:
+            class SlowWriteCache(ExactCache):
+                delay = .3
+                def put_if_current(self, *args, **kwargs):
+                    time.sleep(self.delay)
+                    return super().put_if_current(*args, **kwargs)
+            provider = FixtureProvider(delay=0)
+            cache = SlowWriteCache(Path(directory) / 'db')
+            app = create_app(provider, api_key='key', cache=cache, timeout=.2)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                self.assertEqual((await client.post('/v1/chat/completions', json=body, headers=headers)).status_code, 504)
+                cache.delay = 0
+                retry = await client.post('/v1/chat/completions', json=body, headers=headers)
+                self.assertEqual(retry.status_code, 200)
+                self.assertEqual(retry.headers['x-aether-cache'], 'miss')
+                self.assertEqual(provider.calls, 2)
+
+    async def test_follower_expiring_after_source_recheck_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            now = [0.0]
+            class ClockJumpAfterCheck(ExactCache):
+                checks = 0
+                def is_current(self, *args, **kwargs):
+                    result = super().is_current(*args, **kwargs)
+                    self.checks += 1
+                    if self.checks == 1:
+                        now[0] = 10.0
+                    return result
+            cache = ClockJumpAfterCheck(Path(directory) / 'db', clock=lambda: now[0], ttl=10)
+            provider = FixtureProvider(delay=.05)
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                self.assertEqual([r.status_code for r in results], [200, 503])
+                self.assertEqual(results[1].json()['error']['category'], 'expired')
+                self.assertEqual(provider.calls, 1)

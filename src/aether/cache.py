@@ -107,6 +107,9 @@ class ExactCache:
             record['reuse_count'] += 1
             db.execute('UPDATE entries SET result=? WHERE scope=? AND key=?', (_encode_record(record), scope, key))
             db.commit()
+            # Encoding and the transaction commit may cross the TTL boundary.
+            if row[2] <= self.clock():
+                return None
             return record['result']
 
     def is_current(self, scope, key, generation, expected):
@@ -126,12 +129,12 @@ class ExactCache:
             matches = json.dumps(record['result'], sort_keys=True) == json.dumps(expected, sort_keys=True)
             current = matches and row[2] > self.clock()
             db.commit()
-            return current
+            return current and row[2] > self.clock()
 
-    def put_if_current(self, scope, key, generation, result, *, metadata):
+    def put_if_current(self, scope, key, generation, result, *, metadata, deadline=None):
         with closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
-            if self._generation(db, scope) != generation:
+            if self._generation(db, scope) != generation or (deadline is not None and time.monotonic() >= deadline):
                 db.rollback()
                 return False
             now = self.clock()
@@ -142,7 +145,15 @@ class ExactCache:
             encoded = _encode_record(record)
             db.execute('INSERT OR REPLACE INTO entries VALUES (?, ?, ?, ?, ?)',
                        (scope, key, generation, now + self.ttl, encoded))
+            if deadline is not None and time.monotonic() >= deadline:
+                db.rollback()
+                return False
             db.commit()
+            if deadline is not None and time.monotonic() >= deadline:
+                # Delete only this write if the commit itself consumed the deadline.
+                db.execute('DELETE FROM entries WHERE scope=? AND key=? AND generation=? AND result=?',
+                           (scope, key, generation, encoded))
+                return False
             return True
 
     def clear(self, scope):

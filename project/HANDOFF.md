@@ -1,9 +1,9 @@
 # Current handover
 
-**2026-12-29 - Gate 1 remains blocked.** Repair `6528a9c` was pushed to main and origin matched. Windows CI run 52524155996 failed 1/33: `test_provider_timeout_releases_followers` expected a successful retry but received 504. The cause is not established; do not loosen the assertion or timeout without evidence. The user requested source, expiry and corruption repairs, a sync, and independent Gate 1 review before T06.
+**2026-12-29 - Gate 1 expiry and timeout repairs locally tested; sync and independent review pending.** T01-T05 are on main through `7533a28`; Gate 1 is blocked until a separate read-only review passes. Do not start T06.
 
-The committed repair adds source snapshots, follower generation/expiry validation and corrupt-record fallback. Windows CPython 3.13.6: cache 14/14, coalescing 11/11, full CPU 33/33. Fixture demo: three 20-request runs per mode, exact 1 vs off 20 provider calls, zero failures; raw `project/gate1-repair-demo.json`.
+Cache hits and followers recheck expiry after slow processing and before replay. Cache writes receive a monotonic deadline; a controlled late write no longer populates the cache after a 504. Two prior Windows CI runs failed the timeout-recovery retry. A local 60 ms write under a 30 ms deadline reproduced a 504 and late cache write, but the hosted-run cause is not proven. The synthetic test budget/delay was scaled from 30/200 ms to 300/2000 ms, retaining the same ratio and assertions.
 
-A same-session read-only review found a remaining high-priority expiry defect: `ExactCache.get` checks the clock, then encodes and updates the reuse record before returning. With TTL 10 and a fake clock advanced from 0 to 10 inside patched `_encode_record`, the second request returned `200`, `X-Aether-Cache: exact`, and provider calls stayed at 1. This violates expiry at the boundary. The check is not an independent review.
+Windows CPython 3.13.6: focused cache 16/16, coalescing 13/13, full CPU 37/37. Fixture demo repeated three times per mode: 20 concurrent requests produced exact 1 vs off 20 calls, no errors. Raw observations and code hashes: `project/gate1-expiry-demo.json`.
 
-**Resume:** Write this regression first. Ensure expiration is rechecked after all potentially slow hit processing and before delivery, including follower paths. Investigate the CI timeout-retry failure with a bounded reproduction. Run focused and CPU checks, refresh evidence, sync and verify CI, then obtain the independent read-only Gate 1 review. Do not start T06 until it passes.
+**Resume:** Review and commit this diff, push and verify origin tip and CI. Obtain an independent read-only Gate 1 review of the committed milestone; record any findings before deciding whether it passes.

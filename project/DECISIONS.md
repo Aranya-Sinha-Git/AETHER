@@ -37,3 +37,7 @@ Coalescing is restricted to eligible exact requests in the same trusted scope an
 ## D12 - 2026-12-29 - Gate 1 source, expiry and corruption repairs
 
 Fixture inference uses a per-request source snapshot and rechecks the live source before reuse and delivery; a changed source causes a miss or an explicit error during in-flight work. Coalesced followers validate generation, expiry and record contents against SQLite. Corrupt and legacy records are rejected; fresh inference is used. A canonical unkeyed checksum detects accidental record changes, not an adversary with local write access. SQLite and backups remain local and require appropriate access controls.
+
+## D13 - 2026-12-29 - Gate 1 expiry and timeout follow-up
+
+Revalidate exact hits and coalesced followers after potentially slow work. Give cache writes the originating request's monotonic deadline and discard writes observed late. The CI timeout-recovery test retains the same 20/3 delayed-provider-to-timeout ratio and all assertions while scaling its synthetic times 10x; a controlled slow-cache experiment established that 30 ms includes SQLite work, but did not identify the hosted-run cause. Independent Gate 1 review remains required.

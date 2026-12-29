@@ -162,6 +162,32 @@ class CacheGatewayTest(unittest.TestCase):
         self.assertEqual(response.headers['x-aether-cache'], 'miss')
         self.assertEqual(self.provider.calls, 2)
 
+    def test_hit_expiring_during_reuse_encoding_is_not_replayed(self):
+        from unittest.mock import patch
+        from aether.cache import _encode_record
+        self.assertEqual(self.post().headers['x-aether-cache'], 'miss')
+        def slow_encode(record):
+            encoded = _encode_record(record)
+            self.now += 10
+            return encoded
+        with patch('aether.cache._encode_record', side_effect=slow_encode):
+            response = self.post()
+        self.assertNotEqual(response.headers['x-aether-cache'], 'exact')
+        self.assertEqual(self.provider.calls, 2)
+
+    def test_hit_expiring_before_delivery_is_not_replayed(self):
+        from unittest.mock import patch
+        original_get = self.store.get
+        self.assertEqual(self.post().headers['x-aether-cache'], 'miss')
+        def delayed_get(*args):
+            result = original_get(*args)
+            self.now += 10
+            return result
+        with patch.object(self.store, 'get', side_effect=delayed_get):
+            response = self.post()
+        self.assertNotEqual(response.headers['x-aether-cache'], 'exact')
+        self.assertEqual(self.provider.calls, 2)
+
     def test_truncated_and_off_never_write(self):
         body = {**self.body, 'max_tokens': 1}
         self.assertEqual(self.post(body=body).json()['choices'][0]['finish_reason'], 'length')

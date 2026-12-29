@@ -34,3 +34,5 @@ Run `.venv\Scripts\python.exe scripts/demo_exact.py`. This uses the deterministi
 These are fixture call counts, not real-inference performance or answer-quality evidence.
 
 The Gate 1 repair demonstration was repeated on Windows CPython 3.13.6 with the same three-repetition fixture setup. Each 20-request burst produced 20 calls in `off` mode and one call in `exact` mode, with zero failed responses; see [gate1-repair-demo.json](../project/gate1-repair-demo.json) for source hashes and raw observations.
+
+Gate 1 expiry repair: exact hits and coalesced followers recheck cache authority and expiry after slow processing. Cache writes check the request's monotonic deadline and avoid retaining a late write. The hosted Windows CI timeout-recovery test previously used a 30 ms budget encompassing inference and SQLite; two CI runs returned 504 on the retry. A local controlled slow-write reproduction also returned 504 after 71 ms and exposed a late cache write. The test now uses 300 ms with a 2 s delayed provider, preserving its delay-to-timeout ratio and success/failure assertions; this is not evidence of the precise hosted-run bottleneck.
