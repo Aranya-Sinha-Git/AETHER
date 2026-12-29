@@ -9,8 +9,8 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
 | T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; Windows CI run 52520362153 passed | Fixture is synthetic and does not interpret instructions or sample | Complete |
-| T04 | Exact cache and invalidation | T03 | verified | Codex | Windows CPython 3.13.6: focused 7/7 and CPU 15/15; generation race, scope, expiry, source and failure tests passed | Fixture-only; expired on-disk records purge while service runs | Commit, push and check CI; begin T05 |
-| T05 | Coalescing and first demonstration | T04 | pending | — | — | — | Read T05 |
+| T04 | Exact cache and invalidation | T03 | verified | Codex | Windows CPython 3.13.6: focused 7/7 and CPU 15/15; Windows CI run 52521316291 passed | Fixture-only; expired on-disk records purge while service runs | Complete |
+| T05 | Coalescing and first demonstration | T04 | verified | Codex | Windows CPython 3.13.6: focused 7/7, CPU 22/22; fixture demo 3 x 20 requests: exact 1 call vs off 20; raw observations project/t05-demo.json | Synthetic fixture; Gate 1 review pending | Push, check CI, then perform Gate 1 review |
 | T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
 | T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |

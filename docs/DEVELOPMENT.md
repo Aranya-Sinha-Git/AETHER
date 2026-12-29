@@ -20,4 +20,15 @@ The only configured model is `cedar-fixture`. Corpus versions are `v1` (default)
 
 Without a cache configured, mode defaults to `off`. To enable exact caching, construct `ExactCache(path, ttl=900)` and pass it as `cache`; exact mode becomes the default. Only the built-in deterministic fixture with temperature zero is eligible. Complete responses are stored; truncated and failed responses bypass writes. `off` disables cache lookup and writes, and stochastic settings bypass it. Responses report cache status and original simulated usage; `aether.upstream_usage` is zero on a hit. A cache error falls back to fresh inference.
 
-For multiple local identities, pass `credentials={secret: (tenant, user, is_admin)}` in server configuration instead of `api_key`. `DELETE /admin/cache` requires an administrator credential from a loopback peer, takes no namespace input, and clears only that identity's resolved tenant/user scope. Keep secrets out of source files. Cache records include fixture questions and answers: protect the SQLite file. Expired records are removed during cache operations and periodically while the ASGI lifespan is running; while the service is stopped, deletion resumes when it starts again. SQLite backups and underlying storage may retain deleted bytes and require separate management. Health reports liveness and readiness reports configured feature availability. Coalescing is not yet implemented.
+For multiple local identities, pass `credentials={secret: (tenant, user, is_admin)}` in server configuration instead of `api_key`. `DELETE /admin/cache` requires an administrator credential from a loopback peer, takes no namespace input, and clears only that identity's resolved tenant/user scope. Keep secrets out of source files. Cache records include fixture questions and answers: protect the SQLite file. Expired records are removed during cache operations and periodically while the ASGI lifespan is running; while the service is stopped, deletion resumes when it starts again. SQLite backups and underlying storage may retain deleted bytes and require separate management. Health reports liveness and readiness reports configured feature availability. Eligible same-scope, same-generation misses share bounded provider work. Waiter cancellation does not cancel shared work; a generation change rejects invalidated followers. Mode `off` disables coalescing.
+
+## Synthetic exact-reuse demonstration
+
+Run `.venv\Scripts\python.exe scripts/demo_exact.py`. This uses the deterministic Cedar fixture, not a real model. In the recorded Windows CPython 3.13.6 run, a warm-up preceded three measured, cold-database repetitions per mode; each burst had 20 matching requests and an artificial 0.1-second fixture delay. The raw observations and per-request statuses are in [t05-demo.json](../project/t05-demo.json).
+
+| Mode | Provider calls in each burst | Follow-up |
+|---|---:|---|
+| off | 20, 20, 20 | bypass |
+| exact with coalescing | 1, 1, 1 | exact hit |
+
+These are fixture call counts, not real-inference performance or answer-quality evidence.

@@ -29,3 +29,7 @@ The gateway passes system text and generation settings to a typed provider. Ceda
 ## D10 - 2026-12-29 - T04 exact reuse boundary
 
 Only the built-in Cedar fixture, approved static source and temperature zero are eligible for exact reuse. Scope comes from server-mapped credentials; the SQLite generation and expiry are authoritative. Cache files contain the fixture question and response and must remain local. Expired rows are purged on operations and periodically while the ASGI service is running; stopped service storage and backups need separate management. Real providers require their own reviewed eligibility and revisions before reuse.
+
+## D11 - 2026-12-29 - T05 shared work
+
+Coalescing is restricted to eligible exact requests in the same trusted scope and generation. A shared task has a bounded provider lifetime; individual waiters are shielded and bounded. Followers recheck the scope generation after work and reject invalidated results. Mode off remains an uncoalesced control. The demonstration measures only deterministic fixture calls, not model inference.

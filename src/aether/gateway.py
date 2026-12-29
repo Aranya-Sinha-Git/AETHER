@@ -13,9 +13,14 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from aether.cache import fingerprint
+from aether.coalescing import Coalescer, CoalescingOverload
 from aether.cedar import RULES
 from aether.providers import CompletionRequest, CompletionProvider, UnknownQuestion
 from aether.providers.fixture import FixtureProvider, IncompleteResponse
+
+
+class ProviderOverloaded(Exception):
+    pass
 
 
 def create_app(provider: CompletionProvider | None, *, api_key=None, credentials=None, cache=None, timeout=10.0, capacity=8, max_body=65536):
@@ -38,6 +43,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         try:
             yield
         finally:
+            await coalescer.close()
             if task is not None:
                 task.cancel()
                 try:
@@ -47,6 +53,8 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
 
     app = FastAPI(lifespan=lifespan)
     slots = asyncio.Semaphore(capacity)
+    coalescer = Coalescer(max_pending=capacity)
+    app.state.coalescer = coalescer
 
     def error(status, category, message, request_id):
         return JSONResponse(status_code=status, content={'error': {'category': category, 'message': message, 'request_id': request_id}}, headers={'X-Aether-Request-Id': request_id})
@@ -154,31 +162,49 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                 generation = None
             if cached is not None:
                 return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
-        if slots.locked():
-            return error(429, 'overloaded', 'Provider is busy.', rid)
-        started = time.monotonic()
-        async with slots:
-            try:
+        async def generate():
+            if slots.locked():
+                raise ProviderOverloaded()
+            started = time.monotonic()
+            async with slots:
                 result = await asyncio.wait_for(provider.complete_chat(provider_request), timeout=timeout)
-            except UnknownQuestion:
-                return error(422, 'unsupported_feature', 'Fixture question is not recognised.', rid)
-            except TimeoutError:
-                return error(504, 'provider_timeout', 'Provider timed out.', rid)
-            except IncompleteResponse:
-                return error(503, 'provider_unavailable', 'Provider returned an incomplete response.', rid)
-        value = asdict(result)
-        if eligible and generation is not None and result.finish_reason == 'stop':
+            value = asdict(result)
+            if eligible and generation is not None and result.finish_reason == 'stop':
+                try:
+                    cache.put_if_current(scope, key, generation, value, metadata={
+                        'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
+                            'system': provider_request.system, 'model': 'cedar-fixture-v1',
+                            'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
+                            'tokenizer': 'fixture-whitespace-v1'}),
+                        'question': provider_request.question, 'corpus_digest': corpus_digest,
+                        'corpus_version': version, 'model_revision': 'cedar-fixture-v1',
+                        'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started})
+                except sqlite3.Error:
+                    pass  # Cache outages do not prevent a fresh answer.
+            return value
+
+        leader = True
+        try:
+            if eligible and generation is not None:
+                value, leader = await coalescer.run((scope, generation, key), generate, timeout=timeout)
+            else:
+                value = await generate()
+        except (ProviderOverloaded, CoalescingOverload):
+            return error(429, 'overloaded', 'Provider is busy.', rid)
+        except UnknownQuestion:
+            return error(422, 'unsupported_feature', 'Fixture question is not recognised.', rid)
+        except TimeoutError:
+            return error(504, 'provider_timeout', 'Provider timed out.', rid)
+        except IncompleteResponse:
+            return error(503, 'provider_unavailable', 'Provider returned an incomplete response.', rid)
+        if not leader:
             try:
-                cache.put_if_current(scope, key, generation, value, metadata={
-                    'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
-                        'system': provider_request.system, 'model': 'cedar-fixture-v1',
-                        'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
-                        'tokenizer': 'fixture-whitespace-v1'}),
-                    'question': provider_request.question, 'corpus_digest': corpus_digest,
-                    'corpus_version': version, 'model_revision': 'cedar-fixture-v1',
-                    'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started})
+                current_generation = cache.generation(scope)
             except sqlite3.Error:
-                pass  # Cache outages do not prevent a fresh answer.
+                return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
+            if current_generation != generation:
+                return error(503, 'invalidated', 'Shared result was invalidated.', rid)
+            return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
         reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'
         return respond(rid, value, status, reason, upstream=True)
