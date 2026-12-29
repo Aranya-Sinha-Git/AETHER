@@ -65,3 +65,15 @@ Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` a
 T06 uses [Qwen/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) at revision `91cad51170dc346986eccefdc2dd33a9da36ead9`, file `qwen2.5-1.5b-instruct-q4_k_m.gguf` (1,117,320,736 bytes, SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`). The model card declares Apache-2.0. llama.cpp reads the model's embedded tokenizer and chat template; AETHER forwards the resulting tokenizer usage counts. The downloader verifies size and hash, refuses to overwrite a different existing file, and defaults to `%LOCALAPPDATA%\Aether\models`; weights stay outside the repository. The inspected Windows 11 laptop has 15.3 GiB RAM (3.3 GiB free immediately before the 1.5B model download), an RTX 4060 with 8 GiB VRAM, and about 32 GiB free on C:. This setup uses the [official llama-cpp-python CPU wheel](https://github.com/abetlen/llama-cpp-python) and does not claim GPU inference. The smaller 0.5B variant (491,400,032 bytes, Apache-2.0) was tested first; it answered the supported question but invented an answer for an unrelated GPA question. The 1.5B variant passed the same two examples; raw output and memory observations are in [t06-inference-evidence.json](../project/t06-inference-evidence.json). This is a small smoke demonstration, not a quality benchmark.
 
 `LocalLlamaProvider` eagerly loads the configured GGUF and reports a missing file or runtime through `/ready` and 503 responses with setup guidance. It uses a 2,048-token context by default and serializes calls to its llama.cpp context. Run the demo with the full versioned Cedar GPU reservation passage as system evidence plus one unrelated unanswerable question. Its output includes generated text, expected-content checks, tokenizer-reported prompt/completion token counts, finish reason, and Windows peak working-set/process pagefile memory. These two examples are a smoke demonstration, not a quality benchmark. The local provider is cache-ineligible; use `X-Aether-Mode: off` for its HTTP endpoint.
+
+## Optional CPU retrieval encoder (T07)
+
+Install the retrieval adapter separately, download the pinned Apache-2.0 MiniLM ONNX files into `%LOCALAPPDATA%\Aether\models\all-MiniLM-L6-v2`, then run the curated Cedar ranking example:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[retrieval]"
+.venv\Scripts\python.exe scripts\download_retrieval_model.py
+.venv\Scripts\python.exe scripts\demo_cpu_search.py
+```
+
+The adapter uses FastEmbed 0.10.0 and ONNX Runtime on CPU. It verifies the downloaded model manifest and file hashes, loads only local files, and rejects text above the pinned 256-token limit before FastEmbed can truncate it. The base install does not include FastEmbed or model weights. Cosine results nominate search candidates; they do not establish answer equivalence or permit replay. The observed role near-miss and reproducible command output are recorded in [t07-embedding-evidence.json](../project/t07-embedding-evidence.json).

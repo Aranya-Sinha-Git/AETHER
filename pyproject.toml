@@ -7,12 +7,13 @@ name = "aether-local-experiment"
 version = "0.1.0"
 description = "CPU-first local documentation middleware experiment"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = ["numpy==2.6.0"]
 
 [project.optional-dependencies]
 gateway = ["fastapi==0.170.1", "uvicorn==0.58.0"]
 dev = ["fastapi==0.170.1", "uvicorn==0.58.0", "httpx==0.29.0", "openai==3.76.1"]
 models = ["llama-cpp-python==0.3.38"]
+retrieval = ["fastembed==0.10.0", "tokenizers==0.23.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

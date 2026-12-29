@@ -1,0 +1,68 @@
+{
+  "ticket": "T07",
+  "recorded_at": "2026-12-29",
+  "environment": {
+    "platform": "Windows 11 10.0.26300",
+    "python": "3.13.6",
+    "numpy": "2.6.0",
+    "fastembed": "0.10.0",
+    "onnxruntime": "1.32.0",
+    "device": "CPU; FastEmbed initialized with cuda=false"
+  },
+  "model": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "repository": "Qdrant/all-MiniLM-L6-v2-onnx",
+    "revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+    "license": "Apache-2.0",
+    "dimension": 384,
+    "maximum_tokens_including_special_tokens": 256,
+    "onnx_bytes": 90387630,
+    "onnx_sha256": "bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5",
+    "location": "%LOCALAPPDATA%\\Aether\\models\\all-MiniLM-L6-v2 (outside checkout)"
+  },
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pip install -e \".[retrieval]\"",
+    ".venv\\Scripts\\python.exe scripts\\download_retrieval_model.py",
+    ".venv\\Scripts\\python.exe scripts\\demo_cpu_search.py",
+    ".venv\\Scripts\\python.exe -m unittest discover -s tests -p test_retrieval.py -v",
+    ".venv\\Scripts\\python.exe -m unittest discover -s tests -p test_retrieval_encoder.py -v"
+  ],
+  "embedding_observation": {
+    "query": "What is the GPU reservation for students?",
+    "ranking": [
+      {
+        "stable_id": "v1.gpu_staff.direct",
+        "cosine_similarity": 0.8949151541390705,
+        "interpretation": "wrong role; highest similarity"
+      },
+      {
+        "stable_id": "v1.gpu_student.paraphrase",
+        "cosine_similarity": 0.8904486181632614,
+        "interpretation": "same role; reviewed Cedar paraphrase"
+      },
+      {
+        "stable_id": "v1.storage_home.direct",
+        "cosine_similarity": 0.4390936066341225,
+        "interpretation": "unrelated topic"
+      }
+    ],
+    "result": "The role near-miss ranks above the reviewed paraphrase. Cosine search only nominates candidates and cannot authorize replay. T08 must reject protected-fact mismatches even at high similarity."
+  },
+  "truncation_observation": {
+    "fastembed_token_count_behavior": "FastEmbed token_count caps at 256, so it cannot detect longer inputs.",
+    "adapter_behavior": [
+      "256 uncapped tokenizer IDs accepted and encoded to shape [1, 384]",
+      "257 uncapped tokenizer IDs rejected before embedding"
+    ]
+  },
+  "focused_tests": {
+    "test_retrieval.py": "8/8 passed",
+    "test_retrieval_encoder.py": "3/3 passed",
+    "full_cpu_suite": "60/60 passed"
+  },
+  "limitations": [
+    "One curated query is a demonstration, not a retrieval quality benchmark.",
+    "No latency or peak-memory claim is made.",
+    "The model files are not committed; setup requires a separate download."
+  ]
+}

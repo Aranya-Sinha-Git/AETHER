@@ -1,9 +1,7 @@
 # Current handover
 
-**2026-12-29 - T06 verified and pushed.** Implementation commit `db0d712` is on `main`; `origin/main` matched its SHA. Windows CPU CI run [52564406540](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52564406540) passed. `LocalLlamaProvider` wraps llama.cpp, forwards the model's embedded chat template and measured tokenizer usage, exposes model readiness through `/ready`, and keeps timed-out native work serialized. The optional `models` extra pins llama-cpp-python 0.3.38; the fixture-only base remains model-free.
+**2026-12-29 - T07 local acceptance complete; push and CI pending.** Added exhaustive NumPy cosine search with trusted partition, source-revision and encoder-revision filters; stable-ID tie ordering; and a pinned optional FastEmbed MiniLM ONNX adapter. Model artifacts are verified and live outside the checkout. The encoder uses the pinned tokenizer without truncation and rejects inputs above 256 tokens.
 
-The selected Apache-2.0 Qwen2.5-1.5B Q4_K_M GGUF is pinned by repository revision and SHA-256. Downloaded weights live under `%LOCALAPPDATA%\Aether\models`, outside Git. Real Windows CPython 3.13.6 evidence: supported question and unanswerable case both passed; direct token counts 74/10 and 75/10; peak working set 1714.8 MiB and pagefile usage 1432.8 MiB. The actual gateway returned readiness 200 and completion 200 with model identity and tokenizer usage. The smaller 0.5B candidate hallucinated on the unanswerable case; both outputs are preserved in `project/t06-inference-evidence.json`. These two prompts do not establish general answer quality or performance.
+Windows 11 / CPython 3.13.6 evidence is in `project/t07-embedding-evidence.json`. Focused retrieval tests passed 11/11 and the full CPU suite passed 60/60. The real Cedar example ranked the staff-role near-miss slightly above the student paraphrase, confirming retrieval alone cannot authorize reuse. No latency or quality claim is made.
 
-Focused local provider tests passed 3/3 and the Windows CPU suite passed 49/49. The documented `.[gateway,models]` CPU install completed; no CUDA or GPU inference was used. This final record commit follows the implementation CI run and changes no runtime code.
-
-**Resume:** T06 is closed. T07 is next; read its runbook and S4-S5 before beginning. No T07 work has started.
+**Resume:** Review the staged T07-only diff, commit and push `main`, verify the remote SHA and Windows CI, then mark T07 verified and begin T08. T08 must reject protected-role mismatches even at high similarity.

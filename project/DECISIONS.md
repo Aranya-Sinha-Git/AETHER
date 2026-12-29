@@ -53,3 +53,7 @@ Combine the final source check with authoritative generation and expiry validati
 ## D16 - 2026-12-29 - Optional local inference
 
 Keep `llama-cpp-python==0.3.38` and the Apache-2.0 Qwen2.5-1.5B Q4_K_M model optional so the fixture-only CPU install remains independent of model downloads and GPU libraries. Pin the GGUF repository revision and verify its SHA-256 outside the checkout. Use the model's built-in tokenizer and chat template for measured token counts. The 0.5B candidate failed the unanswerable demonstration by inventing facts; the 1.5B candidate answered the evidence-backed question and abstained on that near-miss, but two examples do not establish general quality. Inference uses CPU, returns no cache hits, and serializes native work; a timed-out waiter cannot release the model's call slot until its worker finishes.
+
+## D17 - 2026-12-29 - CPU retrieval adapter
+
+Use NumPy exhaustive cosine search with stable-ID ties and filter trusted partition, current source revision and embedding model revision before scoring. Keep the FastEmbed 0.10.0 sentence encoder and tokenizer optional; pin the Apache-2.0 MiniLM ONNX repository revision, verify downloaded files and keep weights outside Git. The adapter rejects inputs beyond the tokenizer's uncapped 256-token limit before inference. A real Cedar query ranked a staff-role near-miss above the student paraphrase, so cosine only nominates candidates; T08 protected-fact checks must prevent replay. The one-query result is not a quality or performance claim.
