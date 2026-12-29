@@ -21,3 +21,7 @@ Use CPython 3.13 and stdlib unittest for the first CPU baseline; setuptools 78.1
 ## D08 - 2026-12-29 - GitHub updates
 
 The owner designated https://github.com/Aranya-Sinha-Git/AETHER for routine project updates. Follow AGENTS.md for first sync and verified ticket pushes. This permission excludes releases and deployments. The initial remote lookup failed DNS resolution and the workspace denied git init. Remote history is unknown.
+
+## D09 - 2026-12-29 - T03 synthetic provider boundary
+
+The gateway passes system text and generation settings to a typed provider. Cedar is a deterministic fixture, not a language model: it does not interpret instructions or sample, and counts whitespace-separated words as simulated tokens. It truncates at max_tokens and reports simulated usage, documented separately from real tokenizer counts. T06 must provide a real model and tokenizer. T03 leaves cache modes and administration to T04.

@@ -8,7 +8,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 |---|---|---|---|---|---|---|---|
 | T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
-| T03 | Gateway | T02 | pending | - | Gateway dependencies now installed and imports verified; pip check passed | - | Select and pin compatible versions; write S3 tests |
+| T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; CI pending push | Fixture is synthetic and does not interpret instructions or sample | Push and check CI; proceed to T04 |
 | T04 | Exact cache and invalidation | T03 | pending | — | — | — | Read T04 |
 | T05 | Coalescing and first demonstration | T04 | pending | — | — | — | Read T05 |
 | T06 | Real local inference | T03 | pending | — | — | — | Read T06 |

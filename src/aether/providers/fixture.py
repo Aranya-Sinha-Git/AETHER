@@ -25,3 +25,23 @@ class FixtureProvider:
             return {'synthetic': True, 'answer': answers(version, rule_id, question_type),
                     'evidence_ids': [rule['passage_ids'][version]]}
         return await asyncio.wait_for(run(), timeout=timeout)
+
+    async def complete_chat(self, request):
+        """Simulate a completion using whitespace tokens, not a language model.
+
+        Instructions and temperature are received but do not alter fixture answers.
+        This deliberately makes no claim to follow instructions or sample text.
+        """
+        from aether.providers import CompletionResult, UnknownQuestion
+        match = next(((rule['id'], kind) for rule in RULES
+                      for kind, question in rule['questions'].items()
+                      if question == request.question), None)
+        if match is None:
+            raise UnknownQuestion()
+        result = await self.complete(request.version, *match)
+        tokens = result['answer'].split()
+        selected = tokens[:request.max_tokens]
+        prompt_tokens = len(request.question.split()) + len((request.system or '').split())
+        return CompletionResult(' '.join(selected),
+                                'length' if len(selected) < len(tokens) else 'stop',
+                                prompt_tokens, len(selected))
