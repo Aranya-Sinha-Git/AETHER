@@ -1,5 +1,6 @@
 """Evidence-aware context selection with exact provider prompt accounting."""
 from dataclasses import dataclass, replace
+import importlib.util
 import math
 import re
 from typing import Mapping, Protocol, Sequence
@@ -79,6 +80,14 @@ class SentenceEncoder(Protocol):
 _PARAGRAPH_BREAK = re.compile(r'\n\s*\n+')
 _HEADING = re.compile(r'^#{1,6}\s+.+$')
 _DEFAULT_EVIDENCE_HEADER = 'Reference evidence (preserve its conditions and exceptions):'
+
+
+def bm25s_available() -> bool:
+    """Report whether the optional BM25S dependency can be imported."""
+    try:
+        return importlib.util.find_spec('bm25s') is not None
+    except (ImportError, ValueError):
+        return False
 
 
 def split_paragraphs(
@@ -425,6 +434,6 @@ def _relevance_scores(question: str, passages: Sequence[Passage], encoder: Sente
 
 
 __all__ = [
-    'CompressionUnavailable', 'ContextBudgetExceeded', 'Passage', 'PromptVariant',
+    'CompressionUnavailable', 'ContextBudgetExceeded', 'Passage', 'PromptVariant', 'bm25s_available',
     'compose_context_request', 'compress_context', 'full_context', 'head_context', 'split_paragraphs',
 ]

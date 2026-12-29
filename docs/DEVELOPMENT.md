@@ -60,11 +60,11 @@ $env:AETHER_API_KEY = "<locally configured secret>"
 .\.venv\Scripts\python.exe scripts\serve_local.py
 ```
 
-Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` and send full source evidence in the optional system message. `AETHER_PORT` defaults to 8000. `/ready` reports model file or runtime setup failures, and the inference provider is not eligible for exact cache reuse.
+Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` and send full source evidence in the optional system message. `AETHER_PORT` defaults to 8000. `/ready` reports model file or runtime setup failures. The `serve_local.py` example starts without a cache; the T10 walkthrough below configures the reviewed cache and compression path.
 
 T06 uses [Qwen/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) at revision `91cad51170dc346986eccefdc2dd33a9da36ead9`, file `qwen2.5-1.5b-instruct-q4_k_m.gguf` (1,117,320,736 bytes, SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`). The model card declares Apache-2.0. llama.cpp reads the model's embedded tokenizer and chat template; AETHER forwards the resulting tokenizer usage counts. The downloader verifies size and hash, refuses to overwrite a different existing file, and defaults to `%LOCALAPPDATA%\Aether\models`; weights stay outside the repository. The inspected Windows 11 laptop has 15.3 GiB RAM (3.3 GiB free immediately before the 1.5B model download), an RTX 4060 with 8 GiB VRAM, and about 32 GiB free on C:. This setup uses the [official llama-cpp-python CPU wheel](https://github.com/abetlen/llama-cpp-python) and does not claim GPU inference. The smaller 0.5B variant (491,400,032 bytes, Apache-2.0) was tested first; it answered the supported question but invented an answer for an unrelated GPA question. The 1.5B variant passed the same two examples; raw output and memory observations are in [t06-inference-evidence.json](../project/t06-inference-evidence.json). This is a small smoke demonstration, not a quality benchmark.
 
-`LocalLlamaProvider` eagerly loads the configured GGUF and reports a missing file or runtime through `/ready` and 503 responses with setup guidance. It uses a 2,048-token context by default and serializes calls to its llama.cpp context. Run the demo with the full versioned Cedar GPU reservation passage as system evidence plus one unrelated unanswerable question. Its output includes generated text, expected-content checks, tokenizer-reported prompt/completion token counts, finish reason, and Windows peak working-set/process pagefile memory. These two examples are a smoke demonstration, not a quality benchmark. The local provider is cache-ineligible; use `X-Aether-Mode: off` for its HTTP endpoint.
+`LocalLlamaProvider` eagerly loads the configured GGUF and reports a missing file or runtime through `/ready` and 503 responses with setup guidance. It uses a 2,048-token context by default and serializes calls to its llama.cpp context. Run the demo with the full versioned Cedar GPU reservation passage as system evidence plus one unrelated unanswerable question. Its output includes generated text, expected-content checks, tokenizer-reported prompt/completion token counts, finish reason, and Windows peak working-set/process pagefile memory. These two examples are a smoke demonstration, not a quality benchmark. Exact and verified reuse are enabled only for the SHA-256-validated pinned Qwen GGUF, `llama-cpp-python==0.3.38`, its embedded tokenizer and chat template, CPU inference, and the resolved context/thread/generation settings. Other model files, runtime revisions and GPU settings bypass reuse.
 
 ## Optional CPU retrieval encoder (T07)
 
@@ -106,4 +106,20 @@ Set `AETHER_MODEL_ROOT` to select a different local model directory. The NLI ada
 
 Opt in per request with `X-Aether-Mode: verified`; `exact` remains the configured default. The verifier requires matching protected facts, cosine at least 0.85, bidirectional NLI entailment at least 0.90, and contradiction no greater than 0.05. Only four Cedar topics with development paraphrase support are enabled. On the 15-family development split, four reviewed paraphrases passed and all inflated-similarity near-misses and exceptions were refused. This small synthetic split is not held-out quality evidence. Many semantically plausible pairs conservatively miss.
 
-T08 cache reuse is currently eligible only for the deterministic Cedar fixture. The real T06 local model remains cache-ineligible until AETHER validates and fingerprints its GGUF revision, tokenizer and resolved settings for safe reuse. T10 must resolve that integration gap before it can connect real local inference to verified caching.
+T08 originally enabled reuse only for the deterministic Cedar fixture. T10 adds local cache eligibility behind the verified identity described above; model identity, resolved settings, user scope, version and full system context are part of the cache partition. The local gateway demo uses the pinned MiniLM and DeBERTa models. Their weights stay outside the repository.
+
+## End-to-end local demonstration (T10)
+
+Install the optional CPU packages, download the pinned Qwen, MiniLM and DeBERTa model files to the local model directory, then run the full application walkthrough:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[dev,models,retrieval,verification,compression]" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+.venv\Scripts\python.exe scripts\download_local_model.py --variant 1.5b
+.venv\Scripts\python.exe scripts\download_retrieval_model.py
+.venv\Scripts\python.exe scripts\download_verification_model.py
+.venv\Scripts\python.exe scripts\demo_t10.py > project\t10-end-to-end-evidence.json
+```
+
+The gateway accepts `X-Aether-Compression: off` for the full server-owned document and `on` for BM25S/MiniLM evidence selection. Responses expose the strategy, selected passage IDs, exact prompt count and budget under `aether.context`. `X-Aether-Mode: off` also disables compression and cache coordination. The script checks a fresh answer, exact hit, verified paraphrase, protected-role refusal, user and version isolation, full versus compressed answers, and 20 concurrent identical requests.
+
+On Windows 11 / CPython 3.13.6 with the CPU Qwen model, the run verified an exact hit and one semantic hit, rejected the student-to-accessible-session role change for fresh inference, and isolated a second user and v2. The maintenance answer used 721 prompt tokens in full context and 292 after compression (59.5% fewer) with matching expected content. Twenty simultaneous requests made one provider call. The complete raw result is [t10-end-to-end-evidence.json](../project/t10-end-to-end-evidence.json). These curated public Cedar observations are integration evidence, not held-out quality or production performance claims.

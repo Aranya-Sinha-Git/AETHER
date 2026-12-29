@@ -9,7 +9,13 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from aether.providers import CompletionRequest
-from aether.providers.local import LocalLlamaProvider, MODEL_ID
+from aether.providers.local import (
+    LocalLlamaProvider,
+    MODEL_ID,
+    PINNED_MODEL_SHA256,
+    PINNED_RUNTIME_VERSION,
+    _cache_identity_for,
+)
 from aether.gateway import create_app
 
 
@@ -63,12 +69,39 @@ class TokenCountingLlama(FakeLlama):
 
 
 class LocalProviderTest(unittest.TestCase):
+    def test_cache_identity_requires_pinned_artifact_runtime_and_cpu(self):
+        arguments = {
+            'model_sha256': PINNED_MODEL_SHA256,
+            'n_ctx': 2048,
+            'n_threads': 4,
+            'n_gpu_layers': 0,
+            'runtime_version': PINNED_RUNTIME_VERSION,
+            'chat_template': '{% for message in messages %}{{ message.content }}{% endfor %}',
+            'eos_token': '<eos>',
+            'bos_token': '<bos>',
+            'add_generation_prompt': True,
+            'stop_token_ids': [2],
+        }
+        identity = _cache_identity_for(**arguments)
+        self.assertEqual(identity['model_sha256'], PINNED_MODEL_SHA256)
+        self.assertEqual(identity['threads'], 4)
+        self.assertEqual(identity['gpu_layers'], 0)
+        self.assertNotEqual(_cache_identity_for(**{**arguments, 'n_ctx': 4096}), identity)
+        changed_template = _cache_identity_for(
+            **{**arguments, 'chat_template': arguments['chat_template'] + ' '},
+        )
+        self.assertNotEqual(changed_template['tokenizer_identity'], identity['tokenizer_identity'])
+        self.assertIsNone(_cache_identity_for(**{**arguments, 'model_sha256': '0' * 64}))
+        self.assertIsNone(_cache_identity_for(**{**arguments, 'runtime_version': '0.3.37'}))
+        self.assertIsNone(_cache_identity_for(**{**arguments, 'n_gpu_layers': 1}))
+
     def test_prompt_counter_uses_chat_formatter_and_actual_tokenizer_flags(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'model.gguf'
             path.write_bytes(b'fake model marker')
             model = TokenCountingLlama()
             provider = LocalLlamaProvider(path, llama_factory=lambda **_: model, n_ctx=768)
+            self.assertIsNone(provider.cache_identity)
             request = CompletionRequest(
                 version='v1',
                 system='Use only this evidence.',
