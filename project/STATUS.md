@@ -9,8 +9,8 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
 | T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; Windows CI run 52520362153 passed | Fixture is synthetic and does not interpret instructions or sample | Complete |
-| T04 | Exact cache and invalidation | T03 | active | Codex | Expiry and late-write regressions pass; Windows CPython 3.13.6 CPU 37/37 | New CI and independent Gate 1 review pending | Push repair, check CI and obtain independent review |
-| T05 | Coalescing and first demonstration | T04 | verified | Codex | Windows CPython 3.13.6: focused 7/7, CPU 22/22; fixture demo 3 x 20 requests: exact 1 call vs off 20; raw observations project/t05-demo.json | Synthetic fixture; Gate 1 blocked on expiry and CI failure | Resolve blockers and obtain independent Gate 1 review |
+| T04 | Exact cache and invalidation | T03 | blocked | Codex | Repair `ca89eab`: Windows CPU 37/37 and CI 52525692373 passed | Independent Gate 1 review found stale source and late-write visibility races | Reproduce as regression tests and repair before re-review |
+| T05 | Coalescing and first demonstration | T04 | blocked | Codex | Independent review ran CPU 37/37; fixture demo 1 vs 20 calls in three bursts | Synchronous cache operations can block bounded waiters | Add heartbeat/cancellation regression and repair before re-review |
 | T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
 | T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
@@ -35,3 +35,7 @@ The owner identified three blocked findings: mutable source reuse, follower expi
 ## Gate 1 expiry and timeout checkpoint - 2026-12-29
 
 The TTL-boundary regression failed before repair and passes after it. A controlled local test showed a 60 ms cache write exceeding a 30 ms deadline could return 504 and still populate the cache; the new deadline check prevents that reproduction. CI runs 52524155996 and 52524644218 both failed the timeout-recovery retry (504 instead of 200). The hosted cause remains unconfirmed. The test-only budget and provider delay were scaled together from 30/200 ms to 300/2000 ms, preserving their ratio and all timeout/retry assertions. On Windows CPython 3.13.6, focused cache 16/16, coalescing 13/13, full CPU 37/37 passed. Fixture demo: 1 vs 20 calls in each of three bursts, zero failures; see `project/gate1-expiry-demo.json`. Sync, CI and independent Gate 1 review remain pending.
+
+## Independent Gate 1 review - 2026-12-29
+
+**Blocked.** A separate read-only reviewer inspected `ca89eab` and ran the CPU suite 37/37; Windows CI run 52525692373 passed. Three high-severity findings were reproduced: (1) changing source during final `is_current` validation returns the old exact answer; the coalesced follower path has the same ordering; (2) a slow commit exposes a post-deadline row to a concurrent reader, whose reuse update prevents the writer's conditional cleanup; (3) synchronous SQLite reads block the asyncio event loop, so a 300 ms read delayed a 20 ms heartbeat about 313 ms despite a 50 ms configured timeout. The review used temporary databases. Next: write regressions, repair the races and event-loop blocking, rerun the CPU suite and CI, then obtain another independent review. Do not start T06.
