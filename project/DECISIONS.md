@@ -1,0 +1,23 @@
+# Decision log
+
+| ID | Starting decision | Reason or constraint |
+|---|---|---|
+| D01 | Deliver a CPU-first local package with optional native experiments. | A broken GPU dependency must not block the demo. |
+| D02 (superseded by D06) | Use frozen pretrained models and implement core algorithms in-house. | Focus on systems and measured correctness without training costs. |
+| D03 (superseded by D06) | Limit custom CUDA to batched cosine similarity and benchmarking. | Owner selected option A. |
+| D04 | Use a versioned handbook and a static public replay. | Provide reviewable ground truth and avoid recurring inference costs. |
+| D05 | Use a lower-cost model per ticket and Codex at review gates. | Maintain continuity with small context windows. |
+
+Append each material change with date, ticket, choice, reason, evidence, consequences and any superseded ID. Record proposed changes separately until accepted.
+
+## D06 - 2026-12-29 - Planning, T01-T18
+
+Owner requested removing unnecessary hand-built components. Supersedes D02 and D03. Keep pretrained models frozen and keep the batched cosine comparison. Adopt existing libraries and standard operations for generic algorithms, including HNSW and GPU computation. Drop the optional knapsack baseline. Retain AETHER-specific correctness rules, experiments and acceptance evidence. See IMPLEMENTATION.md and S5. This removes the need for C++ bindings and kernel development. Optional backend compatibility still needs testing. The 24-hour schedule is a target and does not waive review gates.
+
+## D07 - 2026-12-29 - T01 CPU packaging
+
+Use CPython 3.13 and stdlib unittest for the first CPU baseline; setuptools 78.1.0 built a wheel locally without network. The fresh environment installed that wheel offline. Source installation with build isolation could not fetch setuptools due to DNS restrictions. No GPU or model dependency is required. The distribution name is provisional; hosted CI remains unverified.
+
+## D08 - 2026-12-29 - GitHub updates
+
+The owner designated https://github.com/Aranya-Sinha-Git/AETHER for routine project updates. Follow AGENTS.md for first sync and verified ticket pushes. This permission excludes releases and deployments. The initial remote lookup failed DNS resolution and the workspace denied git init. Remote history is unknown.

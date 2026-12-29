@@ -1,0 +1,29 @@
+# AETHER progress
+
+GitHub checkpoint · 2026-12-29 · [Aranya-Sinha-Git/AETHER](https://github.com/Aranya-Sinha-Git/AETHER) selected in D08. Initial sync pending. Local Git initialization was denied and GitHub DNS lookup failed. See AGENTS.md for first sync.
+
+Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and D06. All implementation work starts pending. Use active, blocked, verified or deferred as work proceeds. Record the actual checkpoint and evidence before marking verified. A dash means no recorded value.
+
+| Ticket | Deliverable | Depends on | State | Owner | Checkpoint / evidence | Blocker | Next action |
+|---|---|---|---|---|---|---|---|
+| T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Network source install and remote CI unverified | Complete |
+| T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
+| T03 | Gateway | T02 | pending | - | Gateway dependencies now installed and imports verified; pip check passed | - | Select and pin compatible versions; write S3 tests |
+| T04 | Exact cache and invalidation | T03 | pending | — | — | — | Read T04 |
+| T05 | Coalescing and first demonstration | T04 | pending | — | — | — | Read T05 |
+| T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
+| T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
+| T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
+| T09 | Compression | T06 and T07 | pending | — | — | — | Read T09 |
+| T10 | End-to-end application demo | T05, T08 and T09 | pending | — | — | — | Read T10 |
+| T11 | Eviction study | T05 | pending | — | — | — | Read T11 |
+| T12 | Library HNSW comparison | T07 | pending | — | — | — | Read T12 |
+| T13 | GPU similarity benchmark | T07 | pending | — | — | — | Read T13 |
+| T14 | Local distributed cache | T05 and T07 | pending | — | — | — | Read T14 |
+| T15 | Evaluation | T10 | pending | — | — | — | Read T15 |
+| T16 | Interactive public replay | T15 | pending | — | — | — | Read T16 |
+| T17 | Python package and contributor experience | T10 | pending | — | — | — | Read T17 |
+| T18 | Final audit and application link | T15–T17 | pending | — | — | — | Read T18 |
+
+
+
