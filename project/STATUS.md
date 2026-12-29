@@ -9,8 +9,8 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
 | T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; Windows CI run 52520362153 passed | Fixture is synthetic and does not interpret instructions or sample | Complete |
-| T04 | Exact cache and invalidation | T03 | blocked | Codex | Repair `ca89eab`: Windows CPU 37/37 and CI 52525692373 passed | Independent Gate 1 review found stale source and late-write visibility races | Reproduce as regression tests and repair before re-review |
-| T05 | Coalescing and first demonstration | T04 | blocked | Codex | Independent review ran CPU 37/37; fixture demo 1 vs 20 calls in three bursts | Synchronous cache operations can block bounded waiters | Add heartbeat/cancellation regression and repair before re-review |
+| T04 | Exact cache and invalidation | T03 | active | Codex | Race regressions 5/5 and Windows CPU 42/42 passed locally | New CI and independent Gate 1 review pending | Sync repair and request fresh independent review |
+| T05 | Coalescing and first demonstration | T04 | active | Codex | SQLite-lock heartbeat/cancellation regression passed; CPU 42/42 | New CI and independent Gate 1 review pending | Sync repair and request fresh independent review |
 | T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
 | T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
@@ -39,3 +39,7 @@ The TTL-boundary regression failed before repair and passes after it. A controll
 ## Independent Gate 1 review - 2026-12-29
 
 **Blocked.** A separate read-only reviewer inspected `ca89eab` and ran the CPU suite 37/37; Windows CI run 52525692373 passed. Three high-severity findings were reproduced: (1) changing source during final `is_current` validation returns the old exact answer; the coalesced follower path has the same ordering; (2) a slow commit exposes a post-deadline row to a concurrent reader, whose reuse update prevents the writer's conditional cleanup; (3) synchronous SQLite reads block the asyncio event loop, so a 300 ms read delayed a 20 ms heartbeat about 313 ms despite a 50 ms configured timeout. The review used temporary databases. Next: write regressions, repair the races and event-loop blocking, rerun the CPU suite and CI, then obtain another independent review. Do not start T06.
+
+## Gate 1 concurrency repair checkpoint - 2026-12-29
+
+Three independent-review findings reproduced as failing tests, then passed after repair: live source changes during final cache validation, post-deadline commit visibility to a concurrent reader, and SQLite lock contention blocking the event loop. Windows CPython 3.13.6: `python -m unittest discover -s tests -p test_gate1_races.py -v` passed 5/5; full CPU suite passed 42/42. Fixture demo repeated three times per mode: 20 requests produced 1 exact vs 20 off provider calls, zero errors; raw `project/gate1-concurrency-demo.json`. Cache I/O now runs on workers; a separate SQLite guard coordinates API readers and writers across processes. Direct SQL access bypassing the guard is unsupported. Sync, CI and a fresh independent review are pending. T06 remains blocked.

@@ -41,3 +41,7 @@ Fixture inference uses a per-request source snapshot and rechecks the live sourc
 ## D13 - 2026-12-29 - Gate 1 expiry and timeout follow-up
 
 Revalidate exact hits and coalesced followers after potentially slow work. Give cache writes the originating request's monotonic deadline and discard writes observed late. The CI timeout-recovery test retains the same 20/3 delayed-provider-to-timeout ratio and all assertions while scaling its synthetic times 10x; a controlled slow-cache experiment established that 30 ms includes SQLite work, but did not identify the hosted-run cause. Independent Gate 1 review remains required.
+
+## D14 - 2026-12-29 - Gate 1 publication and responsiveness
+
+Use a separate SQLite guard file to serialize cache API readers and writers across processes until data commit and late-write cleanup finish. Direct SQL access bypasses this guard and is unsupported. Offload SQLite calls to worker threads and apply a request deadline; workers can outlive cancelled waiters briefly, so writes also check their deadline. Recheck fixture source after the final cache validation. This is a local coordination mechanism, not a multi-host claim. A fresh independent review remains required.

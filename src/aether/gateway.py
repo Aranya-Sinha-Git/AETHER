@@ -39,7 +39,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         async def purge_loop():
             while True:
                 try:
-                    cache.purge_expired()
+                    await asyncio.to_thread(cache.purge_expired)
                 except sqlite3.Error:
                     logging.getLogger(__name__).warning('Cache expiry cleanup failed')
                 await asyncio.sleep(min(60.0, max(.05, cache.ttl / 2)))
@@ -68,6 +68,14 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         return next((scope for key, scope in identities.items()
                      if hmac.compare_digest(auth, ('Bearer ' + key).encode('utf-8'))), None)
 
+    async def cache_call(operation, *args, expires, **kwargs):
+        # SQLite's lock wait must never run on the event-loop thread. A timed-out
+        # worker may continue briefly, so writes also receive their deadline.
+        remaining = expires - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('request deadline exceeded')
+        return await asyncio.wait_for(asyncio.to_thread(operation, *args, **kwargs), remaining)
+
     @app.delete('/admin/cache')
     async def clear_cache(request: Request):
         rid = 'req-' + uuid.uuid4().hex
@@ -84,7 +92,10 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         if cache is None:
             return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
         try:
-            count = cache.clear(fingerprint(user[:2]))
+            deadline = time.monotonic() + timeout
+            count = await cache_call(cache.clear, fingerprint(user[:2]), expires=deadline, deadline=deadline)
+        except TimeoutError:
+            return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
         except sqlite3.Error:
             return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
         return JSONResponse(content={'affected': count}, headers={'X-Aether-Request-Id': rid})
@@ -161,10 +172,13 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         key = fingerprint({'scope': scope, 'corpus_digest': corpus_digest, 'request': asdict(provider_request),
                            'model': 'cedar-fixture-v1', 'tokenizer': 'fixture-whitespace-v1', 'policy': 'exact-v1'})
         generation = None
+        deadline = time.monotonic() + timeout
         if eligible:
             try:
-                generation = cache.generation(scope)
-                cached = cache.get(scope, key)
+                generation = await cache_call(cache.generation, scope, expires=deadline)
+                cached = await cache_call(cache.get, scope, key, expires=deadline)
+            except TimeoutError:
+                return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
             except (sqlite3.Error, CacheRecordError):
                 cached = None
                 generation = None
@@ -172,13 +186,16 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                 if fingerprint(RULES) != corpus_digest:
                     return error(503, 'source_changed', 'Source changed during lookup.', rid)
                 try:
-                    current = cache.is_current(scope, key, generation, cached)
+                    current = await cache_call(cache.is_current, scope, key, generation, cached, expires=deadline)
+                except TimeoutError:
+                    return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
                 except (sqlite3.Error, CacheRecordError):
                     current = False
                     generation = None
                 if current:
+                    if fingerprint(RULES) != corpus_digest:
+                        return error(503, 'source_changed', 'Source changed before delivery.', rid)
                     return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
-        deadline = time.monotonic() + timeout
 
         async def generate(*, cache_result=True):
             if slots.locked():
@@ -189,14 +206,14 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                     call = provider.complete_chat(provider_request, rules=source_snapshot)
                 else:
                     call = provider.complete_chat(provider_request)
-                result = await asyncio.wait_for(call, timeout=timeout)
+                result = await asyncio.wait_for(call, timeout=max(0, deadline - time.monotonic()))
             if type(provider) is FixtureProvider and fingerprint(RULES) != corpus_digest:
                 raise SourceChanged()
             value = asdict(result)
             stored = False
             if cache_result and eligible and generation is not None and result.finish_reason == 'stop':
                 try:
-                    stored = cache.put_if_current(scope, key, generation, value, metadata={
+                    stored = await cache_call(cache.put_if_current, scope, key, generation, value, expires=deadline, metadata={
                         'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
                             'system': provider_request.system, 'model': 'cedar-fixture-v1',
                             'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
@@ -211,12 +228,12 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         leader = True
         try:
             if eligible and generation is not None:
-                (value, stored), leader = await coalescer.run((scope, generation, key), generate, timeout=timeout)
+                (value, stored), leader = await coalescer.run((scope, generation, key), generate, timeout=max(0, deadline - time.monotonic()))
             else:
                 value, stored = await generate()
             if not leader:
                 try:
-                    current_generation = cache.generation(scope)
+                    current_generation = await cache_call(cache.generation, scope, expires=deadline)
                     if current_generation != generation:
                         return error(503, 'invalidated', 'Shared result was invalidated.', rid)
                     # Truncated output is not stored and must not become a replay.
@@ -224,7 +241,7 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                         fresh, _ = await generate(cache_result=False)
                         reason = 'not_reusable' if value['finish_reason'] != 'stop' else 'cache_unavailable'
                         return respond(rid, fresh, 'bypass', reason, upstream=True)
-                    current = cache.is_current(scope, key, generation, value)
+                    current = await cache_call(cache.is_current, scope, key, generation, value, expires=deadline)
                 except (sqlite3.Error, CacheRecordError):
                     # The store is authoritative; infer independently if it cannot
                     # validate the shared result instead of replaying uncertainty.
@@ -246,10 +263,14 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             return error(503, 'source_changed', 'Source changed before delivery.', rid)
         if not leader:
             try:
-                if not cache.is_current(scope, key, generation, value):
+                if not await cache_call(cache.is_current, scope, key, generation, value, expires=deadline):
                     return error(503, 'expired', 'Shared result is no longer reusable.', rid)
+            except TimeoutError:
+                return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
             except (sqlite3.Error, CacheRecordError):
                 return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
+            if fingerprint(RULES) != corpus_digest:
+                return error(503, 'source_changed', 'Source changed before delivery.', rid)
             return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
         reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'

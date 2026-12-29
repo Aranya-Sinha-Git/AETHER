@@ -1,11 +1,9 @@
 # Current handover
 
-**2026-12-29 - Independent Gate 1 review blocked.** Expiry/timeout repair `ca89eab` was pushed and origin matched. Windows CI run 52525692373 passed; Windows CPython 3.13.6 focused cache 16/16, coalescing 13/13 and CPU 37/37 passed. The separate read-only reviewer also passed CPU 37/37. Fixture demo: 20-request bursts, exact 1 vs off 20 calls in three repeats; raw `project/gate1-expiry-demo.json`.
+**2026-12-29 - Gate 1 concurrency repairs locally tested; sync and fresh independent review pending.** The owner requested the three findings be repaired before T06. The branch started clean and matched origin at `1bd92a5`.
 
-Three high-severity review findings were independently reproduced with temporary databases:
+Source is rechecked after final cache validation. A separate SQLite guard coordinates cache API readers and writers across processes through commit and late-write cleanup. Cache operations run in worker threads with request deadlines; cancellation remains responsive while a worker may finish later. Direct SQL access bypassing the guard is unsupported.
 
-1. Source changes during final `cache.is_current` can return the old exact answer; followers have the same ordering.
-2. A commit visible after its request deadline can be read by a concurrent thread. The read increments reuse count, so the late writer's conditional cleanup misses the row.
-3. Synchronous cache I/O blocks the event loop: a 300 ms read delayed a 20 ms heartbeat about 313 ms, despite a 50 ms timeout.
+Windows CPython 3.13.6: `python -m unittest discover -s tests -p test_gate1_races.py -v` passed 5/5; full CPU suite passed 42/42. A first full-suite run failed because the cancellation test removed a Windows temporary database before its worker closed; the test now waits for worker completion after releasing its lock, preserving the cancellation and heartbeat assertions. The rerun passed. Fixture demo: exact 1 vs off 20 calls for each of three 20-request bursts, zero errors; raw `project/gate1-concurrency-demo.json`.
 
-**Resume:** Add regression tests for source changes during final validation, a paused post-commit writer with concurrent reader, and SQLite lock contention with heartbeat/cancellation. Repair without weakening assertions, run focused and full CPU checks, sync and verify CI, then obtain a fresh independent Gate 1 review. Do not start T06 until the gate passes.
+**Resume:** Inspect and commit the diff, push and verify the remote tip and CI. Obtain a fresh independent read-only Gate 1 review. Stop at the gate and do not start T06 unless it passes.

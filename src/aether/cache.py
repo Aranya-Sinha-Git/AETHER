@@ -1,5 +1,5 @@
 """SQLite exact-result cache with scope generations and non-renewing expiry."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import sqlite3
@@ -69,13 +69,25 @@ class ExactCache:
     def _connect(self):
         return sqlite3.connect(self.path, timeout=2, isolation_level=None)
 
+    @contextmanager
+    def _publication_guard(self):
+        # This separate SQLite lock is shared across processes and remains held
+        # after the data commit until late-write cleanup has completed. Every
+        # cache reader/writer must take it; direct SQL readers are unsupported.
+        with closing(sqlite3.connect(self.path + '.guard', timeout=2, isolation_level=None)) as guard:
+            guard.execute('BEGIN IMMEDIATE')
+            try:
+                yield
+            finally:
+                guard.rollback()
+
     @staticmethod
     def _generation(db, scope):
         row = db.execute('SELECT generation FROM generations WHERE scope=?', (scope,)).fetchone()
         return row[0] if row else 0
 
     def purge_expired(self):
-        with closing(self._connect()) as db:
+        with self._publication_guard(), closing(self._connect()) as db:
             return db.execute('DELETE FROM entries WHERE expires <= ?', (self.clock(),)).rowcount
 
     def generation(self, scope):
@@ -83,7 +95,7 @@ class ExactCache:
             return self._generation(db, scope)
 
     def get(self, scope, key):
-        with closing(self._connect()) as db:
+        with self._publication_guard(), closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
             now = self.clock()
             db.execute('DELETE FROM entries WHERE expires <= ?', (now,))
@@ -114,7 +126,7 @@ class ExactCache:
 
     def is_current(self, scope, key, generation, expected):
         """Validate a shared result without counting it as a cache hit."""
-        with closing(self._connect()) as db:
+        with self._publication_guard(), closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute("""SELECT e.result, e.generation, e.expires FROM entries e
                 LEFT JOIN generations g ON e.scope=g.scope
@@ -132,7 +144,7 @@ class ExactCache:
             return current and row[2] > self.clock()
 
     def put_if_current(self, scope, key, generation, result, *, metadata, deadline=None):
-        with closing(self._connect()) as db:
+        with self._publication_guard(), closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
             if self._generation(db, scope) != generation or (deadline is not None and time.monotonic() >= deadline):
                 db.rollback()
@@ -156,11 +168,16 @@ class ExactCache:
                 return False
             return True
 
-    def clear(self, scope):
-        with closing(self._connect()) as db:
+    def clear(self, scope, *, deadline=None):
+        with self._publication_guard(), closing(self._connect()) as db:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise TimeoutError('cache clear deadline exceeded')
             db.execute('BEGIN IMMEDIATE')
             generation = self._generation(db, scope) + 1
             count = db.execute('DELETE FROM entries WHERE scope=?', (scope,)).rowcount
             db.execute('INSERT OR REPLACE INTO generations VALUES (?, ?)', (scope, generation))
+            if deadline is not None and time.monotonic() >= deadline:
+                db.rollback()
+                raise TimeoutError('cache clear deadline exceeded')
             db.commit()
             return count
