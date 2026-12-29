@@ -1,9 +1,9 @@
 # Current handover
 
-**2026-12-29 - Gate 1 concurrency repairs locally tested; sync and fresh independent review pending.** The owner requested the three findings be repaired before T06. The branch started clean and matched origin at `1bd92a5`.
+**2026-12-29 - Fresh independent Gate 1 review blocked.** Concurrency repair `b80731a` was pushed and origin matched. Local Windows CPython 3.13.6: focused races 5/5 and CPU 42/42 passed; the separate reviewer also passed both. Fixture demo: three 20-request bursts per mode, exact 1 vs off 20 provider calls, no errors; raw `project/gate1-concurrency-demo.json`.
 
-Source is rechecked after final cache validation. A separate SQLite guard coordinates cache API readers and writers across processes through commit and late-write cleanup. Cache operations run in worker threads with request deadlines; cancellation remains responsive while a worker may finish later. Direct SQL access bypassing the guard is unsupported.
+The reviewer and implementer reproduced two high-severity exact-hit failures: expiry at the boundary, or a scope clear that deletes the row and advances generation, during the final source fingerprint still returns `200 exact`. Equivalent follower ordering is untested. Prior source-during-validation, delayed-commit and event-loop responsiveness regressions passed locally.
 
-Windows CPython 3.13.6: `python -m unittest discover -s tests -p test_gate1_races.py -v` passed 5/5; full CPU suite passed 42/42. A first full-suite run failed because the cancellation test removed a Windows temporary database before its worker closed; the test now waits for worker completion after releasing its lock, preserving the cancellation and heartbeat assertions. The rerun passed. Fixture demo: exact 1 vs off 20 calls for each of three 20-request bursts, zero errors; raw `project/gate1-concurrency-demo.json`.
+Windows CI run 52527366257 failed 6/42 tests. Three expected follower reason codes but saw `exact_miss`; two got `[503, 200]` instead of `[200, 503]`; the follower source-change test got 503 where 200 was expected. Hosted scheduling is suspected but not established.
 
-**Resume:** Inspect and commit the diff, push and verify the remote tip and CI. Obtain a fresh independent read-only Gate 1 review. Stop at the gate and do not start T06 unless it passes.
+**Resume:** Add fake-clock expiry and clear regressions at the final source-check boundary, plus follower cases. Repair without weakening assertions; investigate deterministic CI synchronization, run focused/full checks, sync, verify CI, and obtain a fresh independent Gate 1 review. Do not start T06 until it passes.
