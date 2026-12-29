@@ -1,12 +1,12 @@
 # AETHER progress
 
-GitHub checkpoint · 2026-12-29 · [Aranya-Sinha-Git/AETHER](https://github.com/Aranya-Sinha-Git/AETHER) selected in D08. Initial sync pending. Local Git initialization was denied and GitHub DNS lookup failed. See AGENTS.md for first sync.
+GitHub checkpoint · 2026-12-29 · Pushed T01–T02 baseline `0ee4d3f` to [Aranya-Sinha-Git/AETHER](https://github.com/Aranya-Sinha-Git/AETHER) on `main` and verified the remote tip. Windows CPython 3.13.6 passed Cedar 2/2 and CPU 3/3. [Windows CI](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52518500387) passed installation and tests.
 
 Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and D06. All implementation work starts pending. Use active, blocked, verified or deferred as work proceeds. Record the actual checkpoint and evidence before marking verified. A dash means no recorded value.
 
 | Ticket | Deliverable | Depends on | State | Owner | Checkpoint / evidence | Blocker | Next action |
 |---|---|---|---|---|---|---|---|
-| T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Network source install and remote CI unverified | Complete |
+| T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
 | T03 | Gateway | T02 | pending | - | Gateway dependencies now installed and imports verified; pip check passed | - | Select and pin compatible versions; write S3 tests |
 | T04 | Exact cache and invalidation | T03 | pending | — | — | — | Read T04 |
