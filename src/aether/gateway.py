@@ -1,24 +1,81 @@
-"""Bounded, local-only S3 fixture gateway; no cache is implemented yet."""
+"""Bounded fixture gateway with optional scoped exact reuse."""
 import asyncio
+from contextlib import asynccontextmanager
+import logging
 import hmac
+import ipaddress
+import sqlite3
+from dataclasses import asdict
 import json
 import time
 import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from aether.cache import fingerprint
+from aether.cedar import RULES
 from aether.providers import CompletionRequest, CompletionProvider, UnknownQuestion
-from aether.providers.fixture import IncompleteResponse
+from aether.providers.fixture import FixtureProvider, IncompleteResponse
 
 
-def create_app(provider: CompletionProvider | None, *, api_key, timeout=10.0, capacity=8, max_body=65536):
-    if not api_key or timeout <= 0 or capacity < 1 or max_body < 1:
+def create_app(provider: CompletionProvider | None, *, api_key=None, credentials=None, cache=None, timeout=10.0, capacity=8, max_body=65536):
+    if (not api_key and not credentials) or (api_key and credentials) or timeout <= 0 or capacity < 1 or max_body < 1:
         raise ValueError('invalid gateway configuration')
-    app = FastAPI()
+    identities = credentials if credentials is not None else {api_key: ('local', 'local', False)}
+    if any(not key or len(scope) != 3 for key, scope in identities.items()):
+        raise ValueError('invalid credentials configuration')
+    corpus_digest = fingerprint(RULES)
+    @asynccontextmanager
+    async def lifespan(app):
+        async def purge_loop():
+            while True:
+                try:
+                    cache.purge_expired()
+                except sqlite3.Error:
+                    logging.getLogger(__name__).warning('Cache expiry cleanup failed')
+                await asyncio.sleep(min(60.0, max(.05, cache.ttl / 2)))
+        task = asyncio.create_task(purge_loop()) if cache is not None else None
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
+    app = FastAPI(lifespan=lifespan)
     slots = asyncio.Semaphore(capacity)
 
     def error(status, category, message, request_id):
         return JSONResponse(status_code=status, content={'error': {'category': category, 'message': message, 'request_id': request_id}}, headers={'X-Aether-Request-Id': request_id})
+
+    def identity(request):
+        auth = request.headers.get('authorization', '').encode('utf-8')
+        return next((scope for key, scope in identities.items()
+                     if hmac.compare_digest(auth, ('Bearer ' + key).encode('utf-8'))), None)
+
+    @app.delete('/admin/cache')
+    async def clear_cache(request: Request):
+        rid = 'req-' + uuid.uuid4().hex
+        user = identity(request)
+        try:
+            local = bool(request.client and ipaddress.ip_address(request.client.host).is_loopback)
+        except ValueError:
+            local = False
+        if user is None or not user[2] or not local:
+            return error(401, 'invalid_credentials', 'Local administrator credentials required.', rid)
+        async for chunk in request.stream():
+            if chunk:
+                return error(422, 'unsupported_feature', 'Cache scope is server-resolved.', rid)
+        if cache is None:
+            return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
+        try:
+            count = cache.clear(fingerprint(user[:2]))
+        except sqlite3.Error:
+            return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
+        return JSONResponse(content={'affected': count}, headers={'X-Aether-Request-Id': rid})
 
     @app.get('/health')
     async def health():
@@ -26,13 +83,22 @@ def create_app(provider: CompletionProvider | None, *, api_key, timeout=10.0, ca
 
     @app.get('/ready')
     async def ready():
-        return JSONResponse(status_code=200 if provider is not None else 503, content={'provider': 'ready' if provider is not None else 'unavailable', 'cache': 'unavailable', 'compression': 'unavailable'})
+        return JSONResponse(status_code=200 if provider is not None else 503, content={'provider': 'ready' if provider is not None else 'unavailable', 'cache': 'ready' if cache is not None else 'unavailable', 'compression': 'unavailable'})
+
+    def respond(rid, result, cache_status, reason, *, upstream):
+        usage = {'prompt_tokens': result['prompt_tokens'], 'completion_tokens': result['completion_tokens'],
+                 'total_tokens': result['prompt_tokens'] + result['completion_tokens']}
+        return JSONResponse(content={'id': rid, 'object': 'chat.completion', 'created': int(time.time()),
+            'model': 'cedar-fixture', 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': result['text']},
+            'finish_reason': result['finish_reason']}], 'usage': usage,
+            'aether': {'upstream_usage': usage if upstream else {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0}}},
+            headers={'X-Aether-Cache': cache_status, 'X-Aether-Reason': reason, 'X-Aether-Request-Id': rid})
 
     @app.post('/v1/chat/completions')
     async def completion(request: Request):
         rid = 'req-' + uuid.uuid4().hex
-        auth = request.headers.get('authorization', '')
-        if not hmac.compare_digest(auth.encode('utf-8'), ('Bearer ' + api_key).encode('utf-8')):
+        user = identity(request)
+        if user is None:
             return error(401, 'invalid_credentials', 'Invalid credentials.', rid)
         chunks = bytearray()
         async for chunk in request.stream():
@@ -64,14 +130,33 @@ def create_app(provider: CompletionProvider | None, *, api_key, timeout=10.0, ca
         version = request.headers.get('x-aether-corpus', 'v1')
         if version not in ('v1', 'v2'):
             return error(404, 'unknown_corpus', 'Unknown corpus version.', rid)
-        mode = request.headers.get('x-aether-mode', 'off')
-        if mode != 'off':
-            return error(422, 'unsupported_feature', 'Only off mode is available.', rid)
+        mode = request.headers.get('x-aether-mode', 'exact' if cache is not None else 'off')
+        if mode not in ('off', 'exact'):
+            return error(422, 'unsupported_feature', 'Only off and exact modes are available.', rid)
+        if mode == 'exact' and cache is None:
+            return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
         if provider is None:
             return error(503, 'provider_unavailable', 'Provider unavailable.', rid)
         provider_request = CompletionRequest(version, messages[0]['content'] if len(messages) == 2 else None, messages[-1]['content'], temperature, max_tokens)
+        scope = fingerprint(user[:2])
+        # Only this known, frozen synthetic provider and deterministic settings
+        # are approved; arbitrary provider implementations must bypass reuse.
+        eligible = mode == 'exact' and temperature == 0 and type(provider) is FixtureProvider and not provider.incomplete
+        key = fingerprint({'scope': scope, 'corpus_digest': corpus_digest, 'request': asdict(provider_request),
+                           'model': 'cedar-fixture-v1', 'tokenizer': 'fixture-whitespace-v1', 'policy': 'exact-v1'})
+        generation = None
+        if eligible:
+            try:
+                generation = cache.generation(scope)
+                cached = cache.get(scope, key)
+            except sqlite3.Error:
+                cached = None
+                generation = None
+            if cached is not None:
+                return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
         if slots.locked():
             return error(429, 'overloaded', 'Provider is busy.', rid)
+        started = time.monotonic()
         async with slots:
             try:
                 result = await asyncio.wait_for(provider.complete_chat(provider_request), timeout=timeout)
@@ -81,6 +166,21 @@ def create_app(provider: CompletionProvider | None, *, api_key, timeout=10.0, ca
                 return error(504, 'provider_timeout', 'Provider timed out.', rid)
             except IncompleteResponse:
                 return error(503, 'provider_unavailable', 'Provider returned an incomplete response.', rid)
-        return JSONResponse(content={'id': rid, 'object': 'chat.completion', 'created': int(time.time()), 'model': 'cedar-fixture', 'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': result.text}, 'finish_reason': result.finish_reason}], 'usage': {'prompt_tokens': result.prompt_tokens, 'completion_tokens': result.completion_tokens, 'total_tokens': result.prompt_tokens + result.completion_tokens}}, headers={'X-Aether-Cache': 'bypass', 'X-Aether-Reason': 'mode_off', 'X-Aether-Request-Id': rid})
+        value = asdict(result)
+        if eligible and generation is not None and result.finish_reason == 'stop':
+            try:
+                cache.put_if_current(scope, key, generation, value, metadata={
+                    'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
+                        'system': provider_request.system, 'model': 'cedar-fixture-v1',
+                        'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
+                        'tokenizer': 'fixture-whitespace-v1'}),
+                    'question': provider_request.question, 'corpus_digest': corpus_digest,
+                    'corpus_version': version, 'model_revision': 'cedar-fixture-v1',
+                    'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started})
+            except sqlite3.Error:
+                pass  # Cache outages do not prevent a fresh answer.
+        status = 'miss' if eligible and generation is not None else 'bypass'
+        reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'
+        return respond(rid, value, status, reason, upstream=True)
 
     return app

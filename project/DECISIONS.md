@@ -25,3 +25,7 @@ The owner designated https://github.com/Aranya-Sinha-Git/AETHER for routine proj
 ## D09 - 2026-12-29 - T03 synthetic provider boundary
 
 The gateway passes system text and generation settings to a typed provider. Cedar is a deterministic fixture, not a language model: it does not interpret instructions or sample, and counts whitespace-separated words as simulated tokens. It truncates at max_tokens and reports simulated usage, documented separately from real tokenizer counts. T06 must provide a real model and tokenizer. T03 leaves cache modes and administration to T04.
+
+## D10 - 2026-12-29 - T04 exact reuse boundary
+
+Only the built-in Cedar fixture, approved static source and temperature zero are eligible for exact reuse. Scope comes from server-mapped credentials; the SQLite generation and expiry are authoritative. Cache files contain the fixture question and response and must remain local. Expired rows are purged on operations and periodically while the ASGI service is running; stopped service storage and backups need separate management. Real providers require their own reviewed eligibility and revisions before reuse.

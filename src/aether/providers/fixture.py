@@ -44,4 +44,4 @@ class FixtureProvider:
         prompt_tokens = len(request.question.split()) + len((request.system or '').split())
         return CompletionResult(' '.join(selected),
                                 'length' if len(selected) < len(tokens) else 'stop',
-                                prompt_tokens, len(selected))
+                                prompt_tokens, len(selected), tuple(result['evidence_ids']))

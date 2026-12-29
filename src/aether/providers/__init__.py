@@ -18,6 +18,7 @@ class CompletionResult:
     finish_reason: str
     prompt_tokens: int
     completion_tokens: int
+    evidence_ids: tuple[str, ...] = ()
 
 
 class UnknownQuestion(Exception):
