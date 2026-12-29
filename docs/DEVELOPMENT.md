@@ -78,6 +78,19 @@ Install the retrieval adapter separately, download the pinned Apache-2.0 MiniLM 
 
 The adapter uses FastEmbed 0.10.0 and ONNX Runtime on CPU. It verifies the downloaded model manifest and file hashes, loads only local files, and rejects text above the pinned 256-token limit before FastEmbed can truncate it. The base install does not include FastEmbed or model weights. Cosine results nominate search candidates; they do not establish answer equivalence or permit replay. The observed role near-miss and reproducible command output are recorded in [t07-embedding-evidence.json](../project/t07-embedding-evidence.json).
 
+## Optional evidence compression (T09)
+
+Install the BM25S library, CPU retrieval encoder and local inference runtime, then run the paired answer comparison:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[compression,retrieval,models]" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+.venv\Scripts\python.exe scripts\download_retrieval_model.py
+.venv\Scripts\python.exe scripts\download_local_model.py --variant 1.5b
+.venv\Scripts\python.exe scripts\demo_compression.py > project\t09-compression-evidence.json
+```
+
+T09 splits versioned Cedar text into stable, source-ordered passages and retains explicitly linked rule and exception groups atomically. BM25S Lucene scores and MiniLM cosine scores each contribute 50%; a 0.2 redundancy penalty favours diverse evidence. Every candidate prompt is recounted with the local generation model's chat template and tokenizer, reserving `max_tokens`. Impossible budgets fail explicitly. The curated run compares full, contiguous-head and selected evidence with the same two real Qwen questions. On Windows 11 / CPython 3.13.6, the selected prompts used 297/320 and 320/320 tokens, saving 58.52% and 55.37% versus full prompts, and produced the same expected answers as full context. The head baseline missed the later maintenance rule and exception in one case. These two public synthetic questions are a smoke comparison, not a held-out quality benchmark; evidence is in [t09-compression-evidence.json](../project/t09-compression-evidence.json).
+
 ## Optional verified reuse (T08)
 
 Verified mode combines the pinned MiniLM cosine candidate search with the pinned DeBERTa NLI verifier. Install the optional runtimes, download the model artifacts outside the checkout, then run the development-only evaluation and gateway demonstration:

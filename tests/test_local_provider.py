@@ -4,6 +4,7 @@ import tempfile
 import threading
 import time
 import unittest
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
@@ -30,7 +31,60 @@ class FakeLlama:
         }
 
 
+class FakeChatFormatter:
+    template = 'test-chat-template'
+    add_generation_prompt = True
+
+    def __call__(self, *, messages, **kwargs):
+        system = messages[0]['content'] if messages[0]['role'] == 'system' else ''
+        question = messages[-1]['content']
+        rendered = f'<bos><system>{system}</system><user>{question}</user><assistant>'
+        return SimpleNamespace(prompt=rendered, added_special=True)
+
+
+class TokenCountingLlama(FakeLlama):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.chat_format = 'test-template'
+        self.chat_handler = None
+        self.formatter = FakeChatFormatter()
+        self._chat_handlers = {'test-template': self._make_handler(self.formatter)}
+        self.tokenize_calls = []
+
+    @staticmethod
+    def _make_handler(formatter):
+        def handler(**kwargs):
+            return formatter
+        return handler
+
+    def tokenize(self, text, *, add_bos, special):
+        self.tokenize_calls.append((text, add_bos, special))
+        return list(range(len(text.decode('utf-8').split())))
+
+
 class LocalProviderTest(unittest.TestCase):
+    def test_prompt_counter_uses_chat_formatter_and_actual_tokenizer_flags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'model.gguf'
+            path.write_bytes(b'fake model marker')
+            model = TokenCountingLlama()
+            provider = LocalLlamaProvider(path, llama_factory=lambda **_: model, n_ctx=768)
+            request = CompletionRequest(
+                version='v1',
+                system='Use only this evidence.',
+                question='What is the GPU reservation?',
+                temperature=0,
+                max_tokens=48,
+            )
+            count = provider.count_prompt_tokens(request)
+            tokenized, add_bos, special = model.tokenize_calls[0]
+            self.assertEqual(count, len(tokenized.decode('utf-8').split()))
+            self.assertFalse(add_bos)
+            self.assertTrue(special)
+            self.assertIn('Use only this evidence.', tokenized.decode('utf-8'))
+            self.assertIn('What is the GPU reservation?', tokenized.decode('utf-8'))
+            self.assertEqual(provider.context_size, 768)
+
     def test_missing_model_is_not_ready_and_gateway_explains_setup(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "missing.gguf"
