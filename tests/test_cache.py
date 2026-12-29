@@ -74,12 +74,93 @@ class CacheGatewayTest(unittest.TestCase):
         self.assertEqual(self.post().headers['x-aether-cache'], 'miss')
         altered = list(RULES)
         altered[0] = {**altered[0], 'topic': 'changed source'}
-        with patch('aether.gateway.RULES', tuple(altered)):
-            other_app = create_app(self.provider, credentials={'alice': ('tenant', 'alice', True)}, cache=self.store)
+        other_app = create_app(self.provider, credentials={'alice': ('tenant', 'alice', True)}, cache=self.store)
         remote = TestClient(other_app, client=('192.0.2.1', 1234))
         headers = {'Authorization': 'Bearer alice'}
-        self.assertEqual(remote.post('/v1/chat/completions', json=self.body, headers=headers).headers['x-aether-cache'], 'miss')
+        with patch('aether.gateway.RULES', tuple(altered)):
+            self.assertEqual(remote.post('/v1/chat/completions', json=self.body, headers=headers).headers['x-aether-cache'], 'miss')
         self.assertEqual(remote.delete('/admin/cache', headers=headers).status_code, 401)
+
+    def test_live_source_change_never_replays_old_answer(self):
+        from aether.cedar import RULES
+        from unittest.mock import patch
+        first = self.post()
+        self.assertEqual(first.json()['choices'][0]['message']['content'], '2 hours')
+        self.assertEqual(self.post().headers['x-aether-cache'], 'exact')
+        with patch.dict(RULES[0]['values'], {'v1': '99 hours'}):
+            changed = self.post()
+            self.assertEqual(changed.headers['x-aether-cache'], 'miss')
+            self.assertEqual(changed.json()['choices'][0]['message']['content'], '99 hours')
+            self.assertEqual(self.post().headers['x-aether-cache'], 'exact')
+
+    def test_corrupt_cache_record_falls_back_to_fresh_inference(self):
+        import sqlite3
+        from contextlib import closing
+        self.assertEqual(self.post().status_code, 200)
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("UPDATE entries SET result='invalid json'")
+            db.commit()
+        response = self.post()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['x-aether-cache'], 'bypass')
+        self.assertEqual(response.json()['choices'][0]['message']['content'], '2 hours')
+        self.assertEqual(self.provider.calls, 2)
+
+    def test_structurally_corrupt_record_also_bypasses(self):
+        import sqlite3
+        from contextlib import closing
+        self.assertEqual(self.post().status_code, 200)
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("UPDATE entries SET result='{}'")
+            db.commit()
+        response = self.post()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['x-aether-cache'], 'bypass')
+        self.assertEqual(self.provider.calls, 2)
+
+    def test_well_formed_record_with_changed_answer_bypasses(self):
+        import json
+        import sqlite3
+        from contextlib import closing
+        self.assertEqual(self.post().status_code, 200)
+        with closing(sqlite3.connect(self.store.path)) as db:
+            record = json.loads(db.execute('SELECT result FROM entries').fetchone()[0])
+            record['result']['text'] = '99 hours'
+            db.execute('UPDATE entries SET result=?', (json.dumps(record),))
+            db.commit()
+        response = self.post()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['x-aether-cache'], 'bypass')
+        self.assertEqual(response.json()['choices'][0]['message']['content'], '2 hours')
+        self.assertEqual(self.provider.calls, 2)
+
+    def test_legacy_record_is_safely_replaced_after_bypass(self):
+        import json
+        import sqlite3
+        from contextlib import closing
+        self.post()
+        with closing(sqlite3.connect(self.store.path)) as db:
+            record = json.loads(db.execute('SELECT result FROM entries').fetchone()[0])
+            del record['checksum']
+            db.execute('UPDATE entries SET result=?', (json.dumps(record),))
+            db.commit()
+        self.assertEqual(self.post().headers['x-aether-cache'], 'bypass')
+        self.assertEqual(self.post().headers['x-aether-cache'], 'miss')
+        self.assertEqual(self.post().headers['x-aether-cache'], 'exact')
+        self.assertEqual(self.provider.calls, 3)
+
+    def test_hit_expiring_during_record_validation_is_not_replayed(self):
+        from unittest.mock import patch
+        from aether.cache import _decode_record
+        self.post()
+        def slow_decode(*args):
+            record = _decode_record(*args)
+            self.now += 10
+            return record
+        with patch('aether.cache._decode_record', side_effect=slow_decode):
+            response = self.post()
+        self.assertEqual(response.headers['x-aether-cache'], 'miss')
+        self.assertEqual(self.provider.calls, 2)
 
     def test_truncated_and_off_never_write(self):
         body = {**self.body, 'max_tokens': 1}
@@ -124,3 +205,29 @@ class CacheRaceTest(unittest.IsolatedAsyncioTestCase):
                 for _ in range(2):
                     self.assertEqual((await client.post('/v1/chat/completions', json=body, headers={'Authorization': 'Bearer key'})).status_code, 503)
                 self.assertEqual(provider.calls, 2)
+
+    async def test_source_change_during_inference_rejects_and_never_writes(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from aether.cedar import RULES
+        with tempfile.TemporaryDirectory() as directory:
+            provider = FixtureProvider(delay=.05)
+            cache = ExactCache(Path(directory) / 'cache.sqlite')
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                headers = {'Authorization': 'Bearer key'}
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                pending = asyncio.create_task(client.post('/v1/chat/completions', json=body, headers=headers))
+                while not provider.calls:
+                    await asyncio.sleep(.001)
+                with patch.dict(RULES[0]['values'], {'v1': '99 hours'}):
+                    response = await pending
+                    self.assertEqual(response.status_code, 503)
+                    self.assertEqual(response.json()['error']['category'], 'source_changed')
+                    changed = await client.post('/v1/chat/completions', json=body, headers=headers)
+                    self.assertEqual(changed.headers['x-aether-cache'], 'miss')
+                    self.assertEqual(changed.json()['choices'][0]['message']['content'], '99 hours')
+                original = await client.post('/v1/chat/completions', json=body, headers=headers)
+                self.assertEqual(original.headers['x-aether-cache'], 'miss')
+                self.assertEqual(original.json()['choices'][0]['message']['content'], '2 hours')

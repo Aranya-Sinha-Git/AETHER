@@ -1,9 +1,9 @@
 # Current handover
 
-**2026-12-29 - T05 locally verified; sync and Gate 1 pending.** T03 `fa56c48` and T04 `da069ca` were pushed to main; Windows CI runs 52520362153 and 52521316291 passed. The owner requested T03-T05 sequentially and a stop at Gate 1.
+**2026-12-29 - Gate 1 repair batch locally tested; independent review pending.** T01-T05 are on main through `09ee9bf` with Windows CI run 52522029607 passed. The owner requested repairs for stale source reuse, expired followers and corrupt cache rows before a new Gate 1 review.
 
-T05 shares bounded work only within the same exact key, trusted scope and generation. It shields shared work from individual cancellation, bounds waits, cleans pending tasks and rejects invalidated followers. Mode off bypasses both cache and coalescing. The Cedar provider is synthetic and does not interpret instructions or sample.
+The fixture now answers from a per-request source snapshot and rechecks the source before reuse and after inference. Followers validate the stored result's generation, expiry and integrity; unavailable stores and incomplete results use fresh inference rather than uncertain reuse. Corrupt or legacy rows bypass to fresh inference. The unkeyed checksum detects accidental corruption, not malicious local writes.
 
-Windows CPython 3.13.6: `.venv\Scripts\python.exe -m unittest discover -s tests -p test_coalescing.py -v` passed 7/7; full CPU suite passed 22/22. `scripts/demo_exact.py` recorded three fixture repetitions per mode: 20 simultaneous requests produced 1 vs 20 provider calls, and the exact follow-up hit. See `project/t05-demo.json`.
+Windows CPython 3.13.6: focused cache 14/14, coalescing 11/11, full CPU 33/33. The fixture demonstration repeated three times per mode: 20 simultaneous requests gave exact 1 vs off 20 provider calls, zero failures, with exact follow-up hits. Raw observations and source hashes: `project/gate1-repair-demo.json`.
 
-**Resume:** Inspect and commit T05, push and verify origin tip and CI. Perform the runbook's read-only Gate 1 review of isolation, key completeness, stale writes, cancellation and test fidelity. Stop at the gate; do not advance to T06-T18.
+**Resume:** Review the repair diff, commit and push; verify origin tip and CI. Then conduct the runbook's independent read-only Gate 1 review. Do not begin T06 until the gate passes.

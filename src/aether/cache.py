@@ -12,6 +12,48 @@ def fingerprint(value):
     return hashlib.sha256(encoded).hexdigest()
 
 
+class CacheRecordError(Exception):
+    """A stored record cannot safely be replayed."""
+
+
+def _decode_record(raw, scope, key, generation, expires):
+    try:
+        record = json.loads(raw)
+    except (ValueError, TypeError, UnicodeDecodeError) as exc:
+        raise CacheRecordError('Invalid cache record') from exc
+    if not isinstance(record, dict):
+        raise CacheRecordError('Invalid cache record')
+    try:
+        checksum = fingerprint({k: v for k, v in record.items() if k != 'checksum'})
+    except (ValueError, TypeError) as exc:
+        raise CacheRecordError('Invalid cache record') from exc
+    if record.get('checksum') != checksum:
+        raise CacheRecordError('Invalid cache record')
+    result = record.get('result')
+    count = record.get('reuse_count')
+    if (record.get('scope') != scope or record.get('exact_fingerprint') != key
+            or record.get('generation') != generation or record.get('expires') != expires
+            or type(count) is not int or count < 0 or not isinstance(result, dict)
+            or not isinstance(result.get('text'), str) or result.get('finish_reason') != 'stop'
+            or any(type(result.get(field)) is not int or result[field] < 0
+                   for field in ('prompt_tokens', 'completion_tokens'))):
+        raise CacheRecordError('Invalid cache record')
+    return record
+
+
+def _encode_record(record):
+    # The checksum detects accidental corruption, not a malicious local writer.
+    # Include its fixed-length encoding when computing the serialized byte cost.
+    record['byte_cost'] = 0
+    while True:
+        record['checksum'] = fingerprint({k: v for k, v in record.items() if k != 'checksum'})
+        encoded = json.dumps(record, ensure_ascii=False)
+        size = len(encoded.encode('utf-8'))
+        if size == record['byte_cost']:
+            return encoded
+        record['byte_cost'] = size
+
+
 class ExactCache:
     def __init__(self, path, *, clock=time.time, ttl=900):
         if ttl <= 0:
@@ -45,17 +87,46 @@ class ExactCache:
             db.execute('BEGIN IMMEDIATE')
             now = self.clock()
             db.execute('DELETE FROM entries WHERE expires <= ?', (now,))
-            row = db.execute("""SELECT e.result FROM entries e LEFT JOIN generations g ON e.scope=g.scope
+            row = db.execute("""SELECT e.result, e.generation, e.expires FROM entries e LEFT JOIN generations g ON e.scope=g.scope
                 WHERE e.scope=? AND e.key=? AND e.generation=COALESCE(g.generation,0) AND e.expires>?""",
                              (scope, key, now)).fetchone()
             if row is None:
                 db.commit()
                 return None
-            record = json.loads(row[0])
+            try:
+                record = _decode_record(row[0], scope, key, row[1], row[2])
+            except CacheRecordError:
+                db.execute('DELETE FROM entries WHERE scope=? AND key=?', (scope, key))
+                db.commit()
+                raise
+            # Validation itself can be slow; never replay past the expiry boundary.
+            if row[2] <= self.clock():
+                db.execute('DELETE FROM entries WHERE scope=? AND key=?', (scope, key))
+                db.commit()
+                return None
             record['reuse_count'] += 1
-            db.execute('UPDATE entries SET result=? WHERE scope=? AND key=?', (json.dumps(record), scope, key))
+            db.execute('UPDATE entries SET result=? WHERE scope=? AND key=?', (_encode_record(record), scope, key))
             db.commit()
             return record['result']
+
+    def is_current(self, scope, key, generation, expected):
+        """Validate a shared result without counting it as a cache hit."""
+        with closing(self._connect()) as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute("""SELECT e.result, e.generation, e.expires FROM entries e
+                LEFT JOIN generations g ON e.scope=g.scope
+                WHERE e.scope=? AND e.key=? AND e.generation=?
+                AND e.generation=COALESCE(g.generation,0) AND e.expires>?""",
+                             (scope, key, generation, self.clock())).fetchone()
+            if row is None:
+                db.commit()
+                return False
+            record = _decode_record(row[0], scope, key, row[1], row[2])
+            # JSON stores tuples as lists, so compare canonical JSON representations.
+            matches = json.dumps(record['result'], sort_keys=True) == json.dumps(expected, sort_keys=True)
+            current = matches and row[2] > self.clock()
+            db.commit()
+            return current
 
     def put_if_current(self, scope, key, generation, result, *, metadata):
         with closing(self._connect()) as db:
@@ -68,16 +139,9 @@ class ExactCache:
             record = {'id': uuid.uuid4().hex, 'scope': scope, 'exact_fingerprint': key,
                       'generation': generation, 'created': now, 'expires': now + self.ttl,
                       'reuse_count': 0, 'result': result, **metadata}
-            encoded = json.dumps(record, ensure_ascii=False)
-            record['byte_cost'] = len(encoded.encode('utf-8'))
-            # Include the serialized byte_cost field itself in the final count.
-            while True:
-                actual = len(json.dumps(record, ensure_ascii=False).encode('utf-8'))
-                if actual == record['byte_cost']:
-                    break
-                record['byte_cost'] = actual
+            encoded = _encode_record(record)
             db.execute('INSERT OR REPLACE INTO entries VALUES (?, ?, ?, ?, ?)',
-                       (scope, key, generation, now + self.ttl, json.dumps(record, ensure_ascii=False)))
+                       (scope, key, generation, now + self.ttl, encoded))
             db.commit()
             return True
 

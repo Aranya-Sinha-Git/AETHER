@@ -1,7 +1,9 @@
 """Small synthetic fixture call-count demonstration; no real inference."""
 import asyncio
+import hashlib
 import json
 import platform
+import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -39,10 +41,15 @@ async def main():
     for _ in range(3):
         for mode in ('off', 'exact'):
             observations.append(await sample(mode))
+    root = Path(__file__).resolve().parent.parent
+    files = ('src/aether/gateway.py', 'src/aether/cache.py', 'src/aether/coalescing.py',
+             'src/aether/cedar.py', 'src/aether/providers/fixture.py', 'scripts/demo_exact.py')
+    hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files}
+    baseline = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     print(json.dumps({'fixture_only': True, 'note': 'Synthetic outputs; no inference performance or answer-quality claim.',
                       'python': platform.python_version(), 'platform': platform.platform(),
                       'fixture_delay_seconds': .1, 'warmups_per_mode': 1, 'repeats_per_mode': 3,
-                      'concurrency': 20, 'baseline_commit': 'da069ca', 'source_tree': 'uncommitted T05 changes on baseline', 'observations': observations}, indent=2))
+                      'concurrency': 20, 'baseline_commit': baseline, 'source_files_sha256': hashes, 'observations': observations}, indent=2))
 
 
 if __name__ == '__main__':

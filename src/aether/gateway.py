@@ -1,5 +1,6 @@
 """Bounded fixture gateway with optional scoped exact reuse."""
 import asyncio
+from copy import deepcopy
 from contextlib import asynccontextmanager
 import logging
 import hmac
@@ -12,7 +13,7 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from aether.cache import fingerprint
+from aether.cache import CacheRecordError, fingerprint
 from aether.coalescing import Coalescer, CoalescingOverload
 from aether.cedar import RULES
 from aether.providers import CompletionRequest, CompletionProvider, UnknownQuestion
@@ -23,13 +24,16 @@ class ProviderOverloaded(Exception):
     pass
 
 
+class SourceChanged(Exception):
+    pass
+
+
 def create_app(provider: CompletionProvider | None, *, api_key=None, credentials=None, cache=None, timeout=10.0, capacity=8, max_body=65536):
     if (not api_key and not credentials) or (api_key and credentials) or timeout <= 0 or capacity < 1 or max_body < 1:
         raise ValueError('invalid gateway configuration')
     identities = credentials if credentials is not None else {api_key: ('local', 'local', False)}
     if any(not key or len(scope) != 3 for key, scope in identities.items()):
         raise ValueError('invalid credentials configuration')
-    corpus_digest = fingerprint(RULES)
     @asynccontextmanager
     async def lifespan(app):
         async def purge_loop():
@@ -146,6 +150,10 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         if provider is None:
             return error(503, 'provider_unavailable', 'Provider unavailable.', rid)
         provider_request = CompletionRequest(version, messages[0]['content'] if len(messages) == 2 else None, messages[-1]['content'], temperature, max_tokens)
+        # The fixture provider must answer from the same snapshot we fingerprint.
+        # Recheck the live source before replay or delivery after slow work.
+        source_snapshot = deepcopy(RULES)
+        corpus_digest = fingerprint(source_snapshot)
         scope = fingerprint(user[:2])
         # Only this known, frozen synthetic provider and deterministic settings
         # are approved; arbitrary provider implementations must bypass reuse.
@@ -157,21 +165,30 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             try:
                 generation = cache.generation(scope)
                 cached = cache.get(scope, key)
-            except sqlite3.Error:
+            except (sqlite3.Error, CacheRecordError):
                 cached = None
                 generation = None
             if cached is not None:
+                if fingerprint(RULES) != corpus_digest:
+                    return error(503, 'source_changed', 'Source changed during lookup.', rid)
                 return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
-        async def generate():
+        async def generate(*, cache_result=True):
             if slots.locked():
                 raise ProviderOverloaded()
             started = time.monotonic()
             async with slots:
-                result = await asyncio.wait_for(provider.complete_chat(provider_request), timeout=timeout)
+                if type(provider) is FixtureProvider:
+                    call = provider.complete_chat(provider_request, rules=source_snapshot)
+                else:
+                    call = provider.complete_chat(provider_request)
+                result = await asyncio.wait_for(call, timeout=timeout)
+            if type(provider) is FixtureProvider and fingerprint(RULES) != corpus_digest:
+                raise SourceChanged()
             value = asdict(result)
-            if eligible and generation is not None and result.finish_reason == 'stop':
+            stored = False
+            if cache_result and eligible and generation is not None and result.finish_reason == 'stop':
                 try:
-                    cache.put_if_current(scope, key, generation, value, metadata={
+                    stored = cache.put_if_current(scope, key, generation, value, metadata={
                         'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
                             'system': provider_request.system, 'model': 'cedar-fixture-v1',
                             'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
@@ -181,29 +198,45 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                         'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started})
                 except sqlite3.Error:
                     pass  # Cache outages do not prevent a fresh answer.
-            return value
+            return value, stored
 
         leader = True
         try:
             if eligible and generation is not None:
-                value, leader = await coalescer.run((scope, generation, key), generate, timeout=timeout)
+                (value, stored), leader = await coalescer.run((scope, generation, key), generate, timeout=timeout)
             else:
-                value = await generate()
+                value, stored = await generate()
+            if not leader:
+                try:
+                    current_generation = cache.generation(scope)
+                    if current_generation != generation:
+                        return error(503, 'invalidated', 'Shared result was invalidated.', rid)
+                    # Truncated output is not stored and must not become a replay.
+                    if value['finish_reason'] != 'stop' or not stored:
+                        fresh, _ = await generate(cache_result=False)
+                        reason = 'not_reusable' if value['finish_reason'] != 'stop' else 'cache_unavailable'
+                        return respond(rid, fresh, 'bypass', reason, upstream=True)
+                    current = cache.is_current(scope, key, generation, value)
+                except (sqlite3.Error, CacheRecordError):
+                    # The store is authoritative; infer independently if it cannot
+                    # validate the shared result instead of replaying uncertainty.
+                    fresh, _ = await generate(cache_result=False)
+                    return respond(rid, fresh, 'bypass', 'cache_unavailable', upstream=True)
+                if not current:
+                    return error(503, 'expired', 'Shared result is no longer reusable.', rid)
         except (ProviderOverloaded, CoalescingOverload):
             return error(429, 'overloaded', 'Provider is busy.', rid)
+        except SourceChanged:
+            return error(503, 'source_changed', 'Source changed during inference.', rid)
         except UnknownQuestion:
             return error(422, 'unsupported_feature', 'Fixture question is not recognised.', rid)
         except TimeoutError:
             return error(504, 'provider_timeout', 'Provider timed out.', rid)
         except IncompleteResponse:
             return error(503, 'provider_unavailable', 'Provider returned an incomplete response.', rid)
+        if type(provider) is FixtureProvider and fingerprint(RULES) != corpus_digest:
+            return error(503, 'source_changed', 'Source changed before delivery.', rid)
         if not leader:
-            try:
-                current_generation = cache.generation(scope)
-            except sqlite3.Error:
-                return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
-            if current_generation != generation:
-                return error(503, 'invalidated', 'Shared result was invalidated.', rid)
             return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
         reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'

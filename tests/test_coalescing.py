@@ -154,3 +154,75 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await waiter
         self.assertEqual(c.pending, {})
+
+    async def test_follower_rejects_expired_shared_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            now = [0.0]
+            class ClockJumpCache(ExactCache):
+                def put_if_current(self, *args, **kwargs):
+                    stored = super().put_if_current(*args, **kwargs)
+                    now[0] = 10.0
+                    return stored
+            cache = ClockJumpCache(Path(directory) / 'db', clock=lambda: now[0], ttl=10)
+            provider = FixtureProvider(delay=.05)
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                self.assertEqual(provider.calls, 1)
+                self.assertEqual([r.status_code for r in results], [200, 503])
+                self.assertEqual(results[1].json()['error']['category'], 'expired')
+                self.assertEqual(len(app.state.coalescer.pending), 0)
+
+    async def test_truncated_followers_get_fresh_inference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            provider = FixtureProvider(delay=.05)
+            app = create_app(provider, api_key='key', cache=ExactCache(Path(directory) / 'db'))
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'max_tokens': 1, 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                self.assertEqual([r.status_code for r in results], [200, 200])
+                self.assertTrue(all(r.json()['choices'][0]['finish_reason'] == 'length' for r in results))
+                self.assertEqual(results[1].headers['x-aether-reason'], 'not_reusable')
+                self.assertEqual(provider.calls, 2)
+
+    async def test_corruption_during_shared_work_falls_back_to_fresh_inference(self):
+        import sqlite3
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as directory:
+            class CorruptAfterWriteCache(ExactCache):
+                def put_if_current(self, *args, **kwargs):
+                    stored = super().put_if_current(*args, **kwargs)
+                    with closing(sqlite3.connect(self.path)) as db:
+                        db.execute("UPDATE entries SET result='invalid'")
+                        db.commit()
+                    return stored
+            provider = FixtureProvider(delay=.05)
+            cache = CorruptAfterWriteCache(Path(directory) / 'db')
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                self.assertEqual([r.status_code for r in results], [200, 200])
+                self.assertEqual(results[1].headers['x-aether-reason'], 'cache_unavailable')
+                self.assertEqual(provider.calls, 2)
+
+    async def test_failed_cache_write_makes_follower_infer_fresh(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as directory:
+            class WriteFailureCache(ExactCache):
+                def put_if_current(self, *args, **kwargs):
+                    raise sqlite3.OperationalError('write failed')
+            provider = FixtureProvider(delay=.05)
+            cache = WriteFailureCache(Path(directory) / 'db')
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
+                headers = {'Authorization': 'Bearer key'}
+                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                self.assertEqual([r.status_code for r in results], [200, 200])
+                self.assertEqual(results[1].headers['x-aether-reason'], 'cache_unavailable')
+                self.assertEqual(provider.calls, 2)

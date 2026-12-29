@@ -49,8 +49,8 @@ def passage(version, rule):
     return f"For {rule['subject']}, {rule['topic']} is {value}. For {rule['exception_subject']}, it is {exception}."
 
 
-def answers(version, rule_id, question_type='direct'):
-    rule = next(r for r in RULES if r['id'] == rule_id)
+def answers(version, rule_id, question_type='direct', *, rules=RULES):
+    rule = next(r for r in rules if r['id'] == rule_id)
     value = rule['values'][version]
     exception = '3 hours' if version == 'v2' and rule_id == 'gpu_staff' else rule['exception_value']
     if question_type == 'near_miss':

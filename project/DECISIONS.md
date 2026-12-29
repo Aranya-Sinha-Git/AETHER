@@ -33,3 +33,7 @@ Only the built-in Cedar fixture, approved static source and temperature zero are
 ## D11 - 2026-12-29 - T05 shared work
 
 Coalescing is restricted to eligible exact requests in the same trusted scope and generation. A shared task has a bounded provider lifetime; individual waiters are shielded and bounded. Followers recheck the scope generation after work and reject invalidated results. Mode off remains an uncoalesced control. The demonstration measures only deterministic fixture calls, not model inference.
+
+## D12 - 2026-12-29 - Gate 1 source, expiry and corruption repairs
+
+Fixture inference uses a per-request source snapshot and rechecks the live source before reuse and delivery; a changed source causes a miss or an explicit error during in-flight work. Coalesced followers validate generation, expiry and record contents against SQLite. Corrupt and legacy records are rejected; fresh inference is used. A canonical unkeyed checksum detects accidental record changes, not an adversary with local write access. SQLite and backups remain local and require appropriate access controls.
