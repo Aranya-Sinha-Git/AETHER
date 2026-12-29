@@ -14,6 +14,7 @@ gateway = ["fastapi==0.170.1", "uvicorn==0.58.0"]
 dev = ["fastapi==0.170.1", "uvicorn==0.58.0", "httpx==0.29.0", "openai==3.76.1"]
 models = ["llama-cpp-python==0.3.38"]
 retrieval = ["fastembed==0.10.0", "tokenizers==0.23.3"]
+verification = ["onnxruntime==1.32.0", "tokenizers==0.23.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

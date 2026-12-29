@@ -18,6 +18,7 @@ from aether.coalescing import Coalescer, CoalescingOverload
 from aether.cedar import RULES
 from aether.providers import CompletionRequest, CompletionProvider, ProviderUnavailable, UnknownQuestion
 from aether.providers.fixture import FixtureProvider, IncompleteResponse
+from aether.retrieval import EmbeddingRecord, cosine_top_k
 
 
 class ProviderOverloaded(Exception):
@@ -28,7 +29,18 @@ class SourceChanged(Exception):
     pass
 
 
-def create_app(provider: CompletionProvider | None, *, api_key=None, credentials=None, cache=None, timeout=10.0, capacity=8, max_body=65536):
+def create_app(
+    provider: CompletionProvider | None,
+    *,
+    api_key=None,
+    credentials=None,
+    cache=None,
+    timeout=10.0,
+    capacity=8,
+    max_body=65536,
+    semantic_encoder=None,
+    semantic_verifier=None,
+):
     if (not api_key and not credentials) or (api_key and credentials) or timeout <= 0 or capacity < 1 or max_body < 1:
         raise ValueError('invalid gateway configuration')
     identities = credentials if credentials is not None else {api_key: ('local', 'local', False)}
@@ -108,7 +120,18 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
     @app.get('/ready')
     async def ready():
         provider_ready = provider is not None and bool(getattr(provider, 'ready', True))
-        content = {'provider': 'ready' if provider_ready else 'unavailable', 'cache': 'ready' if cache is not None else 'unavailable', 'compression': 'unavailable'}
+        semantic_ready = (
+            cache is not None
+            and semantic_encoder is not None
+            and semantic_verifier is not None
+            and getattr(semantic_verifier, 'predictor', True) is not None
+        )
+        content = {
+            'provider': 'ready' if provider_ready else 'unavailable',
+            'cache': 'ready' if cache is not None else 'unavailable',
+            'verified_reuse': 'ready' if semantic_ready and cache is not None else 'unavailable',
+            'compression': 'unavailable',
+        }
         readiness_error = getattr(provider, 'readiness_error', None) if not provider_ready else None
         if readiness_error:
             content['error'] = readiness_error
@@ -160,9 +183,9 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         if version not in ('v1', 'v2'):
             return error(404, 'unknown_corpus', 'Unknown corpus version.', rid)
         mode = request.headers.get('x-aether-mode', 'exact' if cache is not None else 'off')
-        if mode not in ('off', 'exact'):
-            return error(422, 'unsupported_feature', 'Only off and exact modes are available.', rid)
-        if mode == 'exact' and cache is None:
+        if mode not in ('off', 'exact', 'verified'):
+            return error(422, 'unsupported_feature', 'Only off, exact and verified modes are available.', rid)
+        if mode in ('exact', 'verified') and cache is None:
             return error(503, 'cache_unavailable', 'Cache unavailable.', rid)
         if provider is None or not bool(getattr(provider, 'ready', True)):
             message = getattr(provider, 'readiness_error', None) if provider is not None else None
@@ -175,15 +198,58 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         scope = fingerprint(user[:2])
         # Only this known, frozen synthetic provider and deterministic settings
         # are approved; arbitrary provider implementations must bypass reuse.
-        eligible = mode == 'exact' and temperature == 0 and type(provider) is FixtureProvider and not provider.incomplete
-        key = fingerprint({'scope': scope, 'corpus_digest': corpus_digest, 'request': asdict(provider_request),
-                           'model': 'cedar-fixture-v1', 'tokenizer': 'fixture-whitespace-v1', 'policy': 'exact-v1'})
+        eligible = mode in ('exact', 'verified') and temperature == 0 and type(provider) is FixtureProvider and not provider.incomplete
+        encoder_revision = getattr(semantic_encoder, 'model_revision', None) or 'unavailable'
+        predictor = getattr(semantic_verifier, 'predictor', None)
+        verifier_revision = (
+            getattr(semantic_verifier, 'model_revision', None)
+            or getattr(predictor, 'model_revision', None)
+            or 'unavailable'
+        )
+        verification_policy = fingerprint({
+            'protected_facts': 'cedar-protected-facts-v1',
+            'cosine_threshold': getattr(semantic_verifier, 'cosine_threshold', None),
+            'entailment_threshold': getattr(semantic_verifier, 'entailment_threshold', None),
+            'contradiction_ceiling': getattr(semantic_verifier, 'contradiction_ceiling', None),
+            'allowed_topics': getattr(semantic_verifier, 'allowed_topics', ()),
+        })
+        partition_fields = {
+            'scope': scope,
+            'version': version,
+            'corpus': corpus_digest,
+            'system': provider_request.system,
+            'model': 'cedar-fixture-v1',
+            'temperature': temperature,
+            'max_tokens': max_tokens,
+            'policy': 'exact-v1',
+            'tokenizer': 'fixture-whitespace-v1',
+        }
+        if mode == 'verified':
+            partition_fields.update({
+                'retrieval_model_revision': encoder_revision,
+                'verifier_model_revision': verifier_revision,
+                'verification_policy': verification_policy,
+            })
+        partition_fingerprint = fingerprint(partition_fields)
+        key_fields = {
+            'scope': scope,
+            'corpus_digest': corpus_digest,
+            'request': asdict(provider_request),
+            'model': 'cedar-fixture-v1',
+            'tokenizer': 'fixture-whitespace-v1',
+            'policy': 'exact-v1',
+        }
+        if mode == 'verified':
+            key_fields['semantic_partition'] = partition_fingerprint
+        key = fingerprint(key_fields)
         def check_live_source():
             if fingerprint(RULES) != corpus_digest:
                 raise SourceChanged()
 
         generation = None
         deadline = time.monotonic() + timeout
+        query_vector = None
+        semantic_reason = 'verified_miss'
         if eligible:
             try:
                 generation = await cache_call(cache.generation, scope, expires=deadline)
@@ -208,6 +274,113 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                 if current:
                     return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
 
+        if mode == 'verified' and eligible and generation is not None:
+            if semantic_encoder is None or semantic_verifier is None or encoder_revision == 'unavailable':
+                semantic_reason = 'verifier_unavailable'
+            else:
+                async def semantic_call(operation):
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return None
+                    budget = min(2.0, max(0.01, remaining * 0.4))
+                    try:
+                        return await asyncio.wait_for(asyncio.to_thread(operation), budget)
+                    except (TimeoutError, OSError, RuntimeError, ValueError, TypeError):
+                        return None
+
+                encoded_query = await semantic_call(lambda: semantic_encoder.encode([provider_request.question]))
+                if encoded_query is None or getattr(encoded_query, 'shape', None) != (1, getattr(semantic_encoder, 'dimension', 0)):
+                    semantic_reason = 'retrieval_unavailable'
+                else:
+                    query_vector = encoded_query[0]
+                    try:
+                        saved_candidates = await cache_call(
+                            cache.semantic_candidates,
+                            scope,
+                            generation,
+                            partition_fingerprint,
+                            encoder_revision,
+                            expires=deadline,
+                        )
+                    except TimeoutError:
+                        semantic_reason = 'cache_timeout'
+                        saved_candidates = []
+                    except (sqlite3.Error, CacheRecordError):
+                        semantic_reason = 'cache_unavailable'
+                        saved_candidates = []
+                    current_rows = {
+                        row['key']: row
+                        for row in saved_candidates
+                        if row.get('source_revision') == corpus_digest
+                        and row.get('embedding_model_revision') == encoder_revision
+                    }
+                    try:
+                        records = [
+                            EmbeddingRecord(
+                                stable_id=row['key'],
+                                partition=partition_fingerprint,
+                                source_revision=row['source_revision'],
+                                model_revision=row['embedding_model_revision'],
+                                vector=row['embedding'],
+                            )
+                            for row in current_rows.values()
+                        ]
+                        hits = cosine_top_k(
+                            query_vector,
+                            records,
+                            partition=partition_fingerprint,
+                            current_source_revisions={key: corpus_digest for key in current_rows},
+                            model_revision=encoder_revision,
+                            k=5,
+                        )
+                    except (TypeError, ValueError):
+                        semantic_reason = 'retrieval_unavailable'
+                        hits = []
+                    accepted = []
+                    for hit in hits:
+                        candidate = current_rows[hit.stable_id]
+                        decision = await semantic_call(lambda candidate=candidate, hit=hit: semantic_verifier.verify(
+                            candidate['question'], provider_request.question, cosine_similarity=hit.score
+                        ))
+                        if decision is None or getattr(decision, 'reason', '') == 'verifier_unavailable':
+                            semantic_reason = 'verifier_unavailable'
+                            accepted = []
+                            break
+                        if decision.accepted:
+                            accepted.append(candidate)
+                        elif semantic_reason == 'verified_miss':
+                            semantic_reason = decision.reason
+                    if accepted:
+                        signatures = {
+                            (candidate['result'].get('text'), tuple(candidate['result'].get('evidence_ids', ())))
+                            for candidate in accepted
+                        }
+                        if len(signatures) > 1:
+                            semantic_reason = 'conflicting_candidates'
+                        elif semantic_reason != 'verifier_unavailable':
+                            for candidate in accepted:
+                                try:
+                                    current = await cache_call(
+                                        cache.authorize_replay,
+                                        scope,
+                                        candidate['key'],
+                                        generation,
+                                        candidate['result'],
+                                        check_live_source,
+                                        expires=deadline,
+                                    )
+                                except TimeoutError:
+                                    return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
+                                except SourceChanged:
+                                    return error(503, 'source_changed', 'Source changed before delivery.', rid)
+                                except (sqlite3.Error, CacheRecordError):
+                                    semantic_reason = 'cache_unavailable'
+                                    break
+                                if current:
+                                    return respond(rid, candidate['result'], 'verified', 'verified_hit', upstream=False)
+                            if semantic_reason != 'cache_unavailable':
+                                semantic_reason = 'invalidated_or_expired'
+
         async def generate(*, cache_result=True):
             if slots.locked():
                 raise ProviderOverloaded()
@@ -223,15 +396,29 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             value = asdict(result)
             stored = False
             if cache_result and eligible and generation is not None and result.finish_reason == 'stop':
+                metadata = {
+                    'partition_fingerprint': partition_fingerprint,
+                    'question': provider_request.question,
+                    'corpus_digest': corpus_digest,
+                    'corpus_version': version,
+                    'model_revision': 'cedar-fixture-v1',
+                    'evidence_ids': list(result.evidence_ids),
+                    'generation_seconds': time.monotonic() - started,
+                }
+                if mode == 'verified' and query_vector is not None:
+                    metadata['embedding'] = query_vector.tolist()
+                    metadata['embedding_model_revision'] = encoder_revision
                 try:
-                    stored = await cache_call(cache.put_if_current, scope, key, generation, value, expires=deadline, metadata={
-                        'partition_fingerprint': fingerprint({'scope': scope, 'version': version, 'corpus': corpus_digest,
-                            'system': provider_request.system, 'model': 'cedar-fixture-v1',
-                            'temperature': temperature, 'max_tokens': max_tokens, 'policy': 'exact-v1',
-                            'tokenizer': 'fixture-whitespace-v1'}),
-                        'question': provider_request.question, 'corpus_digest': corpus_digest,
-                        'corpus_version': version, 'model_revision': 'cedar-fixture-v1',
-                        'evidence_ids': list(result.evidence_ids), 'generation_seconds': time.monotonic() - started}, deadline=deadline)
+                    stored = await cache_call(
+                        cache.put_if_current,
+                        scope,
+                        key,
+                        generation,
+                        value,
+                        expires=deadline,
+                        metadata=metadata,
+                        deadline=deadline,
+                    )
                 except sqlite3.Error:
                     pass  # Cache outages do not prevent a fresh answer.
             return value, stored
@@ -286,7 +473,13 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                 return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
             return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
-        reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'
+        reason = (
+            semantic_reason if mode == 'verified' and status == 'miss'
+            else 'exact_miss' if status == 'miss'
+            else 'cache_unavailable' if eligible
+            else 'mode_off' if mode == 'off'
+            else 'ineligible'
+        )
         return respond(rid, value, status, reason, upstream=True)
 
     return app

@@ -1,0 +1,338 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.6"
+  },
+  "split": "Cedar development families only; one row per family; held-out families were not read.",
+  "runtimes": {
+    "fastembed": "0.10.0",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "embedding_model": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+    "dimension": 384,
+    "license": "Apache-2.0"
+  },
+  "nli_model": {
+    "name": "cross-encoder/nli-deberta-v3-xsmall",
+    "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "onnx_repository": "onnx-community/nli-deberta-v3-xsmall-ONNX",
+    "onnx_revision": "e8b96a58cbfed9e8d43932208db32a2a74a98e51",
+    "license": "Apache-2.0",
+    "onnx_file": "onnx/model_int8.onnx",
+    "onnx_bytes": 90681655,
+    "onnx_sha256": "917be49acaa1b850ff0328437f0b29fdf901381295ec098962224ab50807593e",
+    "label_order": [
+      "contradiction",
+      "entailment",
+      "neutral"
+    ]
+  },
+  "thresholds": {
+    "cosine_minimum": 0.85,
+    "bidirectional_entailment_minimum": 0.9,
+    "contradiction_maximum": 0.05,
+    "allowed_topics": [
+      "interactive login idle limit",
+      "queued job limit",
+      "running job limit",
+      "external upload limit"
+    ],
+    "selection_reason": "Keep candidate nomination permissive at 0.85; require at least 0.90 entailment both ways and no more than 0.05 contradiction; enable only topics with development paraphrase support."
+  },
+  "summary": {
+    "unique_development_families": 15,
+    "accepted_reviewed_paraphrases": 4,
+    "development_families_with_refused_inflated_near_miss_and_exception": 15
+  },
+  "observations": [
+    {
+      "rule_id": "gpu_student",
+      "family": "gpu_reservation",
+      "topic": "GPU reservation",
+      "cosine_similarity": 0.8904486894607544,
+      "forward_nli": {
+        "contradiction": 0.035132279790874625,
+        "entailment": 0.26510044570523655,
+        "neutral": 0.6997672745038888
+      },
+      "reverse_nli": {
+        "contradiction": 0.010814176517857696,
+        "entailment": 0.951238830490554,
+        "neutral": 0.03794699299158823
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "cpu_batch",
+      "family": "cpu_batch",
+      "topic": "CPU batch runtime",
+      "cosine_similarity": 0.8669651746749878,
+      "forward_nli": {
+        "contradiction": 0.04533171822476142,
+        "entailment": 0.17690001676536943,
+        "neutral": 0.7777682650098692
+      },
+      "reverse_nli": {
+        "contradiction": 0.007471424630667919,
+        "entailment": 0.9595171877195579,
+        "neutral": 0.033011387649774154
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "storage_home",
+      "family": "storage_home",
+      "topic": "home storage quota",
+      "cosine_similarity": 0.9353967905044556,
+      "forward_nli": {
+        "contradiction": 0.004988139961154185,
+        "entailment": 0.8875311304769445,
+        "neutral": 0.10748072956190129
+      },
+      "reverse_nli": {
+        "contradiction": 0.002477769447012057,
+        "entailment": 0.98156859984655,
+        "neutral": 0.015953630706437977
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "storage_scratch",
+      "family": "storage_scratch",
+      "topic": "scratch storage retention",
+      "cosine_similarity": 0.9234304428100586,
+      "forward_nli": {
+        "contradiction": 0.04410460462521971,
+        "entailment": 0.14630976215101002,
+        "neutral": 0.8095856332237702
+      },
+      "reverse_nli": {
+        "contradiction": 0.021750834944651652,
+        "entailment": 0.9295316616949284,
+        "neutral": 0.04871750336042
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "login_idle",
+      "family": "login_idle",
+      "topic": "interactive login idle limit",
+      "cosine_similarity": 0.9671990871429443,
+      "forward_nli": {
+        "contradiction": 0.0018957180324213113,
+        "entailment": 0.9763324472037151,
+        "neutral": 0.021771834763863622
+      },
+      "reverse_nli": {
+        "contradiction": 0.0024393184510163113,
+        "entailment": 0.9896771056320262,
+        "neutral": 0.00788357591695753
+      },
+      "paraphrase_decision": "verified_equivalent",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "jobs_queued",
+      "family": "jobs_queued",
+      "topic": "queued job limit",
+      "cosine_similarity": 0.9581021666526794,
+      "forward_nli": {
+        "contradiction": 0.00398810293159271,
+        "entailment": 0.9583869779916661,
+        "neutral": 0.03762491907674135
+      },
+      "reverse_nli": {
+        "contradiction": 0.0015864006268743315,
+        "entailment": 0.9899521707741059,
+        "neutral": 0.008461428599019683
+      },
+      "paraphrase_decision": "verified_equivalent",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "jobs_running",
+      "family": "jobs_running",
+      "topic": "running job limit",
+      "cosine_similarity": 0.9220012426376343,
+      "forward_nli": {
+        "contradiction": 0.006074509964573213,
+        "entailment": 0.9458854246650297,
+        "neutral": 0.0480400653703972
+      },
+      "reverse_nli": {
+        "contradiction": 0.0023332975295739917,
+        "entailment": 0.9848459646599108,
+        "neutral": 0.012820737810515173
+      },
+      "paraphrase_decision": "verified_equivalent",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "backup_retention",
+      "family": "backup_retention",
+      "topic": "backup retention",
+      "cosine_similarity": 0.916356086730957,
+      "forward_nli": {
+        "contradiction": 0.050512506091042006,
+        "entailment": 0.4987358268180196,
+        "neutral": 0.4507516670909384
+      },
+      "reverse_nli": {
+        "contradiction": 0.00944511975300707,
+        "entailment": 0.9514157740720465,
+        "neutral": 0.03913910617494637
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "account_expiry",
+      "family": "account_expiry",
+      "topic": "account grace period",
+      "cosine_similarity": 0.9116637706756592,
+      "forward_nli": {
+        "contradiction": 0.024554236970542292,
+        "entailment": 0.6227964877501752,
+        "neutral": 0.3526492752792825
+      },
+      "reverse_nli": {
+        "contradiction": 0.008872134940624277,
+        "entailment": 0.9576164819080062,
+        "neutral": 0.03351138315136955
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "network_upload",
+      "family": "network_upload",
+      "topic": "external upload limit",
+      "cosine_similarity": 0.9687761664390564,
+      "forward_nli": {
+        "contradiction": 0.004031337699448047,
+        "entailment": 0.95299628817316,
+        "neutral": 0.04297237412739198
+      },
+      "reverse_nli": {
+        "contradiction": 0.0015935083518103688,
+        "entailment": 0.9891029062570904,
+        "neutral": 0.009303585391099206
+      },
+      "paraphrase_decision": "verified_equivalent",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "support_reply",
+      "family": "support_reply",
+      "topic": "support response target",
+      "cosine_similarity": 0.7907119989395142,
+      "forward_nli": {
+        "contradiction": 0.08325756666348266,
+        "entailment": 0.37645188580511524,
+        "neutral": 0.540290547531402
+      },
+      "reverse_nli": {
+        "contradiction": 0.011817520143443354,
+        "entailment": 0.9438222284535273,
+        "neutral": 0.044360251403029405
+      },
+      "paraphrase_decision": "similarity_below_threshold",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "password_age",
+      "family": "password_age",
+      "topic": "service token lifetime",
+      "cosine_similarity": 0.9149602651596069,
+      "forward_nli": {
+        "contradiction": 0.028586989910096103,
+        "entailment": 0.4100722941836996,
+        "neutral": 0.5613407159062043
+      },
+      "reverse_nli": {
+        "contradiction": 0.007198111821313603,
+        "entailment": 0.9704213272350953,
+        "neutral": 0.022380560943591022
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "audit_retention",
+      "family": "audit_retention",
+      "topic": "audit log retention",
+      "cosine_similarity": 0.9009238481521606,
+      "forward_nli": {
+        "contradiction": 0.03513272816290035,
+        "entailment": 0.5745158778766528,
+        "neutral": 0.39035139396044677
+      },
+      "reverse_nli": {
+        "contradiction": 0.0053438226537871805,
+        "entailment": 0.9700329941900291,
+        "neutral": 0.02462318315618375
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "booking_window",
+      "family": "booking_window",
+      "topic": "booking advance window",
+      "cosine_similarity": 0.8346898555755615,
+      "forward_nli": {
+        "contradiction": 0.06650549286835476,
+        "entailment": 0.15535831541828987,
+        "neutral": 0.7781361917133555
+      },
+      "reverse_nli": {
+        "contradiction": 0.01738553795577591,
+        "entailment": 0.9415167928649751,
+        "neutral": 0.041097669179248945
+      },
+      "paraphrase_decision": "similarity_below_threshold",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    },
+    {
+      "rule_id": "cancel_window",
+      "family": "cancel_window",
+      "topic": "reservation cancellation notice",
+      "cosine_similarity": 0.875737190246582,
+      "forward_nli": {
+        "contradiction": 0.026799301869027112,
+        "entailment": 0.13711717527785738,
+        "neutral": 0.8360835228531155
+      },
+      "reverse_nli": {
+        "contradiction": 0.0030791937047875686,
+        "entailment": 0.9809299624031211,
+        "neutral": 0.015990843892091284
+      },
+      "paraphrase_decision": "category_not_evaluated",
+      "inflated_score_near_miss_decision": "protected_fact_mismatch",
+      "inflated_score_exception_decision": "protected_fact_mismatch"
+    }
+  ],
+  "limitation": "Small synthetic development set. Results are not held-out quality or wrong-reuse estimates."
+}

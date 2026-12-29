@@ -1,7 +1,9 @@
 # Current handover
 
-**2026-12-29 - T07 verified and pushed.** Commit `3161fd2` is on `main`; the remote SHA matches. Windows CPU CI run [52569705159](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52569705159) passed. Added exhaustive NumPy cosine search with trusted partition, source-revision and encoder-revision filters; stable-ID tie ordering; and a pinned optional FastEmbed MiniLM ONNX adapter. The encoder rejects inputs above 256 tokens using the uncapped pinned tokenizer.
+**2026-12-29 - T08 verified reuse is locally complete; CI pending.** The pinned Apache-2.0 MiniLM and DeBERTa models run on Windows 11 / CPython 3.13.6. Protected facts, bidirectional NLI thresholds, four development-supported topics, authoritative candidate reads and final source/generation/expiry authorization are implemented. Evidence: `project/t08-verification-evidence.json` and `project/t08-gateway-demo.json`. The development-only run accepted 4 of 15 reviewed paraphrases and refused inflated-score near-misses and exceptions for all 15 families. This synthetic split is not held-out quality evidence.
 
-Windows 11 / CPython 3.13.6 evidence is in `project/t07-embedding-evidence.json`. Focused retrieval tests passed 11/11 and the full CPU suite passed 60/60. The real Cedar example ranked the staff-role near-miss slightly above the student paraphrase, confirming retrieval alone cannot authorize reuse. No latency or quality claim is made.
+Focused T08 tests passed 18/18; the full CPU suite passed 78/78; `pip check` is clean. The real gateway demo returned one verified paraphrase hit and refused a student/staff role change; 3 provider calls across 4 requests. Optional models remain outside Git.
 
-**Resume:** T07 is closed. Begin T08 by reading its runbook acceptance checks and S4 verification rules. The T07 real query ranked the staff-role near-miss above the student paraphrase; T08 must reject protected-role mismatches even at high similarity.
+**Major integration blocker:** `create_app` currently makes only `FixtureProvider` cache-eligible. T06 `LocalLlamaProvider` cannot use exact or verified reuse. T10 requires the local model, cache and compressor together, so T10 cannot pass until AETHER validates and fingerprints the pinned GGUF, tokenizer and resolved generation settings, or the owner explicitly re-scopes T10.
+
+**Resume:** verify the T08 Windows CI run and remote SHA. Then start T09 (compression); before T10, implement and test pinned local-model cache eligibility. Do not claim real-model cache reuse meanwhile.

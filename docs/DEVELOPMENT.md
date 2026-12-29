@@ -77,3 +77,20 @@ Install the retrieval adapter separately, download the pinned Apache-2.0 MiniLM 
 ```
 
 The adapter uses FastEmbed 0.10.0 and ONNX Runtime on CPU. It verifies the downloaded model manifest and file hashes, loads only local files, and rejects text above the pinned 256-token limit before FastEmbed can truncate it. The base install does not include FastEmbed or model weights. Cosine results nominate search candidates; they do not establish answer equivalence or permit replay. The observed role near-miss and reproducible command output are recorded in [t07-embedding-evidence.json](../project/t07-embedding-evidence.json).
+
+## Optional verified reuse (T08)
+
+Verified mode combines the pinned MiniLM cosine candidate search with the pinned DeBERTa NLI verifier. Install the optional runtimes, download the model artifacts outside the checkout, then run the development-only evaluation and gateway demonstration:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[retrieval,verification]"
+.venv\Scripts\python.exe scripts\download_verification_model.py
+.venv\Scripts\python.exe scripts\evaluate_verifier_dev.py
+.venv\Scripts\python.exe scripts\demo_verified_reuse.py
+```
+
+Set `AETHER_MODEL_ROOT` to select a different local model directory. The NLI adapter uses ONNX Runtime's CPU provider and rejects pairs beyond its 512-token input limit. The model weights are not included in the package or repository. T08 evidence records pinned revisions, thresholds, development observations and the demonstration output in [t08-verification-evidence.json](../project/t08-verification-evidence.json) and [t08-gateway-demo.json](../project/t08-gateway-demo.json).
+
+Opt in per request with `X-Aether-Mode: verified`; `exact` remains the configured default. The verifier requires matching protected facts, cosine at least 0.85, bidirectional NLI entailment at least 0.90, and contradiction no greater than 0.05. Only four Cedar topics with development paraphrase support are enabled. On the 15-family development split, four reviewed paraphrases passed and all inflated-similarity near-misses and exceptions were refused. This small synthetic split is not held-out quality evidence. Many semantically plausible pairs conservatively miss.
+
+T08 cache reuse is currently eligible only for the deterministic Cedar fixture. The real T06 local model remains cache-ineligible until AETHER validates and fingerprints its GGUF revision, tokenizer and resolved settings for safe reuse. T10 must resolve that integration gap before it can connect real local inference to verified caching.

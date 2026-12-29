@@ -1,0 +1,53 @@
+{
+  "thresholds": {
+    "cosine_minimum": 0.85,
+    "bidirectional_entailment_minimum": 0.9,
+    "contradiction_maximum": 0.05,
+    "enabled_topics": [
+      "external upload limit",
+      "interactive login idle limit",
+      "queued job limit",
+      "running job limit"
+    ]
+  },
+  "embedding_model_revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+  "nli_model_revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+  "nli_model_license": "Apache-2.0",
+  "nli_onnx_artifact": "onnx-community/nli-deberta-v3-xsmall-ONNX@e8b96a58cbfed9e8d43932208db32a2a74a98e51",
+  "requests": [
+    {
+      "case": "positive-original",
+      "http_status": 200,
+      "cache": "miss",
+      "reason": "verified_miss",
+      "answer": "30 minutes",
+      "upstream_prompt_tokens": 9
+    },
+    {
+      "case": "positive-paraphrase",
+      "http_status": 200,
+      "cache": "verified",
+      "reason": "verified_hit",
+      "answer": "30 minutes",
+      "upstream_prompt_tokens": 0
+    },
+    {
+      "case": "role-original",
+      "http_status": 200,
+      "cache": "miss",
+      "reason": "similarity_below_threshold",
+      "answer": "6 hours",
+      "upstream_prompt_tokens": 7
+    },
+    {
+      "case": "role-near-miss",
+      "http_status": 200,
+      "cache": "miss",
+      "reason": "protected_fact_mismatch",
+      "answer": "2 hours",
+      "upstream_prompt_tokens": 7
+    }
+  ],
+  "provider_calls": 3,
+  "warning": "One fixture demonstration; not a quality or performance benchmark."
+}

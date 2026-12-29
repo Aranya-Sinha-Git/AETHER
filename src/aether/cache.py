@@ -124,6 +124,48 @@ class ExactCache:
                 return None
             return record['result']
 
+    def semantic_candidates(self, scope, generation, partition_fingerprint, model_revision):
+        """Return current originals carrying vectors for one semantic partition.
+
+        The exact key and stored question remain authoritative identifiers. Rows
+        without a vector from this encoder revision are safe misses.
+        """
+        with self._publication_guard(), closing(self._connect()) as db:
+            db.execute('BEGIN IMMEDIATE')
+            now = self.clock()
+            rows = db.execute(
+                '''SELECT key, result, generation, expires FROM entries
+                   WHERE scope=? AND generation=? AND expires>? ORDER BY key''',
+                (scope, generation, now),
+            ).fetchall()
+            candidates = []
+            for key, raw, row_generation, expires in rows:
+                try:
+                    record = _decode_record(raw, scope, key, row_generation, expires)
+                except CacheRecordError:
+                    db.execute('DELETE FROM entries WHERE scope=? AND key=?', (scope, key))
+                    continue
+                if (
+                    record.get('partition_fingerprint') != partition_fingerprint
+                    or record.get('embedding_model_revision') != model_revision
+                    or not isinstance(record.get('question'), str)
+                    or not isinstance(record.get('embedding'), list)
+                    or expires <= self.clock()
+                ):
+                    continue
+                candidates.append({
+                    'key': key,
+                    'generation': row_generation,
+                    'expires': expires,
+                    'question': record['question'],
+                    'source_revision': record.get('corpus_digest'),
+                    'embedding_model_revision': record['embedding_model_revision'],
+                    'embedding': record['embedding'],
+                    'result': record['result'],
+                })
+            db.commit()
+            return candidates
+
     def is_current(self, scope, key, generation, expected, *, _guarded=False):
         """Validate a shared result without counting it as a cache hit."""
         guard = nullcontext() if _guarded else self._publication_guard()
