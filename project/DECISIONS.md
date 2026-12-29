@@ -45,3 +45,7 @@ Revalidate exact hits and coalesced followers after potentially slow work. Give 
 ## D14 - 2026-12-29 - Gate 1 publication and responsiveness
 
 Use a separate SQLite guard file to serialize cache API readers and writers across processes until data commit and late-write cleanup finish. Direct SQL access bypasses this guard and is unsupported. Offload SQLite calls to worker threads and apply a request deadline; workers can outlive cancelled waiters briefly, so writes also check their deadline. Recheck fixture source after the final cache validation. This is a local coordination mechanism, not a multi-host claim. A fresh independent review remains required.
+
+## D15 - 2026-12-29 - Guarded replay authorization
+
+Combine the final source check with authoritative generation and expiry validation under the existing SQLite publication guard. The final clock check follows the source fingerprint; an overlapping scope clear waits, so a replay can linearize before that clear. Inference never runs under the guard. Tests synchronize leader and follower explicitly rather than assuming event-loop scheduling order. Hosted CI and independent review remain necessary.

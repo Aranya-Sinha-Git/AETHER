@@ -1,5 +1,5 @@
 """SQLite exact-result cache with scope generations and non-renewing expiry."""
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 import hashlib
 import json
 import sqlite3
@@ -124,9 +124,10 @@ class ExactCache:
                 return None
             return record['result']
 
-    def is_current(self, scope, key, generation, expected):
+    def is_current(self, scope, key, generation, expected, *, _guarded=False):
         """Validate a shared result without counting it as a cache hit."""
-        with self._publication_guard(), closing(self._connect()) as db:
+        guard = nullcontext() if _guarded else self._publication_guard()
+        with guard, closing(self._connect()) as db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute("""SELECT e.result, e.generation, e.expires FROM entries e
                 LEFT JOIN generations g ON e.scope=g.scope
@@ -142,6 +143,28 @@ class ExactCache:
             current = matches and row[2] > self.clock()
             db.commit()
             return current and row[2] > self.clock()
+
+    def authorize_replay(self, scope, key, generation, expected, source_check):
+        """Authorize source and store state at one guarded linearization point.
+
+        No inference runs under the guard. A clear cannot commit between the
+        source check and the final generation/expiry query.
+        """
+        with self._publication_guard():
+            if not self.is_current(scope, key, generation, expected, _guarded=True):
+                return False
+            with closing(self._connect()) as db:
+                row = db.execute("""SELECT e.expires FROM entries e
+                    LEFT JOIN generations g ON e.scope=g.scope
+                    WHERE e.scope=? AND e.key=? AND e.generation=?
+                    AND e.generation=COALESCE(g.generation,0)""",
+                                 (scope, key, generation)).fetchone()
+            if row is None:
+                return False
+            # The final source check is the last slow operation; while the guard
+            # is held, a clear cannot change the generation before this clock check.
+            source_check()
+            return row[0] > self.clock()
 
     def put_if_current(self, scope, key, generation, result, *, metadata, deadline=None):
         with self._publication_guard(), closing(self._connect()) as db:

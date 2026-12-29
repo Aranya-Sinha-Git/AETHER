@@ -14,6 +14,7 @@ from aether.cache import ExactCache
 from aether.cedar import RULES
 from aether.gateway import create_app
 from aether.providers.fixture import FixtureProvider
+from gate1_helpers import ordered_pair
 
 QUESTION = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
 HEADERS = {'Authorization': 'Bearer key'}
@@ -39,6 +40,62 @@ class ReviewRaces(unittest.TestCase):
                 response = client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS)
                 self.assertNotEqual(response.json().get('choices', [{}])[0].get('message', {}).get('content'), '2 hours')
                 self.assertNotEqual(response.headers.get('x-aether-cache'), 'exact')
+
+    def test_expiry_during_final_source_fingerprint_is_not_replayed(self):
+        from aether.gateway import fingerprint
+        with tempfile.TemporaryDirectory() as directory:
+            now = [0.0]
+            cache = ExactCache(Path(directory) / 'db', clock=lambda: now[0], ttl=10)
+            provider = FixtureProvider()
+            client = TestClient(create_app(provider, api_key='key', cache=cache))
+            self.assertEqual(client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS).status_code, 200)
+            self.assertEqual(client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS).headers['x-aether-cache'], 'exact')
+            checks = [0]
+            def digest(value):
+                if value is RULES:
+                    checks[0] += 1
+                    if checks[0] == 2:
+                        now[0] = 10.0
+                return fingerprint(value)
+            with patch('aether.gateway.fingerprint', side_effect=digest):
+                response = client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS)
+            self.assertNotEqual(response.headers.get('x-aether-cache'), 'exact')
+
+    def test_clear_cannot_complete_during_final_source_check(self):
+        from aether.cache import fingerprint as scope_fingerprint
+        from aether.gateway import fingerprint
+        with tempfile.TemporaryDirectory() as directory:
+            cache = ExactCache(Path(directory) / 'db')
+            provider = FixtureProvider()
+            client = TestClient(create_app(provider, api_key='key', cache=cache))
+            client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS)
+            completed, attempted = threading.Event(), threading.Event()
+            checks, during, threads = [0], [], []
+            def clear():
+                attempted.set()
+                cache.clear(scope_fingerprint(('local', 'local')))
+                completed.set()
+            def digest(value):
+                if value is RULES:
+                    checks[0] += 1
+                    if checks[0] == 2:
+                        thread = threading.Thread(target=clear)
+                        threads.append(thread)
+                        thread.start()
+                        self.assertTrue(attempted.wait(2))
+                        during.append(completed.wait(.15))
+                return fingerprint(value)
+            try:
+                with patch('aether.gateway.fingerprint', side_effect=digest):
+                    response = client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS)
+                self.assertEqual(during, [False])
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(completed.wait(2))
+                self.assertEqual(client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS).headers['x-aether-cache'], 'miss')
+            finally:
+                for thread in threads:
+                    thread.join(3)
+                    self.assertFalse(thread.is_alive())
 
     def test_publication_guard_is_shared_across_processes(self):
         import subprocess
@@ -114,11 +171,65 @@ class EventLoopRace(unittest.IsolatedAsyncioTestCase):
             app = create_app(provider, api_key='key', cache=cache)
             with patch.dict(RULES[0]['values']):
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
-                    responses = await asyncio.gather(*(client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS) for _ in range(2)))
+                    responses = await ordered_pair(client, app, QUESTION, HEADERS)
                     self.assertEqual(responses[0].status_code, 200)
                     self.assertEqual(responses[1].status_code, 503)
                     self.assertEqual(responses[1].json()['error']['category'], 'source_changed')
                     self.assertEqual(provider.calls, 1)
+
+    async def test_follower_expiry_during_guarded_source_check_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            now = [0.0]
+            class ExpireDuringSource(ExactCache):
+                def authorize_replay(self, scope, key, generation, expected, source_check):
+                    def expire():
+                        source_check()
+                        now[0] = 10.0
+                    return super().authorize_replay(scope, key, generation, expected, expire)
+            cache = ExpireDuringSource(Path(directory) / 'db', clock=lambda: now[0], ttl=10)
+            provider = FixtureProvider(delay=.05)
+            app = create_app(provider, api_key='key', cache=cache)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                responses = await ordered_pair(client, app, QUESTION, HEADERS)
+                self.assertEqual([r.status_code for r in responses], [200, 503])
+                self.assertEqual(responses[1].json()['error']['category'], 'expired')
+                self.assertEqual(provider.calls, 1)
+
+    async def test_follower_clear_waits_for_guarded_source_check(self):
+        from aether.cache import fingerprint as scope_fingerprint
+        with tempfile.TemporaryDirectory() as directory:
+            completed, attempted = threading.Event(), threading.Event()
+            during, threads = [], []
+            class ClearDuringSource(ExactCache):
+                def authorize_replay(self, scope, key, generation, expected, source_check):
+                    def clear():
+                        attempted.set()
+                        self.clear(scope_fingerprint(('local', 'local')))
+                        completed.set()
+                    def check():
+                        source_check()
+                        thread = threading.Thread(target=clear)
+                        threads.append(thread)
+                        thread.start()
+                        if not attempted.wait(2):
+                            raise RuntimeError('clear did not start')
+                        during.append(completed.wait(.15))
+                    return super().authorize_replay(scope, key, generation, expected, check)
+            cache = ClearDuringSource(Path(directory) / 'db')
+            provider = FixtureProvider(delay=.05)
+            app = create_app(provider, api_key='key', cache=cache)
+            try:
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                    responses = await ordered_pair(client, app, QUESTION, HEADERS)
+                    self.assertEqual([r.status_code for r in responses], [200, 200])
+                    self.assertEqual(responses[1].headers['x-aether-reason'], 'coalesced')
+                    self.assertEqual(during, [False])
+                    self.assertTrue(await asyncio.to_thread(completed.wait, 2))
+                    self.assertEqual((await client.post('/v1/chat/completions', json=QUESTION, headers=HEADERS)).headers['x-aether-cache'], 'miss')
+            finally:
+                for thread in threads:
+                    thread.join(3)
+                    self.assertFalse(thread.is_alive())
 
     async def test_sqlite_lock_does_not_block_heartbeat_or_cancellation(self):
         with tempfile.TemporaryDirectory() as directory:

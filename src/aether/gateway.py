@@ -171,6 +171,10 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
         eligible = mode == 'exact' and temperature == 0 and type(provider) is FixtureProvider and not provider.incomplete
         key = fingerprint({'scope': scope, 'corpus_digest': corpus_digest, 'request': asdict(provider_request),
                            'model': 'cedar-fixture-v1', 'tokenizer': 'fixture-whitespace-v1', 'policy': 'exact-v1'})
+        def check_live_source():
+            if fingerprint(RULES) != corpus_digest:
+                raise SourceChanged()
+
         generation = None
         deadline = time.monotonic() + timeout
         if eligible:
@@ -186,15 +190,15 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
                 if fingerprint(RULES) != corpus_digest:
                     return error(503, 'source_changed', 'Source changed during lookup.', rid)
                 try:
-                    current = await cache_call(cache.is_current, scope, key, generation, cached, expires=deadline)
+                    current = await cache_call(cache.authorize_replay, scope, key, generation, cached, check_live_source, expires=deadline)
                 except TimeoutError:
                     return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
+                except SourceChanged:
+                    return error(503, 'source_changed', 'Source changed before delivery.', rid)
                 except (sqlite3.Error, CacheRecordError):
                     current = False
                     generation = None
                 if current:
-                    if fingerprint(RULES) != corpus_digest:
-                        return error(503, 'source_changed', 'Source changed before delivery.', rid)
                     return respond(rid, cached, 'exact', 'exact_hit', upstream=False)
 
         async def generate(*, cache_result=True):
@@ -263,14 +267,14 @@ def create_app(provider: CompletionProvider | None, *, api_key=None, credentials
             return error(503, 'source_changed', 'Source changed before delivery.', rid)
         if not leader:
             try:
-                if not await cache_call(cache.is_current, scope, key, generation, value, expires=deadline):
+                if not await cache_call(cache.authorize_replay, scope, key, generation, value, check_live_source, expires=deadline):
                     return error(503, 'expired', 'Shared result is no longer reusable.', rid)
             except TimeoutError:
                 return error(504, 'cache_timeout', 'Cache operation timed out.', rid)
+            except SourceChanged:
+                return error(503, 'source_changed', 'Source changed before delivery.', rid)
             except (sqlite3.Error, CacheRecordError):
                 return error(503, 'cache_unavailable', 'Cannot validate shared result.', rid)
-            if fingerprint(RULES) != corpus_digest:
-                return error(503, 'source_changed', 'Source changed before delivery.', rid)
             return respond(rid, value, 'miss', 'coalesced', upstream=False)
         status = 'miss' if eligible and generation is not None else 'bypass'
         reason = 'exact_miss' if status == 'miss' else 'cache_unavailable' if eligible else 'mode_off' if mode == 'off' else 'ineligible'

@@ -7,6 +7,7 @@ from aether.cache import ExactCache
 from aether.coalescing import Coalescer
 from aether.gateway import create_app
 from aether.providers.fixture import FixtureProvider
+from gate1_helpers import ordered_pair
 
 
 class CoalescingTest(unittest.IsolatedAsyncioTestCase):
@@ -171,7 +172,7 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
-                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                results = await ordered_pair(client, app, body, headers)
                 self.assertEqual(provider.calls, 1)
                 self.assertEqual([r.status_code for r in results], [200, 503])
                 self.assertEqual(results[1].json()['error']['category'], 'expired')
@@ -184,7 +185,7 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'max_tokens': 1, 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
-                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                results = await ordered_pair(client, app, body, headers)
                 self.assertEqual([r.status_code for r in results], [200, 200])
                 self.assertTrue(all(r.json()['choices'][0]['finish_reason'] == 'length' for r in results))
                 self.assertEqual(results[1].headers['x-aether-reason'], 'not_reusable')
@@ -207,7 +208,7 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
-                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                results = await ordered_pair(client, app, body, headers)
                 self.assertEqual([r.status_code for r in results], [200, 200])
                 self.assertEqual(results[1].headers['x-aether-reason'], 'cache_unavailable')
                 self.assertEqual(provider.calls, 2)
@@ -224,7 +225,7 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
-                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                results = await ordered_pair(client, app, body, headers)
                 self.assertEqual([r.status_code for r in results], [200, 200])
                 self.assertEqual(results[1].headers['x-aether-reason'], 'cache_unavailable')
                 self.assertEqual(provider.calls, 2)
@@ -267,7 +268,7 @@ class CoalescingTest(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 body = {'model': 'cedar-fixture', 'messages': [{'role': 'user', 'content': 'What is the GPU reservation for students?'}]}
                 headers = {'Authorization': 'Bearer key'}
-                results = await asyncio.gather(*(client.post('/v1/chat/completions', json=body, headers=headers) for _ in range(2)))
+                results = await ordered_pair(client, app, body, headers)
                 self.assertEqual([r.status_code for r in results], [200, 503])
                 self.assertEqual(results[1].json()['error']['category'], 'expired')
                 self.assertEqual(provider.calls, 1)
