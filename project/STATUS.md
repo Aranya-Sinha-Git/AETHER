@@ -9,8 +9,8 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T01 | Foundation and hardware inventory | - | verified | Codex | Offline wheel installation and smoke test passed; see docs/DEVELOPMENT.md | Local network source install unverified | Complete |
 | T02 | Cedar and the provider boundary | T01 | verified | Codex | 20 rules, 19 families; focused 2/2 and CPU suite 3/3 passed | - | Complete |
 | T03 | Gateway | T02 | verified | Codex | Windows CPython 3.13.6: focused 5/5, CPU 8/8 and fresh `.[dev]` install 8/8; Windows CI run 52520362153 passed | Fixture is synthetic and does not interpret instructions or sample | Complete |
-| T04 | Exact cache and invalidation | T03 | active | Codex | Guarded replay authorization: focused 9/9 and CPU 46/46 passed locally | Hosted CI and independent Gate 1 review pending | Push, verify CI and obtain independent review |
-| T05 | Coalescing and first demonstration | T04 | active | Codex | Coalescing tests 13/13 in three local repeats; follower boundary regressions passed | Hosted CI and independent Gate 1 review pending | Push, verify CI and obtain independent review |
+| T04 | Exact cache and invalidation | T03 | verified | Codex | `f3504cf`: Windows CPU 46/46, CI 52529227557 and independent Gate 1 review passed | Fixture-only cache eligibility | Complete |
+| T05 | Coalescing and first demonstration | T04 | verified | Codex | `f3504cf`: focused races 9/9, CPU 46/46, CI and independent Gate 1 review passed | Two tests retain timing/polling scheduling risk | Complete |
 | T06 | Real local inference | T03 | pending | — | — | — | Read T06 |
 | T07 | CPU search oracle | T04 | pending | — | — | — | Read T07 |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
@@ -51,3 +51,7 @@ Three independent-review findings reproduced as failing tests, then passed after
 ## Gate 1 final authorization checkpoint - 2026-12-29
 
 Expiry during final source fingerprint reproduced before the fix. Source, generation and expiry are now checked in one publication-guarded operation; overlapping clears wait until that operation completes, and inference is outside the guard. Exact and follower regressions cover expiry and concurrent clear. Six prior hosted CI failures had assumed a fixed leader/follower order from concurrent scheduling; the affected tests now wait explicitly for a leader and joined follower while keeping status and reason assertions. The hosted cause is not confirmed until CI reruns. Windows CPython 3.13.6: focused races 9/9, coalescing 13/13 in each of three repeats, CPU 46/46. Synthetic demo: three 20-request bursts per mode, exact 1 vs off 20 calls, zero failures; see `project/gate1-authorization-demo.json`. Sync, CI and independent Gate 1 review remain pending. Do not start T06.
+
+## Independent Gate 1 review - final authorization - 2026-12-29
+
+**PASS** for `f3504cf`. A separate reviewer reproduced no correctness defects in the reviewed paths, passed focused races 9/9 and CPU 46/46, and independently verified Windows CI run 52529227557 succeeded for the same commit. The prior six hosted failures were addressed with explicit leader/follower synchronization and all assertions retained. Two other concurrency tests still use timing or polling; a scheduling failure remains an unobserved, non-blocking risk. The owner requested stopping before T06 until this gate passed; T06 has not been started.
