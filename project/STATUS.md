@@ -12,7 +12,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T04 | Exact cache and invalidation | T03 | verified | Codex | `f3504cf`: Windows CPU 46/46, CI 52529227557 and independent Gate 1 review passed | Fixture-only cache eligibility | Complete |
 | T05 | Coalescing and first demonstration | T04 | verified | Codex | `f3504cf`: focused races 9/9, CPU 46/46, CI and independent Gate 1 review passed | Two tests retain timing/polling scheduling risk | Complete |
 | T06 | Real local inference | T03 | verified | Codex | `db0d712`: `t06-inference-evidence.json`; focused 3/3, CPU 49/49, Windows CI 52564406540 passed; remote SHA verified | Two examples only; 0.5B candidate failed abstention | Complete |
-| T07 | CPU search oracle | T04 | active | Codex | `project/t07-embedding-evidence.json`; focused retrieval 11/11, full CPU 60/60, real pinned model run on Windows CPython 3.13.6 | One curated query ranks the staff-role near-miss above the student paraphrase; cosine cannot authorize reuse | Commit and push, then verify remote SHA and CI |
+| T07 | CPU search oracle | T04 | verified | Codex | `3161fd2`; focused retrieval 11/11, full CPU 60/60, real pinned model in `project/t07-embedding-evidence.json`; Windows CI 52569705159 passed and remote SHA matched | T08 must enforce protected-fact mismatches; cosine is only candidate ranking | Complete |
 | T08 | Verified reuse | T05 and T07 | pending | — | — | — | Read T08 |
 | T09 | Compression | T06 and T07 | pending | — | — | — | Read T09 |
 | T10 | End-to-end application demo | T05, T08 and T09 | pending | — | — | — | Read T10 |
