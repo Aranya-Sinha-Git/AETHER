@@ -18,4 +18,4 @@ The gate remains conditional because release readiness is not established. The o
 
 ## GitHub checkpoint
 
-T18 commit `7bc9eca` was pushed to `main`; `origin/main` matched. Windows CI run [52836213470](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52836213470) passed all three jobs (`test`, `hnsw-optional`, `cluster-optional`) on that exact SHA.
+T18 docs commit `7bc9eca` was pushed to `main`; `origin/main` matched. Windows CI run [52836213470](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52836213470) passed all three jobs (`test`, `hnsw-optional`, `cluster-optional`) on that exact SHA. The follow-up project-record commit `e2ca04b089c0bcf7c10e1d030e01a91f7292cf0b` also matched `origin/main`; Windows CI run [52836536223](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52836536223) passed all three jobs on that SHA.

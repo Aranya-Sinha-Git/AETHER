@@ -137,3 +137,7 @@ T18's README, architecture, support matrix, contribution guidance, issue forms, 
 ## D37 - 2026-12-31 - T18 documentation CI verified
 
 T18 docs and records commit `7bc9eca` was pushed to `main`; remote SHA matched. Windows CI run 52836213470 passed the `test`, `hnsw-optional` and `cluster-optional` jobs for the exact commit. Gate 4 remains conditional and publication remains blocked by the owner license decision and dependency-notice review.
+
+## D38 - 2026-12-31 - T18 final record sync verified
+
+Final T18 record commit `e2ca04b089c0bcf7c10e1d030e01a91f7292cf0b` is on `origin/main`; Windows CI run 52836536223 passed all three jobs for that SHA. Gate 4 remains CONDITIONAL PASS, and publication readiness remains blocked by the owner license choice and complete dependency-notice review.
