@@ -137,3 +137,32 @@ Run the deterministic SQLite replay on the same 60-request synthetic trace for F
 The cost measurement requires the pinned local Qwen model and `llama-cpp-python`; it performs one warm-up and three direct provider timings for each of six synthetic items. The committed cost file lets the trace replay run without the optional model. Entry sizes use the current cache-record serializer, including answer text, the 384-value embedding and metadata. SQLite page, index and allocator overhead is outside the payload cap. Utility is the Laplace-smoothed request frequency over the preceding 20 trace events, times measured direct provider latency and a 180-second exponential freshness half-life, divided by payload bytes. Smoothing uses only item IDs observed before the current request; victim selection uses no current or future request when calculating frequency. Ties resolve by stable item ID. Expired entries are removed before lookup and oversized entries are skipped.
 
 The trace is synthetic and deterministic. Direct latency samples come from one Windows CPU machine and measure the provider boundary, excluding ASGI, retrieval, verification and cache lookup. The avoided-time measure weights hits by each item's average measured direct provider time; it is a replay estimate for this one trace and machine. Raw timed samples are in [t11-generation-costs.json](../project/t11-generation-costs.json); request-level outcomes, eviction decisions and summaries are in [t11-eviction-study.json](../project/t11-eviction-study.json).
+
+## Optional FAISS HNSW comparison (T12)
+
+The HNSW experiment uses the prebuilt CPU FAISS wheel only through the optional `hnsw` extra. It does not change the default CPU install or wire approximate results into cache authorization:
+
+```powershell
+.venv\Scripts\python.exe -m pip install --only-binary=:all: -e ".[hnsw]"
+.venv\Scripts\python.exe -m unittest discover -s tests -p test_hnsw.py -v
+.venv\Scripts\python.exe scripts\benchmark_hnsw.py
+```
+
+The adapter uses `IndexHNSWFlat` with normalized float32 vectors, stable external IDs and source/model revision checks. Deletion rebuilds from retained rows. The benchmark records seeds, one thread, build time, index-file and process working-set memory, recall@10, P95 latency at five `efSearch` values, repeated-build results, and save/reload behavior. Full raw query samples and limitations are in [t12-hnsw-evidence.json](../project/t12-hnsw-evidence.json). FAISS is MIT licensed; its pinned 1.16.1 CPython 3.13 Windows x64 wheel was used locally.
+
+Three fixed-seed random-vector corpora were measured at each size. The values below are means across those seeds; latency is P95 in milliseconds, and the exact baseline is repeated for each `efSearch` because it does not depend on search breadth.
+
+| Vectors | efSearch | Recall@10 | HNSW P95 ms | Exact CPU P95 ms |
+|---:|---:|---:|---:|---:|
+| 1,000 | 16 | 0.730 | 0.090 | 0.064 |
+| 1,000 | 32 | 0.897 | 0.075 | 0.064 |
+| 1,000 | 64 | 0.983 | 0.096 | 0.064 |
+| 1,000 | 128 | 1.000 | 0.160 | 0.064 |
+| 1,000 | 256 | 1.000 | 0.209 | 0.064 |
+| 10,000 | 16 | 0.294 | 0.287 | 1.025 |
+| 10,000 | 32 | 0.469 | 0.440 | 1.025 |
+| 10,000 | 64 | 0.665 | 0.663 | 1.025 |
+| 10,000 | 128 | 0.862 | 1.114 | 1.025 |
+| 10,000 | 256 | 0.975 | 2.025 | 1.025 |
+
+At 1,000 vectors exact search was faster at every breadth. At 10,000 vectors HNSW was faster only at low recall; reaching 0.95 recall required `efSearch=256`, where HNSW was about twice as slow as exact search. Mean build time was 92 ms at 1,000 vectors and 7.34 s at 10,000. Serialized indexes were 1.81 MB and 18.08 MB, with noisy mean process working-set increases of 2.14 MB and 18.68 MB. The synthetic random corpus, small query sample and single Windows CPU do not establish application retrieval behavior. Keep HNSW experimental and do not route production requests through it.
