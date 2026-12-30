@@ -129,3 +129,7 @@ Keep NumPy as the only base dependency. Add optional no-model fixture and loopba
 ## D35 - 2026-12-31 - T17 package verification complete
 
 T17's wheel/source parity, isolated offline installation, fixture walkthrough, loopback gateway smoke and CPU suite are recorded in `docs/T17-PACKAGING.md`. Commit `30df629cc74840d17a49fc99119886af69a063af` passed Windows CI run 52833622997 and matches `origin/main`. Keep the absent project license as a publication blocker; do not upload the distribution or choose a license without the owner.
+
+## D36 - 2026-12-31 - T18 Gate 4 and publication boundary
+
+T18's README, architecture, support matrix, contribution guidance, issue forms, dependency inventory, changelog, recording outline, application summary and publication checklist are prepared. The independent read-only Gate 4 review found no correctness mismatch and returned CONDITIONAL PASS. Keep T18 blocked for publication readiness: the owner must choose the project license, and exact pinned plus transitive dependency notices must be reviewed for the intended distribution. No package upload, demo deployment or external application submission is authorized by this checkpoint.

@@ -1,0 +1,5 @@
+# Application project summary
+
+I built AETHER, a CPU-first Python middleware experiment for a local documentation assistant, to test whether scoped exact caching, conservative semantic verification and evidence compression can reduce inference without returning answers for the wrong user or document version. I implemented the gateway and cache policy, local model integration, retrieval and verification adapters, compression path, reproducible evaluation, optional systems experiments, offline replay and packaging workflow. In a matched synthetic evaluation with six configurations and five workloads, 1,620 observations produced no HTTP errors; compression cut prompt tokens by 71.9–76.1% but reduced exact-match family accuracy on two workloads, and the frozen verifier approved zero semantic hits. The project includes the negative results and limits in its report. These are one-machine experimental results, not production or general-quality claims.
+
+This paragraph is a draft for the owner to adapt. It does not claim a hosted application, publication, deployment or user adoption.

@@ -1,0 +1,33 @@
+name: Evaluation or replay concern
+description: Report a reproducible issue with evaluation integrity or displayed results
+title: "[Evaluation]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Keep T15 labels and thresholds frozen. Do not submit private data or tune against the blind set."
+  - type: input
+    id: artifact
+    attributes:
+      label: Evidence artifact and revision
+      description: Link a committed public report or give its repository-relative path and commit.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Reproducible observation
+      description: Give a public synthetic case, expected result, observed result, and exact command if available.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Concern type
+      options:
+        - Reproduction mismatch
+        - Evaluation protocol or provenance
+        - Incorrect answer or unsafe reuse
+        - Displayed metric or chart
+        - Other
+    validations:
+      required: true
