@@ -1,0 +1,216 @@
+{
+  "ticket": "T15",
+  "manifest_version": 1,
+  "configuration_frozen": true,
+  "freeze_date": "2026-12-30",
+  "base_code_commit": "cd2b20cddfb976414c78e32a32163f500bea419f",
+  "purpose": "Matched, descriptive evaluation of the six existing AETHER configurations; no tuning on the blind set.",
+  "evaluation_data": {
+    "source": "fresh synthetic dataset authored after this configuration freeze by a separate evaluator",
+    "existing_cedar_holdout_used": false,
+    "rule_families": 20,
+    "versions": ["v1", "v2"],
+    "question_types_per_rule_version": ["direct", "paraphrase", "near_miss", "exception"],
+    "expected_labelled_question_rows": 160,
+    "topic_vocabulary": [
+      "interactive login idle limit",
+      "queued job limit",
+      "running job limit",
+      "external upload limit"
+    ],
+    "protected_role_vocabulary": [
+      "students",
+      "staff",
+      "teaching staff",
+      "users",
+      "approved projects",
+      "accessible sessions",
+      "home directories",
+      "project directories",
+      "graduating students",
+      "staff retirees",
+      "normal requests",
+      "urgent outages",
+      "automation accounts",
+      "standard systems",
+      "restricted systems",
+      "standard bookings",
+      "teaching bookings",
+      "standard projects",
+      "teaching projects",
+      "planned maintenance",
+      "emergency maintenance"
+    ],
+    "protected_fact_vocabulary": "Use only topic and role phrases recognized by the frozen T08 protected-fact parser. The new numeric facts, questions, passages and IDs must be authored independently and must not copy existing Cedar examples.",
+    "source_token_cap_per_version": 1200,
+    "dataset_sha256": "locked in project/t15-data-lock.json before the dataset is opened by the runner"
+  },
+  "model": {
+    "provider": "llama-cpp-python",
+    "runtime_version": "0.3.38",
+    "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+    "model_revision": "Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "n_ctx": 2048,
+    "n_threads": 4,
+    "n_gpu_layers": 0,
+    "temperature": 0,
+    "max_tokens": 64,
+    "generation_defaults": {
+      "top_p": 0.95,
+      "top_k": 40,
+      "min_p": 0.05,
+      "typical_p": 1.0,
+      "presence_penalty": 0.0,
+      "frequency_penalty": 0.0,
+      "repeat_penalty": 1.0,
+      "seed": 0
+    },
+    "request_timeout_seconds": 90
+  },
+  "retrieval_and_verification": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+    "embedding_runtime": "fastembed==0.10.0",
+    "verifier_model": "cross-encoder/nli-deberta-v3-xsmall",
+    "verifier_revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "onnx_repository": "onnx-community/nli-deberta-v3-xsmall-ONNX",
+    "onnx_revision": "e8b96a58cbfed9e8d43932208db32a2a74a98e51",
+    "onnx_runtime": "onnxruntime==1.32.0",
+    "encoder_threads": 4,
+    "encoder_batch_size": 1,
+    "verifier_threads": 2,
+    "verifier_pair_batch_size": 1,
+    "cosine_threshold": 0.85,
+    "bidirectional_entailment_threshold": 0.9,
+    "contradiction_ceiling": 0.05,
+    "thresholds_mutable_during_t15": false
+  },
+  "compression": {
+    "runtime": "bm25s==0.3.18",
+    "prompt_budget_tokens": 320,
+    "output_reserve_tokens": 64,
+    "bm25_weight": 0.5,
+    "embedding_weight": 0.5,
+    "diversity_penalty": 0.2,
+    "actual_prompt_tokenizer": "pinned Qwen GGUF tokenizer and llama.cpp chat formatter"
+  },
+  "gateway": {
+    "cache_ttl_seconds": 900,
+    "request_capacity": 32,
+    "cache_scope": "one synthetic evaluation user and one server-owned blind corpus",
+    "system_instruction": "Answer only from the supplied versioned research handbook evidence. Preserve exceptions. Give a concise answer."
+  },
+  "configurations": [
+    {
+      "id": "baseline",
+      "gateway_mode": "off",
+      "cache_adapter": "none",
+      "offline_cosine_candidates": false,
+      "compression": "off"
+    },
+    {
+      "id": "exact_only",
+      "gateway_mode": "exact",
+      "cache_adapter": "ExactCache",
+      "offline_cosine_candidates": false,
+      "compression": "off"
+    },
+    {
+      "id": "cosine_only_offline",
+      "gateway_mode": "off",
+      "cache_adapter": "none",
+      "offline_cosine_candidates": true,
+      "cosine_candidates_authorize_reuse": false,
+      "compression": "off"
+    },
+    {
+      "id": "verified_cache_only",
+      "gateway_mode": "verified",
+      "cache_adapter": "ExactCache",
+      "offline_cosine_candidates": false,
+      "compression": "off"
+    },
+    {
+      "id": "compression_only",
+      "gateway_mode": "exact",
+      "cache_adapter": "evaluation-only no-reuse adapter: every get misses and every put declines storage",
+      "offline_cosine_candidates": false,
+      "compression": "on"
+    },
+    {
+      "id": "verified_plus_compression",
+      "gateway_mode": "verified",
+      "cache_adapter": "ExactCache",
+      "offline_cosine_candidates": false,
+      "compression": "on"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "mostly_unique",
+      "events": 20,
+      "construction": "one v2 question per family, cycling evenly across direct, paraphrase, near_miss and exception"
+    },
+    {
+      "id": "repeated_exact",
+      "events": 10,
+      "construction": "five distinct v2 direct anchors followed by one exact repeat of each anchor"
+    },
+    {
+      "id": "paraphrase_heavy",
+      "events": 10,
+      "construction": "five distinct v2 direct anchors followed by their five independently authored equivalent paraphrases"
+    },
+    {
+      "id": "skewed_popularity",
+      "events": 10,
+      "construction": "two distinct v2 direct anchors followed by eight popularity-weighted repeats; Python random.Random seed 20261230"
+    },
+    {
+      "id": "changing_version",
+      "events": 10,
+      "construction": "five direct questions at v1 followed by the same five at v2 for the same families"
+    }
+  ],
+  "repetitions": {
+    "model_warmup": "one fixed non-evaluation prompt per configuration, excluded from observations",
+    "measured_repeats": 3,
+    "cache_enabled_configurations": {
+      "cold": "clear cache before each measured trace",
+      "warm": "one unmeasured trace prefill, then three measured traces without clearing"
+    },
+    "cache_disabled_configurations": "three measured traces after model warm-up; cache state is not applicable",
+    "trace_order": "fixed by the workload construction above; no reordering after data access"
+  },
+  "metrics": [
+    "raw request observations, failures and HTTP status",
+    "client wall latency P50/P95, throughput and sample counts",
+    "actual provider calls and call avoidance against the matched baseline, split into exact and verified reuse",
+    "wrong semantic reuses and useful semantic coverage with raw numerator/denominator; zero denominator is undefined",
+    "normalized exact match and token F1 against evaluator gold answers",
+    "manual exception, negation, near-miss and evidence review; worst three failures or all failures if fewer",
+    "original and compressed prompt tokens on matched generated requests; cache savings reported separately",
+    "process peak working set and GPU usage; expected GPU usage is zero"
+  ],
+  "analysis_rules": {
+    "no_threshold_or_configuration_tuning_after_data_lock": true,
+    "repeated_runs_are_not_independent_examples": true,
+    "report_sample_and_failure_counts": true,
+    "report_rates_with_95_percent_intervals_and_raw_counts": true,
+    "fixture_concurrency_results_must_be_separate_from_real_model_results": true,
+    "zero_denominator": "undefined"
+  },
+  "environment": {
+    "os": "Windows 11 10.0.26300",
+    "python": "CPython 3.13.6",
+    "cpu": "AMD Ryzen 7 7840HS, 8 cores, 16 logical processors",
+    "ram_bytes": 16438382592,
+    "power_scheme": "Balanced",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop, 8 GiB; n_gpu_layers=0",
+    "gpu_driver": "621.47; GPU unused by this evaluation",
+    "cuda_runtime": "13.5 installed; unused by this CPU evaluation",
+    "numpy": "2.6.0",
+    "hnsw_or_gpu_index_used": false
+  }
+}
