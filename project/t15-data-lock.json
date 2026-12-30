@@ -1,0 +1,19 @@
+{
+  "ticket": "T15",
+  "dataset_path": "project/t15-blind-dataset.json",
+  "dataset_sha256": "83ebac3c05b9c7e32165b2b588f2bf59e03816fc18637fc16e6e41391303ce05",
+  "manifest_path": "project/t15-run-manifest.json",
+  "manifest_sha256": "5f9ef82fc5d43f45f616d0182e8922adafa2d6df2284a72b91528b643e35d9b0",
+  "configuration_commit": "7db990e1f9d83aa925da022ff47fdde8b313c45f",
+  "dataset_authored_after_configuration_freeze": true,
+  "prepared_by": "separate independent evaluator agent",
+  "dataset_character": "fresh synthetic, not human-reviewed and not copied from existing Cedar data",
+  "counts": {
+    "rule_families": 20,
+    "versions_per_family": 2,
+    "question_rows": 160,
+    "passages": 80
+  },
+  "schema_checks": "passed by evaluator; runner will independently validate after this lock is committed",
+  "locked_date": "2026-12-30"
+}

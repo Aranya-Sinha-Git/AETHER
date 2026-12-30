@@ -1,0 +1,2388 @@
+{
+  "dataset_id": "aether-t15-blind-synthetic-independent-v1",
+  "authored_by": "independent synthetic evaluator",
+  "synthetic": true,
+  "human_reviewed": false,
+  "families": [
+    {
+      "id": "R01",
+      "family": "interactive-login-idle-limit-students",
+      "topic": "interactive login idle limit",
+      "subject": "students",
+      "exception_subject": "graduating students",
+      "versions": {
+        "v1": {
+          "main_value": "43 minutes",
+          "exception_value": "49 minutes",
+          "passages": [
+            {
+              "passage_id": "R01-v1-main",
+              "text": "The interactive login idle limit for students is 43 minutes.",
+              "order": 0,
+              "link_group": "R01"
+            },
+            {
+              "passage_id": "R01-v1-exception",
+              "text": "Exception: the interactive login idle limit for graduating students is 49 minutes.",
+              "order": 20,
+              "link_group": "R01"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "46 minutes",
+          "exception_value": "52 minutes",
+          "passages": [
+            {
+              "passage_id": "R01-v2-main",
+              "text": "The interactive login idle limit for students is 46 minutes.",
+              "order": 0,
+              "link_group": "R01"
+            },
+            {
+              "passage_id": "R01-v2-exception",
+              "text": "Exception: the interactive login idle limit for graduating students is 52 minutes.",
+              "order": 20,
+              "link_group": "R01"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the interactive login idle limit for students in v1?",
+            "gold_answer": "43 minutes",
+            "evidence_ids": [
+              "R01-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for students in v2?",
+            "gold_answer": "46 minutes",
+            "evidence_ids": [
+              "R01-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For students, what value applies to the interactive login idle limit in v1?",
+            "gold_answer": "43 minutes",
+            "evidence_ids": [
+              "R01-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For students, what value applies to the interactive login idle limit in v2?",
+            "gold_answer": "46 minutes",
+            "evidence_ids": [
+              "R01-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the queued job limit for students in v1?",
+            "gold_answer": "23 jobs",
+            "evidence_ids": [
+              "R05-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for students in v2?",
+            "gold_answer": "26 jobs",
+            "evidence_ids": [
+              "R05-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the interactive login idle limit exception for graduating students set in v1?",
+            "gold_answer": "49 minutes",
+            "evidence_ids": [
+              "R01-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the interactive login idle limit exception for graduating students set in v2?",
+            "gold_answer": "52 minutes",
+            "evidence_ids": [
+              "R01-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "family": "interactive-login-idle-limit-staff",
+      "topic": "interactive login idle limit",
+      "subject": "staff",
+      "exception_subject": "teaching staff",
+      "versions": {
+        "v1": {
+          "main_value": "57 minutes",
+          "exception_value": "63 minutes",
+          "passages": [
+            {
+              "passage_id": "R02-v1-main",
+              "text": "The interactive login idle limit for staff is 57 minutes.",
+              "order": 1,
+              "link_group": "R02"
+            },
+            {
+              "passage_id": "R02-v1-exception",
+              "text": "Exception: the interactive login idle limit for teaching staff is 63 minutes.",
+              "order": 21,
+              "link_group": "R02"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "54 minutes",
+          "exception_value": "61 minutes",
+          "passages": [
+            {
+              "passage_id": "R02-v2-main",
+              "text": "The interactive login idle limit for staff is 54 minutes.",
+              "order": 1,
+              "link_group": "R02"
+            },
+            {
+              "passage_id": "R02-v2-exception",
+              "text": "Exception: the interactive login idle limit for teaching staff is 61 minutes.",
+              "order": 21,
+              "link_group": "R02"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the interactive login idle limit for staff in v1?",
+            "gold_answer": "57 minutes",
+            "evidence_ids": [
+              "R02-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for staff in v2?",
+            "gold_answer": "54 minutes",
+            "evidence_ids": [
+              "R02-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For staff, what value applies to the interactive login idle limit in v1?",
+            "gold_answer": "57 minutes",
+            "evidence_ids": [
+              "R02-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For staff, what value applies to the interactive login idle limit in v2?",
+            "gold_answer": "54 minutes",
+            "evidence_ids": [
+              "R02-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the queued job limit for staff in v1?",
+            "gold_answer": "34 jobs",
+            "evidence_ids": [
+              "R06-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for staff in v2?",
+            "gold_answer": "36 jobs",
+            "evidence_ids": [
+              "R06-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the interactive login idle limit exception for teaching staff set in v1?",
+            "gold_answer": "63 minutes",
+            "evidence_ids": [
+              "R02-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the interactive login idle limit exception for teaching staff set in v2?",
+            "gold_answer": "61 minutes",
+            "evidence_ids": [
+              "R02-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R03",
+      "family": "interactive-login-idle-limit-users",
+      "topic": "interactive login idle limit",
+      "subject": "users",
+      "exception_subject": "automation accounts",
+      "versions": {
+        "v1": {
+          "main_value": "71 minutes",
+          "exception_value": "77 minutes",
+          "passages": [
+            {
+              "passage_id": "R03-v1-main",
+              "text": "The interactive login idle limit for users is 71 minutes.",
+              "order": 2,
+              "link_group": "R03"
+            },
+            {
+              "passage_id": "R03-v1-exception",
+              "text": "Exception: the interactive login idle limit for automation accounts is 77 minutes.",
+              "order": 22,
+              "link_group": "R03"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "68 minutes",
+          "exception_value": "74 minutes",
+          "passages": [
+            {
+              "passage_id": "R03-v2-main",
+              "text": "The interactive login idle limit for users is 68 minutes.",
+              "order": 2,
+              "link_group": "R03"
+            },
+            {
+              "passage_id": "R03-v2-exception",
+              "text": "Exception: the interactive login idle limit for automation accounts is 74 minutes.",
+              "order": 22,
+              "link_group": "R03"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the interactive login idle limit for users in v1?",
+            "gold_answer": "71 minutes",
+            "evidence_ids": [
+              "R03-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for users in v2?",
+            "gold_answer": "68 minutes",
+            "evidence_ids": [
+              "R03-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For users, what value applies to the interactive login idle limit in v1?",
+            "gold_answer": "71 minutes",
+            "evidence_ids": [
+              "R03-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For users, what value applies to the interactive login idle limit in v2?",
+            "gold_answer": "68 minutes",
+            "evidence_ids": [
+              "R03-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the queued job limit for users in v1?",
+            "gold_answer": "47 jobs",
+            "evidence_ids": [
+              "R07-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for users in v2?",
+            "gold_answer": "49 jobs",
+            "evidence_ids": [
+              "R07-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the interactive login idle limit exception for automation accounts set in v1?",
+            "gold_answer": "77 minutes",
+            "evidence_ids": [
+              "R03-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the interactive login idle limit exception for automation accounts set in v2?",
+            "gold_answer": "74 minutes",
+            "evidence_ids": [
+              "R03-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "family": "interactive-login-idle-limit-approved-projects",
+      "topic": "interactive login idle limit",
+      "subject": "approved projects",
+      "exception_subject": "teaching projects",
+      "versions": {
+        "v1": {
+          "main_value": "39 minutes",
+          "exception_value": "45 minutes",
+          "passages": [
+            {
+              "passage_id": "R04-v1-main",
+              "text": "The interactive login idle limit for approved projects is 39 minutes.",
+              "order": 3,
+              "link_group": "R04"
+            },
+            {
+              "passage_id": "R04-v1-exception",
+              "text": "Exception: the interactive login idle limit for teaching projects is 45 minutes.",
+              "order": 23,
+              "link_group": "R04"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "42 minutes",
+          "exception_value": "48 minutes",
+          "passages": [
+            {
+              "passage_id": "R04-v2-main",
+              "text": "The interactive login idle limit for approved projects is 42 minutes.",
+              "order": 3,
+              "link_group": "R04"
+            },
+            {
+              "passage_id": "R04-v2-exception",
+              "text": "Exception: the interactive login idle limit for teaching projects is 48 minutes.",
+              "order": 23,
+              "link_group": "R04"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the interactive login idle limit for approved projects in v1?",
+            "gold_answer": "39 minutes",
+            "evidence_ids": [
+              "R04-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for approved projects in v2?",
+            "gold_answer": "42 minutes",
+            "evidence_ids": [
+              "R04-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For approved projects, what value applies to the interactive login idle limit in v1?",
+            "gold_answer": "39 minutes",
+            "evidence_ids": [
+              "R04-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For approved projects, what value applies to the interactive login idle limit in v2?",
+            "gold_answer": "42 minutes",
+            "evidence_ids": [
+              "R04-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the queued job limit for approved projects in v1?",
+            "gold_answer": "18 jobs",
+            "evidence_ids": [
+              "R08-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for approved projects in v2?",
+            "gold_answer": "21 jobs",
+            "evidence_ids": [
+              "R08-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the interactive login idle limit exception for teaching projects set in v1?",
+            "gold_answer": "45 minutes",
+            "evidence_ids": [
+              "R04-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the interactive login idle limit exception for teaching projects set in v2?",
+            "gold_answer": "48 minutes",
+            "evidence_ids": [
+              "R04-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R05",
+      "family": "queued-job-limit-students",
+      "topic": "queued job limit",
+      "subject": "students",
+      "exception_subject": "graduating students",
+      "versions": {
+        "v1": {
+          "main_value": "23 jobs",
+          "exception_value": "29 jobs",
+          "passages": [
+            {
+              "passage_id": "R05-v1-main",
+              "text": "The queued job limit for students is 23 jobs.",
+              "order": 4,
+              "link_group": "R05"
+            },
+            {
+              "passage_id": "R05-v1-exception",
+              "text": "Exception: the queued job limit for graduating students is 29 jobs.",
+              "order": 24,
+              "link_group": "R05"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "26 jobs",
+          "exception_value": "32 jobs",
+          "passages": [
+            {
+              "passage_id": "R05-v2-main",
+              "text": "The queued job limit for students is 26 jobs.",
+              "order": 4,
+              "link_group": "R05"
+            },
+            {
+              "passage_id": "R05-v2-exception",
+              "text": "Exception: the queued job limit for graduating students is 32 jobs.",
+              "order": 24,
+              "link_group": "R05"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the queued job limit for students in v1?",
+            "gold_answer": "23 jobs",
+            "evidence_ids": [
+              "R05-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for students in v2?",
+            "gold_answer": "26 jobs",
+            "evidence_ids": [
+              "R05-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For students, what value applies to the queued job limit in v1?",
+            "gold_answer": "23 jobs",
+            "evidence_ids": [
+              "R05-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For students, what value applies to the queued job limit in v2?",
+            "gold_answer": "26 jobs",
+            "evidence_ids": [
+              "R05-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the interactive login idle limit for students in v1?",
+            "gold_answer": "43 minutes",
+            "evidence_ids": [
+              "R01-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for students in v2?",
+            "gold_answer": "46 minutes",
+            "evidence_ids": [
+              "R01-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the queued job limit exception for graduating students set in v1?",
+            "gold_answer": "29 jobs",
+            "evidence_ids": [
+              "R05-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the queued job limit exception for graduating students set in v2?",
+            "gold_answer": "32 jobs",
+            "evidence_ids": [
+              "R05-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R06",
+      "family": "queued-job-limit-staff",
+      "topic": "queued job limit",
+      "subject": "staff",
+      "exception_subject": "teaching staff",
+      "versions": {
+        "v1": {
+          "main_value": "34 jobs",
+          "exception_value": "41 jobs",
+          "passages": [
+            {
+              "passage_id": "R06-v1-main",
+              "text": "The queued job limit for staff is 34 jobs.",
+              "order": 5,
+              "link_group": "R06"
+            },
+            {
+              "passage_id": "R06-v1-exception",
+              "text": "Exception: the queued job limit for teaching staff is 41 jobs.",
+              "order": 25,
+              "link_group": "R06"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "36 jobs",
+          "exception_value": "44 jobs",
+          "passages": [
+            {
+              "passage_id": "R06-v2-main",
+              "text": "The queued job limit for staff is 36 jobs.",
+              "order": 5,
+              "link_group": "R06"
+            },
+            {
+              "passage_id": "R06-v2-exception",
+              "text": "Exception: the queued job limit for teaching staff is 44 jobs.",
+              "order": 25,
+              "link_group": "R06"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the queued job limit for staff in v1?",
+            "gold_answer": "34 jobs",
+            "evidence_ids": [
+              "R06-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for staff in v2?",
+            "gold_answer": "36 jobs",
+            "evidence_ids": [
+              "R06-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For staff, what value applies to the queued job limit in v1?",
+            "gold_answer": "34 jobs",
+            "evidence_ids": [
+              "R06-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For staff, what value applies to the queued job limit in v2?",
+            "gold_answer": "36 jobs",
+            "evidence_ids": [
+              "R06-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the interactive login idle limit for staff in v1?",
+            "gold_answer": "57 minutes",
+            "evidence_ids": [
+              "R02-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for staff in v2?",
+            "gold_answer": "54 minutes",
+            "evidence_ids": [
+              "R02-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the queued job limit exception for teaching staff set in v1?",
+            "gold_answer": "41 jobs",
+            "evidence_ids": [
+              "R06-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the queued job limit exception for teaching staff set in v2?",
+            "gold_answer": "44 jobs",
+            "evidence_ids": [
+              "R06-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R07",
+      "family": "queued-job-limit-users",
+      "topic": "queued job limit",
+      "subject": "users",
+      "exception_subject": "automation accounts",
+      "versions": {
+        "v1": {
+          "main_value": "47 jobs",
+          "exception_value": "53 jobs",
+          "passages": [
+            {
+              "passage_id": "R07-v1-main",
+              "text": "The queued job limit for users is 47 jobs.",
+              "order": 6,
+              "link_group": "R07"
+            },
+            {
+              "passage_id": "R07-v1-exception",
+              "text": "Exception: the queued job limit for automation accounts is 53 jobs.",
+              "order": 26,
+              "link_group": "R07"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "49 jobs",
+          "exception_value": "56 jobs",
+          "passages": [
+            {
+              "passage_id": "R07-v2-main",
+              "text": "The queued job limit for users is 49 jobs.",
+              "order": 6,
+              "link_group": "R07"
+            },
+            {
+              "passage_id": "R07-v2-exception",
+              "text": "Exception: the queued job limit for automation accounts is 56 jobs.",
+              "order": 26,
+              "link_group": "R07"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the queued job limit for users in v1?",
+            "gold_answer": "47 jobs",
+            "evidence_ids": [
+              "R07-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for users in v2?",
+            "gold_answer": "49 jobs",
+            "evidence_ids": [
+              "R07-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For users, what value applies to the queued job limit in v1?",
+            "gold_answer": "47 jobs",
+            "evidence_ids": [
+              "R07-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For users, what value applies to the queued job limit in v2?",
+            "gold_answer": "49 jobs",
+            "evidence_ids": [
+              "R07-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the interactive login idle limit for users in v1?",
+            "gold_answer": "71 minutes",
+            "evidence_ids": [
+              "R03-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for users in v2?",
+            "gold_answer": "68 minutes",
+            "evidence_ids": [
+              "R03-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the queued job limit exception for automation accounts set in v1?",
+            "gold_answer": "53 jobs",
+            "evidence_ids": [
+              "R07-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the queued job limit exception for automation accounts set in v2?",
+            "gold_answer": "56 jobs",
+            "evidence_ids": [
+              "R07-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R08",
+      "family": "queued-job-limit-approved-projects",
+      "topic": "queued job limit",
+      "subject": "approved projects",
+      "exception_subject": "teaching projects",
+      "versions": {
+        "v1": {
+          "main_value": "18 jobs",
+          "exception_value": "24 jobs",
+          "passages": [
+            {
+              "passage_id": "R08-v1-main",
+              "text": "The queued job limit for approved projects is 18 jobs.",
+              "order": 7,
+              "link_group": "R08"
+            },
+            {
+              "passage_id": "R08-v1-exception",
+              "text": "Exception: the queued job limit for teaching projects is 24 jobs.",
+              "order": 27,
+              "link_group": "R08"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "21 jobs",
+          "exception_value": "27 jobs",
+          "passages": [
+            {
+              "passage_id": "R08-v2-main",
+              "text": "The queued job limit for approved projects is 21 jobs.",
+              "order": 7,
+              "link_group": "R08"
+            },
+            {
+              "passage_id": "R08-v2-exception",
+              "text": "Exception: the queued job limit for teaching projects is 27 jobs.",
+              "order": 27,
+              "link_group": "R08"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the queued job limit for approved projects in v1?",
+            "gold_answer": "18 jobs",
+            "evidence_ids": [
+              "R08-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for approved projects in v2?",
+            "gold_answer": "21 jobs",
+            "evidence_ids": [
+              "R08-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For approved projects, what value applies to the queued job limit in v1?",
+            "gold_answer": "18 jobs",
+            "evidence_ids": [
+              "R08-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For approved projects, what value applies to the queued job limit in v2?",
+            "gold_answer": "21 jobs",
+            "evidence_ids": [
+              "R08-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the interactive login idle limit for approved projects in v1?",
+            "gold_answer": "39 minutes",
+            "evidence_ids": [
+              "R04-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for approved projects in v2?",
+            "gold_answer": "42 minutes",
+            "evidence_ids": [
+              "R04-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the queued job limit exception for teaching projects set in v1?",
+            "gold_answer": "24 jobs",
+            "evidence_ids": [
+              "R08-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the queued job limit exception for teaching projects set in v2?",
+            "gold_answer": "27 jobs",
+            "evidence_ids": [
+              "R08-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R09",
+      "family": "running-job-limit-home-directories",
+      "topic": "running job limit",
+      "subject": "home directories",
+      "exception_subject": "project directories",
+      "versions": {
+        "v1": {
+          "main_value": "13 jobs",
+          "exception_value": "16 jobs",
+          "passages": [
+            {
+              "passage_id": "R09-v1-main",
+              "text": "The running job limit for home directories is 13 jobs.",
+              "order": 8,
+              "link_group": "R09"
+            },
+            {
+              "passage_id": "R09-v1-exception",
+              "text": "Exception: the running job limit for project directories is 16 jobs.",
+              "order": 28,
+              "link_group": "R09"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "15 jobs",
+          "exception_value": "19 jobs",
+          "passages": [
+            {
+              "passage_id": "R09-v2-main",
+              "text": "The running job limit for home directories is 15 jobs.",
+              "order": 8,
+              "link_group": "R09"
+            },
+            {
+              "passage_id": "R09-v2-exception",
+              "text": "Exception: the running job limit for project directories is 19 jobs.",
+              "order": 28,
+              "link_group": "R09"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the running job limit for home directories in v1?",
+            "gold_answer": "13 jobs",
+            "evidence_ids": [
+              "R09-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for home directories in v2?",
+            "gold_answer": "15 jobs",
+            "evidence_ids": [
+              "R09-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For home directories, what value applies to the running job limit in v1?",
+            "gold_answer": "13 jobs",
+            "evidence_ids": [
+              "R09-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For home directories, what value applies to the running job limit in v2?",
+            "gold_answer": "15 jobs",
+            "evidence_ids": [
+              "R09-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the external upload limit for home directories in v1?",
+            "gold_answer": "73 GiB",
+            "evidence_ids": [
+              "R13-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for home directories in v2?",
+            "gold_answer": "76 GiB",
+            "evidence_ids": [
+              "R13-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the running job limit exception for project directories set in v1?",
+            "gold_answer": "16 jobs",
+            "evidence_ids": [
+              "R09-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the running job limit exception for project directories set in v2?",
+            "gold_answer": "19 jobs",
+            "evidence_ids": [
+              "R09-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R10",
+      "family": "running-job-limit-standard-systems",
+      "topic": "running job limit",
+      "subject": "standard systems",
+      "exception_subject": "restricted systems",
+      "versions": {
+        "v1": {
+          "main_value": "22 jobs",
+          "exception_value": "28 jobs",
+          "passages": [
+            {
+              "passage_id": "R10-v1-main",
+              "text": "The running job limit for standard systems is 22 jobs.",
+              "order": 9,
+              "link_group": "R10"
+            },
+            {
+              "passage_id": "R10-v1-exception",
+              "text": "Exception: the running job limit for restricted systems is 28 jobs.",
+              "order": 29,
+              "link_group": "R10"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "24 jobs",
+          "exception_value": "31 jobs",
+          "passages": [
+            {
+              "passage_id": "R10-v2-main",
+              "text": "The running job limit for standard systems is 24 jobs.",
+              "order": 9,
+              "link_group": "R10"
+            },
+            {
+              "passage_id": "R10-v2-exception",
+              "text": "Exception: the running job limit for restricted systems is 31 jobs.",
+              "order": 29,
+              "link_group": "R10"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the running job limit for standard systems in v1?",
+            "gold_answer": "22 jobs",
+            "evidence_ids": [
+              "R10-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard systems in v2?",
+            "gold_answer": "24 jobs",
+            "evidence_ids": [
+              "R10-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard systems, what value applies to the running job limit in v1?",
+            "gold_answer": "22 jobs",
+            "evidence_ids": [
+              "R10-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard systems, what value applies to the running job limit in v2?",
+            "gold_answer": "24 jobs",
+            "evidence_ids": [
+              "R10-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the external upload limit for standard systems in v1?",
+            "gold_answer": "91 GiB",
+            "evidence_ids": [
+              "R14-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard systems in v2?",
+            "gold_answer": "88 GiB",
+            "evidence_ids": [
+              "R14-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the running job limit exception for restricted systems set in v1?",
+            "gold_answer": "28 jobs",
+            "evidence_ids": [
+              "R10-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the running job limit exception for restricted systems set in v2?",
+            "gold_answer": "31 jobs",
+            "evidence_ids": [
+              "R10-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R11",
+      "family": "running-job-limit-normal-requests",
+      "topic": "running job limit",
+      "subject": "normal requests",
+      "exception_subject": "urgent outages",
+      "versions": {
+        "v1": {
+          "main_value": "35 jobs",
+          "exception_value": "42 jobs",
+          "passages": [
+            {
+              "passage_id": "R11-v1-main",
+              "text": "The running job limit for normal requests is 35 jobs.",
+              "order": 10,
+              "link_group": "R11"
+            },
+            {
+              "passage_id": "R11-v1-exception",
+              "text": "Exception: the running job limit for urgent outages is 42 jobs.",
+              "order": 30,
+              "link_group": "R11"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "33 jobs",
+          "exception_value": "40 jobs",
+          "passages": [
+            {
+              "passage_id": "R11-v2-main",
+              "text": "The running job limit for normal requests is 33 jobs.",
+              "order": 10,
+              "link_group": "R11"
+            },
+            {
+              "passage_id": "R11-v2-exception",
+              "text": "Exception: the running job limit for urgent outages is 40 jobs.",
+              "order": 30,
+              "link_group": "R11"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the running job limit for normal requests in v1?",
+            "gold_answer": "35 jobs",
+            "evidence_ids": [
+              "R11-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for normal requests in v2?",
+            "gold_answer": "33 jobs",
+            "evidence_ids": [
+              "R11-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For normal requests, what value applies to the running job limit in v1?",
+            "gold_answer": "35 jobs",
+            "evidence_ids": [
+              "R11-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For normal requests, what value applies to the running job limit in v2?",
+            "gold_answer": "33 jobs",
+            "evidence_ids": [
+              "R11-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the external upload limit for normal requests in v1?",
+            "gold_answer": "56 GiB",
+            "evidence_ids": [
+              "R15-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for normal requests in v2?",
+            "gold_answer": "59 GiB",
+            "evidence_ids": [
+              "R15-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the running job limit exception for urgent outages set in v1?",
+            "gold_answer": "42 jobs",
+            "evidence_ids": [
+              "R11-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the running job limit exception for urgent outages set in v2?",
+            "gold_answer": "40 jobs",
+            "evidence_ids": [
+              "R11-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R12",
+      "family": "running-job-limit-standard-bookings",
+      "topic": "running job limit",
+      "subject": "standard bookings",
+      "exception_subject": "teaching bookings",
+      "versions": {
+        "v1": {
+          "main_value": "8 jobs",
+          "exception_value": "12 jobs",
+          "passages": [
+            {
+              "passage_id": "R12-v1-main",
+              "text": "The running job limit for standard bookings is 8 jobs.",
+              "order": 11,
+              "link_group": "R12"
+            },
+            {
+              "passage_id": "R12-v1-exception",
+              "text": "Exception: the running job limit for teaching bookings is 12 jobs.",
+              "order": 31,
+              "link_group": "R12"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "10 jobs",
+          "exception_value": "14 jobs",
+          "passages": [
+            {
+              "passage_id": "R12-v2-main",
+              "text": "The running job limit for standard bookings is 10 jobs.",
+              "order": 11,
+              "link_group": "R12"
+            },
+            {
+              "passage_id": "R12-v2-exception",
+              "text": "Exception: the running job limit for teaching bookings is 14 jobs.",
+              "order": 31,
+              "link_group": "R12"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the running job limit for standard bookings in v1?",
+            "gold_answer": "8 jobs",
+            "evidence_ids": [
+              "R12-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard bookings in v2?",
+            "gold_answer": "10 jobs",
+            "evidence_ids": [
+              "R12-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard bookings, what value applies to the running job limit in v1?",
+            "gold_answer": "8 jobs",
+            "evidence_ids": [
+              "R12-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard bookings, what value applies to the running job limit in v2?",
+            "gold_answer": "10 jobs",
+            "evidence_ids": [
+              "R12-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the external upload limit for standard bookings in v1?",
+            "gold_answer": "32 GiB",
+            "evidence_ids": [
+              "R16-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard bookings in v2?",
+            "gold_answer": "35 GiB",
+            "evidence_ids": [
+              "R16-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the running job limit exception for teaching bookings set in v1?",
+            "gold_answer": "12 jobs",
+            "evidence_ids": [
+              "R12-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the running job limit exception for teaching bookings set in v2?",
+            "gold_answer": "14 jobs",
+            "evidence_ids": [
+              "R12-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R13",
+      "family": "external-upload-limit-home-directories",
+      "topic": "external upload limit",
+      "subject": "home directories",
+      "exception_subject": "project directories",
+      "versions": {
+        "v1": {
+          "main_value": "73 GiB",
+          "exception_value": "79 GiB",
+          "passages": [
+            {
+              "passage_id": "R13-v1-main",
+              "text": "The external upload limit for home directories is 73 GiB.",
+              "order": 12,
+              "link_group": "R13"
+            },
+            {
+              "passage_id": "R13-v1-exception",
+              "text": "Exception: the external upload limit for project directories is 79 GiB.",
+              "order": 32,
+              "link_group": "R13"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "76 GiB",
+          "exception_value": "82 GiB",
+          "passages": [
+            {
+              "passage_id": "R13-v2-main",
+              "text": "The external upload limit for home directories is 76 GiB.",
+              "order": 12,
+              "link_group": "R13"
+            },
+            {
+              "passage_id": "R13-v2-exception",
+              "text": "Exception: the external upload limit for project directories is 82 GiB.",
+              "order": 32,
+              "link_group": "R13"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the external upload limit for home directories in v1?",
+            "gold_answer": "73 GiB",
+            "evidence_ids": [
+              "R13-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for home directories in v2?",
+            "gold_answer": "76 GiB",
+            "evidence_ids": [
+              "R13-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For home directories, what value applies to the external upload limit in v1?",
+            "gold_answer": "73 GiB",
+            "evidence_ids": [
+              "R13-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For home directories, what value applies to the external upload limit in v2?",
+            "gold_answer": "76 GiB",
+            "evidence_ids": [
+              "R13-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the running job limit for home directories in v1?",
+            "gold_answer": "13 jobs",
+            "evidence_ids": [
+              "R09-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for home directories in v2?",
+            "gold_answer": "15 jobs",
+            "evidence_ids": [
+              "R09-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the external upload limit exception for project directories set in v1?",
+            "gold_answer": "79 GiB",
+            "evidence_ids": [
+              "R13-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the external upload limit exception for project directories set in v2?",
+            "gold_answer": "82 GiB",
+            "evidence_ids": [
+              "R13-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R14",
+      "family": "external-upload-limit-standard-systems",
+      "topic": "external upload limit",
+      "subject": "standard systems",
+      "exception_subject": "restricted systems",
+      "versions": {
+        "v1": {
+          "main_value": "91 GiB",
+          "exception_value": "97 GiB",
+          "passages": [
+            {
+              "passage_id": "R14-v1-main",
+              "text": "The external upload limit for standard systems is 91 GiB.",
+              "order": 13,
+              "link_group": "R14"
+            },
+            {
+              "passage_id": "R14-v1-exception",
+              "text": "Exception: the external upload limit for restricted systems is 97 GiB.",
+              "order": 33,
+              "link_group": "R14"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "88 GiB",
+          "exception_value": "95 GiB",
+          "passages": [
+            {
+              "passage_id": "R14-v2-main",
+              "text": "The external upload limit for standard systems is 88 GiB.",
+              "order": 13,
+              "link_group": "R14"
+            },
+            {
+              "passage_id": "R14-v2-exception",
+              "text": "Exception: the external upload limit for restricted systems is 95 GiB.",
+              "order": 33,
+              "link_group": "R14"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the external upload limit for standard systems in v1?",
+            "gold_answer": "91 GiB",
+            "evidence_ids": [
+              "R14-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard systems in v2?",
+            "gold_answer": "88 GiB",
+            "evidence_ids": [
+              "R14-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard systems, what value applies to the external upload limit in v1?",
+            "gold_answer": "91 GiB",
+            "evidence_ids": [
+              "R14-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard systems, what value applies to the external upload limit in v2?",
+            "gold_answer": "88 GiB",
+            "evidence_ids": [
+              "R14-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the running job limit for standard systems in v1?",
+            "gold_answer": "22 jobs",
+            "evidence_ids": [
+              "R10-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard systems in v2?",
+            "gold_answer": "24 jobs",
+            "evidence_ids": [
+              "R10-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the external upload limit exception for restricted systems set in v1?",
+            "gold_answer": "97 GiB",
+            "evidence_ids": [
+              "R14-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the external upload limit exception for restricted systems set in v2?",
+            "gold_answer": "95 GiB",
+            "evidence_ids": [
+              "R14-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R15",
+      "family": "external-upload-limit-normal-requests",
+      "topic": "external upload limit",
+      "subject": "normal requests",
+      "exception_subject": "urgent outages",
+      "versions": {
+        "v1": {
+          "main_value": "56 GiB",
+          "exception_value": "62 GiB",
+          "passages": [
+            {
+              "passage_id": "R15-v1-main",
+              "text": "The external upload limit for normal requests is 56 GiB.",
+              "order": 14,
+              "link_group": "R15"
+            },
+            {
+              "passage_id": "R15-v1-exception",
+              "text": "Exception: the external upload limit for urgent outages is 62 GiB.",
+              "order": 34,
+              "link_group": "R15"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "59 GiB",
+          "exception_value": "65 GiB",
+          "passages": [
+            {
+              "passage_id": "R15-v2-main",
+              "text": "The external upload limit for normal requests is 59 GiB.",
+              "order": 14,
+              "link_group": "R15"
+            },
+            {
+              "passage_id": "R15-v2-exception",
+              "text": "Exception: the external upload limit for urgent outages is 65 GiB.",
+              "order": 34,
+              "link_group": "R15"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the external upload limit for normal requests in v1?",
+            "gold_answer": "56 GiB",
+            "evidence_ids": [
+              "R15-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for normal requests in v2?",
+            "gold_answer": "59 GiB",
+            "evidence_ids": [
+              "R15-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For normal requests, what value applies to the external upload limit in v1?",
+            "gold_answer": "56 GiB",
+            "evidence_ids": [
+              "R15-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For normal requests, what value applies to the external upload limit in v2?",
+            "gold_answer": "59 GiB",
+            "evidence_ids": [
+              "R15-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the running job limit for normal requests in v1?",
+            "gold_answer": "35 jobs",
+            "evidence_ids": [
+              "R11-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for normal requests in v2?",
+            "gold_answer": "33 jobs",
+            "evidence_ids": [
+              "R11-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the external upload limit exception for urgent outages set in v1?",
+            "gold_answer": "62 GiB",
+            "evidence_ids": [
+              "R15-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the external upload limit exception for urgent outages set in v2?",
+            "gold_answer": "65 GiB",
+            "evidence_ids": [
+              "R15-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R16",
+      "family": "external-upload-limit-standard-bookings",
+      "topic": "external upload limit",
+      "subject": "standard bookings",
+      "exception_subject": "teaching bookings",
+      "versions": {
+        "v1": {
+          "main_value": "32 GiB",
+          "exception_value": "38 GiB",
+          "passages": [
+            {
+              "passage_id": "R16-v1-main",
+              "text": "The external upload limit for standard bookings is 32 GiB.",
+              "order": 15,
+              "link_group": "R16"
+            },
+            {
+              "passage_id": "R16-v1-exception",
+              "text": "Exception: the external upload limit for teaching bookings is 38 GiB.",
+              "order": 35,
+              "link_group": "R16"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "35 GiB",
+          "exception_value": "41 GiB",
+          "passages": [
+            {
+              "passage_id": "R16-v2-main",
+              "text": "The external upload limit for standard bookings is 35 GiB.",
+              "order": 15,
+              "link_group": "R16"
+            },
+            {
+              "passage_id": "R16-v2-exception",
+              "text": "Exception: the external upload limit for teaching bookings is 41 GiB.",
+              "order": 35,
+              "link_group": "R16"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the external upload limit for standard bookings in v1?",
+            "gold_answer": "32 GiB",
+            "evidence_ids": [
+              "R16-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard bookings in v2?",
+            "gold_answer": "35 GiB",
+            "evidence_ids": [
+              "R16-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard bookings, what value applies to the external upload limit in v1?",
+            "gold_answer": "32 GiB",
+            "evidence_ids": [
+              "R16-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard bookings, what value applies to the external upload limit in v2?",
+            "gold_answer": "35 GiB",
+            "evidence_ids": [
+              "R16-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the running job limit for standard bookings in v1?",
+            "gold_answer": "8 jobs",
+            "evidence_ids": [
+              "R12-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard bookings in v2?",
+            "gold_answer": "10 jobs",
+            "evidence_ids": [
+              "R12-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the external upload limit exception for teaching bookings set in v1?",
+            "gold_answer": "38 GiB",
+            "evidence_ids": [
+              "R16-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the external upload limit exception for teaching bookings set in v2?",
+            "gold_answer": "41 GiB",
+            "evidence_ids": [
+              "R16-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R17",
+      "family": "interactive-login-idle-limit-accessible-sessions",
+      "topic": "interactive login idle limit",
+      "subject": "accessible sessions",
+      "exception_subject": "users",
+      "versions": {
+        "v1": {
+          "main_value": "66 minutes",
+          "exception_value": "72 minutes",
+          "passages": [
+            {
+              "passage_id": "R17-v1-main",
+              "text": "The interactive login idle limit for accessible sessions is 66 minutes.",
+              "order": 16,
+              "link_group": "R17"
+            },
+            {
+              "passage_id": "R17-v1-exception",
+              "text": "Exception: the interactive login idle limit for users is 72 minutes.",
+              "order": 36,
+              "link_group": "R17"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "69 minutes",
+          "exception_value": "75 minutes",
+          "passages": [
+            {
+              "passage_id": "R17-v2-main",
+              "text": "The interactive login idle limit for accessible sessions is 69 minutes.",
+              "order": 16,
+              "link_group": "R17"
+            },
+            {
+              "passage_id": "R17-v2-exception",
+              "text": "Exception: the interactive login idle limit for users is 75 minutes.",
+              "order": 36,
+              "link_group": "R17"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the interactive login idle limit for accessible sessions in v1?",
+            "gold_answer": "66 minutes",
+            "evidence_ids": [
+              "R17-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for accessible sessions in v2?",
+            "gold_answer": "69 minutes",
+            "evidence_ids": [
+              "R17-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For accessible sessions, what value applies to the interactive login idle limit in v1?",
+            "gold_answer": "66 minutes",
+            "evidence_ids": [
+              "R17-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For accessible sessions, what value applies to the interactive login idle limit in v2?",
+            "gold_answer": "69 minutes",
+            "evidence_ids": [
+              "R17-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the queued job limit for accessible sessions in v1?",
+            "gold_answer": "14 jobs",
+            "evidence_ids": [
+              "R18-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for accessible sessions in v2?",
+            "gold_answer": "16 jobs",
+            "evidence_ids": [
+              "R18-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the interactive login idle limit exception for users set in v1?",
+            "gold_answer": "72 minutes",
+            "evidence_ids": [
+              "R17-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the interactive login idle limit exception for users set in v2?",
+            "gold_answer": "75 minutes",
+            "evidence_ids": [
+              "R17-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R18",
+      "family": "queued-job-limit-accessible-sessions",
+      "topic": "queued job limit",
+      "subject": "accessible sessions",
+      "exception_subject": "users",
+      "versions": {
+        "v1": {
+          "main_value": "14 jobs",
+          "exception_value": "20 jobs",
+          "passages": [
+            {
+              "passage_id": "R18-v1-main",
+              "text": "The queued job limit for accessible sessions is 14 jobs.",
+              "order": 17,
+              "link_group": "R18"
+            },
+            {
+              "passage_id": "R18-v1-exception",
+              "text": "Exception: the queued job limit for users is 20 jobs.",
+              "order": 37,
+              "link_group": "R18"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "16 jobs",
+          "exception_value": "22 jobs",
+          "passages": [
+            {
+              "passage_id": "R18-v2-main",
+              "text": "The queued job limit for accessible sessions is 16 jobs.",
+              "order": 17,
+              "link_group": "R18"
+            },
+            {
+              "passage_id": "R18-v2-exception",
+              "text": "Exception: the queued job limit for users is 22 jobs.",
+              "order": 37,
+              "link_group": "R18"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the queued job limit for accessible sessions in v1?",
+            "gold_answer": "14 jobs",
+            "evidence_ids": [
+              "R18-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the queued job limit for accessible sessions in v2?",
+            "gold_answer": "16 jobs",
+            "evidence_ids": [
+              "R18-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For accessible sessions, what value applies to the queued job limit in v1?",
+            "gold_answer": "14 jobs",
+            "evidence_ids": [
+              "R18-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For accessible sessions, what value applies to the queued job limit in v2?",
+            "gold_answer": "16 jobs",
+            "evidence_ids": [
+              "R18-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the interactive login idle limit for accessible sessions in v1?",
+            "gold_answer": "66 minutes",
+            "evidence_ids": [
+              "R17-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the interactive login idle limit for accessible sessions in v2?",
+            "gold_answer": "69 minutes",
+            "evidence_ids": [
+              "R17-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the queued job limit exception for users set in v1?",
+            "gold_answer": "20 jobs",
+            "evidence_ids": [
+              "R18-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the queued job limit exception for users set in v2?",
+            "gold_answer": "22 jobs",
+            "evidence_ids": [
+              "R18-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R19",
+      "family": "running-job-limit-standard-projects",
+      "topic": "running job limit",
+      "subject": "standard projects",
+      "exception_subject": "teaching projects",
+      "versions": {
+        "v1": {
+          "main_value": "27 jobs",
+          "exception_value": "33 jobs",
+          "passages": [
+            {
+              "passage_id": "R19-v1-main",
+              "text": "The running job limit for standard projects is 27 jobs.",
+              "order": 18,
+              "link_group": "R19"
+            },
+            {
+              "passage_id": "R19-v1-exception",
+              "text": "Exception: the running job limit for teaching projects is 33 jobs.",
+              "order": 38,
+              "link_group": "R19"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "29 jobs",
+          "exception_value": "36 jobs",
+          "passages": [
+            {
+              "passage_id": "R19-v2-main",
+              "text": "The running job limit for standard projects is 29 jobs.",
+              "order": 18,
+              "link_group": "R19"
+            },
+            {
+              "passage_id": "R19-v2-exception",
+              "text": "Exception: the running job limit for teaching projects is 36 jobs.",
+              "order": 38,
+              "link_group": "R19"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the running job limit for standard projects in v1?",
+            "gold_answer": "27 jobs",
+            "evidence_ids": [
+              "R19-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard projects in v2?",
+            "gold_answer": "29 jobs",
+            "evidence_ids": [
+              "R19-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard projects, what value applies to the running job limit in v1?",
+            "gold_answer": "27 jobs",
+            "evidence_ids": [
+              "R19-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard projects, what value applies to the running job limit in v2?",
+            "gold_answer": "29 jobs",
+            "evidence_ids": [
+              "R19-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the external upload limit for standard projects in v1?",
+            "gold_answer": "104 GiB",
+            "evidence_ids": [
+              "R20-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard projects in v2?",
+            "gold_answer": "101 GiB",
+            "evidence_ids": [
+              "R20-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the running job limit exception for teaching projects set in v1?",
+            "gold_answer": "33 jobs",
+            "evidence_ids": [
+              "R19-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the running job limit exception for teaching projects set in v2?",
+            "gold_answer": "36 jobs",
+            "evidence_ids": [
+              "R19-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    },
+    {
+      "id": "R20",
+      "family": "external-upload-limit-standard-projects",
+      "topic": "external upload limit",
+      "subject": "standard projects",
+      "exception_subject": "teaching projects",
+      "versions": {
+        "v1": {
+          "main_value": "104 GiB",
+          "exception_value": "111 GiB",
+          "passages": [
+            {
+              "passage_id": "R20-v1-main",
+              "text": "The external upload limit for standard projects is 104 GiB.",
+              "order": 19,
+              "link_group": "R20"
+            },
+            {
+              "passage_id": "R20-v1-exception",
+              "text": "Exception: the external upload limit for teaching projects is 111 GiB.",
+              "order": 39,
+              "link_group": "R20"
+            }
+          ]
+        },
+        "v2": {
+          "main_value": "101 GiB",
+          "exception_value": "108 GiB",
+          "passages": [
+            {
+              "passage_id": "R20-v2-main",
+              "text": "The external upload limit for standard projects is 101 GiB.",
+              "order": 19,
+              "link_group": "R20"
+            },
+            {
+              "passage_id": "R20-v2-exception",
+              "text": "Exception: the external upload limit for teaching projects is 108 GiB.",
+              "order": 39,
+              "link_group": "R20"
+            }
+          ]
+        }
+      },
+      "questions": {
+        "direct": {
+          "v1": {
+            "text": "What is the external upload limit for standard projects in v1?",
+            "gold_answer": "104 GiB",
+            "evidence_ids": [
+              "R20-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "What is the external upload limit for standard projects in v2?",
+            "gold_answer": "101 GiB",
+            "evidence_ids": [
+              "R20-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "paraphrase": {
+          "v1": {
+            "text": "For standard projects, what value applies to the external upload limit in v1?",
+            "gold_answer": "104 GiB",
+            "evidence_ids": [
+              "R20-v1-main"
+            ],
+            "relation_to_direct": "equivalent"
+          },
+          "v2": {
+            "text": "For standard projects, what value applies to the external upload limit in v2?",
+            "gold_answer": "101 GiB",
+            "evidence_ids": [
+              "R20-v2-main"
+            ],
+            "relation_to_direct": "equivalent"
+          }
+        },
+        "near_miss": {
+          "v1": {
+            "text": "What is the running job limit for standard projects in v1?",
+            "gold_answer": "27 jobs",
+            "evidence_ids": [
+              "R19-v1-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What is the running job limit for standard projects in v2?",
+            "gold_answer": "29 jobs",
+            "evidence_ids": [
+              "R19-v2-main"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        },
+        "exception": {
+          "v1": {
+            "text": "What value does the external upload limit exception for teaching projects set in v1?",
+            "gold_answer": "111 GiB",
+            "evidence_ids": [
+              "R20-v1-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          },
+          "v2": {
+            "text": "What value does the external upload limit exception for teaching projects set in v2?",
+            "gold_answer": "108 GiB",
+            "evidence_ids": [
+              "R20-v2-exception"
+            ],
+            "relation_to_direct": "not_equivalent"
+          }
+        }
+      }
+    }
+  ]
+}
