@@ -1,9 +1,9 @@
 # Current handover
 
-**2026-12-31 — T16 local replay complete; commit and CI pending.** T15 remains frozen and unmodified. Its matched run had 1,620 observations, six configurations, five workloads, zero HTTP errors and zero approved semantic hits. Compression reduced prompt tokens 71.9–76.1% and lowered exact-match family accuracy on two workloads. The separate repeat measured 2,238.3 MiB peak working set. Do not tune on this dataset. `docs/T15-EVALUATION.md` now uses Git LF blob digests and separately lists Windows CRLF hashes.
+**2026-12-31 — T16 verified; T17 local checks pass, CI pending.** T15 remains frozen: 1,620 observations, six configurations, five workloads, zero HTTP errors, zero approved semantic hits, 71.9–76.1% fewer prompt tokens with compression, and lower exact-match family accuracy on two workloads. The separate repeat measured 2,238.3 MiB peak working set. Do not tune on this dataset. Its report uses Git LF evidence digests and lists Windows CRLF hashes separately.
 
-T16 is an offline static file replay with four scenarios, five events and all 30 event/configuration combinations. Desktop `file://`, keyboard selection/toggle, baseline versus compressed context, and the narrow CSS breakpoint at 140% browser zoom were checked. The page shows misses and quality failures, labels all data as saved synthetic replay, and has no remote asset references. `node --check` and data-matrix checks pass.
+T16 commit `98dfc43` has passed Windows CI run 52831433741. The four-scenario offline replay passed desktop, keyboard and narrow-layout checks; no hosted demo exists. T17 builds the wheel and sdist, installs the wheel offline outside the checkout, and passes the seven-check fixture walkthrough. `docs/T17-PACKAGING.md` has the file inventory and evidence. The installed service was started without a model: health 200, readiness 503 as expected, clear 200; no inference was run.
 
-T17 work is present but must stay out of the T16 commit: uncommitted edits are in `pyproject.toml`, `src/aether/cli.py`, `README.md` and `docs/DEVELOPMENT.md`.
+**Publication blocker:** there is no project license file. The PyPI name lookup returned 404 but does not reserve the name. No package was uploaded.
 
-**Resume:** stage only `demo/` and project records, commit/push T16, then verify CI and remote SHA. After that, finish the clean wheel/sdist install and fixture walkthrough for T17. Stop at T18 for its independent review. No public deployment has occurred.
+**Resume:** finish T17 records, commit/push only T17 files and records, verify Windows CI and remote SHA. Then complete T18 documentation and stop for the independent Gate 4 review. Do not publish.

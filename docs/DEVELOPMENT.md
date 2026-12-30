@@ -1,20 +1,94 @@
-# Development environment
+# Install and develop
 
-The tested CPU baseline is Windows 11, CPython 3.13.6, pip 25.2 and setuptools 78.1.0. GPU and model packages are not required. The distribution name is provisional and must be checked before release.
+The verified baseline is Windows 11, CPython 3.13.6, pip 25.2 and setuptools 78.1.0. The base install is CPU-only and does not load model or GPU packages. Distribution name `aether-local-experiment` returned HTTP 404 from the PyPI JSON API on 2026-12-31; it remains provisional and unreserved. No release has been uploaded.
 
-With network access, create an isolated environment and install from source:
+Create a base environment from a checkout:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-For offline installation, first build a wheel on a machine with setuptools 77 to 80 installed, then install the wheel into a fresh venv with `pip install --no-index --no-deps <wheel>`. Building from source in a fresh venv requires provisioned build dependencies even though the package itself has no runtime dependencies. From outside the checkout, run `python -I -c "import aether; print(aether.__file__)"` using the venv Python. The smoke test blocks socket creation and checks common GPU/model modules remain unloaded. CI configuration has not yet been run remotely.
+For the no-model fixture walkthrough, install the `demo` extra and run the installed entry point. Activate the environment first, or call its executable directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[demo]"
+.\.venv\Scripts\aether-demo.exe
+```
+
+`aether-demo` uses only an in-process ASGI transport and temporary SQLite files. It checks liveness, readiness, a first exact miss, an identical exact hit, scoped cache clearing and a fresh request after clear. Its provider is the deterministic synthetic Cedar fixture; no model or network request is used. The report explicitly says this is not real inference or a quality benchmark.
+
+For contributor checks, install the CPU test extras and run the documented suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[dev,compression]"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The optional HNSW and local-cluster tests are separate and use the `hnsw` and `cluster` extras. They are not part of the base install or the offline fixture walkthrough.
+
+To build locally, install the pinned build frontend in a build environment and create both release candidates:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install "build==1.6.1"
+.\.venv\Scripts\python.exe -m build
+```
+
+Install a wheel into a new environment and run it from outside the checkout. Use a local wheelhouse for an offline install; `--no-deps` is safe only when the wheel's pinned NumPy dependency is already installed there. See [the T17 packaging record](T17-PACKAGING.md) for the verified file inventory and commands. Setuptools builds the `aether` package and its console entry points. It does not include model weights, local caches, evaluation traces or private prompts in the wheel.
+
+## Local model service and client
+
+The installed `aether-serve` command needs the `gateway` and `models` extras. The `models` extra is the CPU llama.cpp build; it does not install CUDA. The pinned model file is downloaded separately with the repository's checked downloader and stored outside the checkout. Configure the service in the local shell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[gateway,models]" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+$env:AETHER_API_KEY = "<choose a local secret>"
+$env:AETHER_MODEL_PATH = Join-Path $env:LOCALAPPDATA "Aether\models\qwen2.5-1.5b-instruct-q4_k_m.gguf"
+.\.venv\Scripts\aether-serve.exe
+```
+
+The service binds only to `127.0.0.1`. `AETHER_PORT` defaults to `8000`; `AETHER_CACHE_PATH` defaults to `%LOCALAPPDATA%\Aether\cache.sqlite3`; and `AETHER_CACHE_TTL_SECONDS` defaults to `900`. `--model`, `--port` and `--cache` override their corresponding path or port settings. `AETHER_API_KEY` is the local administrator credential for the loopback cache-clear operation; the command never accepts it on the command line. The cache may contain exact request text and answers, so protect that local directory. The service command enables exact caching only. It does not configure semantic reuse or compression; use the documented T10 script for that reviewed integration.
+
+Example with the OpenAI Python SDK (install `.[dev]` for the SDK):
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://127.0.0.1:8000/v1",
+    api_key=os.environ["AETHER_API_KEY"],
+)
+reply = client.chat.completions.create(
+    model="qwen2.5-1.5b-instruct-q4_k_m",
+    messages=[
+        {"role": "system", "content": "Answer only from the supplied handbook evidence."},
+        {"role": "user", "content": "What does the supplied handbook say?"},
+    ],
+    temperature=0,
+)
+print(reply.choices[0].message.content)
+```
+
+Use the documented JSON chat-completions shape: one user message with an optional system message, non-streaming, and only the supported generation fields. Send the versioned source evidence in the system message unless the configured service supplies compression documents. The default server has no private handbook configured.
+
+`X-Aether-Corpus` selects `v1` or `v2` (default `v1`). `X-Aether-Mode` accepts `off`, `exact` or `verified`; exact is the default when the gateway has a cache. `X-Aether-Compression` accepts `off` or `on` (default `off`). The installed `aether-serve` configures exact cache only, so verified reuse and compression need the separately configured T10 integration.
+
+## Diagnostics, clearing and malformed requests
+
+`GET /health` reports liveness. `GET /ready` reports provider, cache, semantic and compression availability; a missing model leaves the service live but not ready. Clear the configured local identity's exact cache from a loopback shell:
+
+```powershell
+Invoke-RestMethod -Method Delete -Uri "http://127.0.0.1:8000/admin/cache" -Headers @{ Authorization = "Bearer $env:AETHER_API_KEY" }
+```
+
+The service resolves the clear scope from its configured administrator identity. It does not accept a user or tenant in the request. Common responses are `400` for malformed JSON, generation settings or model; `401` for missing/invalid credentials; `404` for an unknown corpus; `413` for a body over 64 KiB; `422` for unsupported fields, message roles, streaming or mode headers; `429` for capacity overload; `503` for unavailable provider/cache features; and `504` for request timeout. Error bodies include a request ID. Do not put credentials in source files or issue URLs.
 
 ## Fixture gateway
 
-Install `.[dev]` for gateway tests; `.[gateway]` installs its runtime libraries. Construct the ASGI application with `aether.gateway.create_app(FixtureProvider(), api_key=...)`, provide the key from local configuration and bind the server to localhost. No server entry point is provided yet.
+For a Python application, install `.[gateway]` and construct `aether.gateway.create_app(FixtureProvider(), api_key=...)` or provide `credentials={secret: (tenant, user, is_admin)}`. Bind to localhost and keep fixture credentials and cache files local. The `aether-demo` command provides the installed, no-network acceptance walkthrough.
 
 The only configured model is `cedar-fixture`. Corpus versions are `v1` (default) and `v2`. Only exact Cedar fixture questions are supported. The fixture is synthetic: it accepts system text and temperature but does not interpret instructions or sample. It counts whitespace-separated words as simulated tokens, without model-specific framing; `max_tokens` truncates that simulated output. Usage reflects those simulated counts, not billing or a real model tokenizer. Defaults are temperature 0 and max_tokens 256. Responses identify truncation with `finish_reason=length`.
 
@@ -57,10 +131,10 @@ Set `AETHER_API_KEY` in the local shell before serving; the example process list
 
 ```powershell
 $env:AETHER_API_KEY = "<locally configured secret>"
-.\.venv\Scripts\python.exe scripts\serve_local.py
+.\.venv\Scripts\aether-serve.exe
 ```
 
-Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` and send full source evidence in the optional system message. `AETHER_PORT` defaults to 8000. `/ready` reports model file or runtime setup failures. The `serve_local.py` example starts without a cache; the T10 walkthrough below configures the reviewed cache and compression path.
+Call `/v1/chat/completions` with `model` set to `qwen2.5-1.5b-instruct-q4_k_m` and send full source evidence in the optional system message. `/ready` reports model file or runtime setup failures. The installed service keeps an exact cache; the T10 walkthrough below configures the reviewed semantic verification and compression path as well.
 
 T06 uses [Qwen/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) at revision `91cad51170dc346986eccefdc2dd33a9da36ead9`, file `qwen2.5-1.5b-instruct-q4_k_m.gguf` (1,117,320,736 bytes, SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`). The model card declares Apache-2.0. llama.cpp reads the model's embedded tokenizer and chat template; AETHER forwards the resulting tokenizer usage counts. The downloader verifies size and hash, refuses to overwrite a different existing file, and defaults to `%LOCALAPPDATA%\Aether\models`; weights stay outside the repository. The inspected Windows 11 laptop has 15.3 GiB RAM (3.3 GiB free immediately before the 1.5B model download), an RTX 4060 with 8 GiB VRAM, and about 32 GiB free on C:. This setup uses the [official llama-cpp-python CPU wheel](https://github.com/abetlen/llama-cpp-python) and does not claim GPU inference. The smaller 0.5B variant (491,400,032 bytes, Apache-2.0) was tested first; it answered the supported question but invented an answer for an unrelated GPA question. The 1.5B variant passed the same two examples; raw output and memory observations are in [t06-inference-evidence.json](../project/t06-inference-evidence.json). This is a small smoke demonstration, not a quality benchmark.
 

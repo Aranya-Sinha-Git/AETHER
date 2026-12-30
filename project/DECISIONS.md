@@ -121,3 +121,7 @@ The first T16 replay audit compared the displayed primary-evidence digest with t
 ## D33 - 2026-12-31 - T16 replay remains a local static artifact
 
 The replay reads only the curated approved synthetic T15 trace subset from local JavaScript. It has no external asset or inference endpoint, and it labels answers as saved replay data. No public deployment or hosted application link is part of this ticket.
+
+## D34 - 2026-12-31 - T17 CPU package and local commands
+
+Keep NumPy as the only base dependency. Add optional no-model fixture and loopback gateway console commands; model, semantic, retrieval, HNSW and cluster dependencies remain separate extras. The clean installed fixture command verifies exact miss, hit, clear and post-clear miss without network or model use. The distribution name remains unreserved and no package was published. Do not add a license until the owner chooses one; publication stays blocked.
