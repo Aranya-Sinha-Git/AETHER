@@ -49,8 +49,19 @@ class T15EvaluationTests(unittest.TestCase):
                 (project / name).write_bytes((ROOT / 'project' / name).read_bytes())
             dataset_path = project / 't15-blind-dataset.json'
             dataset_path.write_bytes(b'{not-json')
-            with self.assertRaisesRegex(RuntimeError, 'does not match the committed data lock'):
+            with self.assertRaisesRegex(RuntimeError, 'T15 blind dataset does not match'):
                 load_locked_inputs(project)
+
+    def test_locked_json_hashes_accept_crlf_checkout(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            for name in ('t15-data-lock.json', 't15-run-manifest.json', 't15-blind-dataset.json'):
+                content = (ROOT / 'project' / name).read_bytes()
+                (project / name).write_bytes(content.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+            manifest, lock, dataset = load_locked_inputs(project)
+            result = validate_dataset(dataset, manifest)
+            self.assertEqual(lock['status'], 'locked')
+            self.assertEqual(result['rule_families'], 20)
 
     def test_missing_evidence_id_is_rejected(self):
         dataset = copy.deepcopy(self.dataset)

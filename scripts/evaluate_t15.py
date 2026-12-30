@@ -76,6 +76,13 @@ def _sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def _locked_json_hashes(value: bytes) -> set[str]:
+    """Accept the same JSON bytes under LF or CRLF Git checkout conversion."""
+    normalized = value.replace(b'\r\n', b'\n')
+    crlf = normalized.replace(b'\n', b'\r\n')
+    return {_sha256_bytes(candidate) for candidate in (value, normalized, crlf)}
+
+
 def _contains_phrase(text: str, phrase: str) -> bool:
     normalized_text = normalize_answer(text)
     normalized_phrase = normalize_answer(phrase)
@@ -90,11 +97,11 @@ def load_locked_inputs(project_dir: Path) -> tuple[dict, dict, dict]:
         raise RuntimeError('T15 data lock is not active; refusing to open the dataset.')
     manifest_path = project_dir / 't15-run-manifest.json'
     manifest_bytes = manifest_path.read_bytes()
-    if _sha256_bytes(manifest_bytes) != lock.get('manifest_sha256'):
+    if lock.get('manifest_sha256') not in _locked_json_hashes(manifest_bytes):
         raise RuntimeError('T15 run manifest does not match the committed data lock.')
     dataset_path = project_dir / 't15-blind-dataset.json'
     dataset_bytes = dataset_path.read_bytes()
-    if _sha256_bytes(dataset_bytes) != lock.get('dataset_sha256'):
+    if lock.get('dataset_sha256') not in _locked_json_hashes(dataset_bytes):
         raise RuntimeError('T15 blind dataset does not match the committed data lock.')
     manifest = json.loads(manifest_bytes.decode('utf-8'))
     dataset = json.loads(dataset_bytes.decode('utf-8'))
