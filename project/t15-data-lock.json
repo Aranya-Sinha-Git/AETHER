@@ -1,5 +1,6 @@
 {
   "ticket": "T15",
+  "status": "rejected_before_evaluation",
   "dataset_path": "project/t15-blind-dataset.json",
   "dataset_sha256": "83ebac3c05b9c7e32165b2b588f2bf59e03816fc18637fc16e6e41391303ce05",
   "manifest_path": "project/t15-run-manifest.json",
@@ -14,6 +15,7 @@
     "question_rows": 160,
     "passages": 80
   },
-  "schema_checks": "passed by evaluator; runner will independently validate after this lock is committed",
+  "schema_checks": "initial candidate schema passed, but fact-value overlap check failed; do not use",
+  "rejection_reason": "three exact main/exception values overlapped with existing Cedar values",
   "locked_date": "2026-12-30"
 }

@@ -1,6 +1,6 @@
 {
   "ticket": "T15",
-  "manifest_version": 1,
+  "manifest_version": 2,
   "configuration_frozen": true,
   "freeze_date": "2026-12-30",
   "base_code_commit": "cd2b20cddfb976414c78e32a32163f500bea419f",
@@ -165,7 +165,7 @@
     {
       "id": "skewed_popularity",
       "events": 10,
-      "construction": "two distinct v2 direct anchors followed by eight popularity-weighted repeats; Python random.Random seed 20261230"
+      "construction": "two distinct v2 direct anchors followed by eight repeats sampled with weights [0.8, 0.2]; Python random.Random seed 20261230"
     },
     {
       "id": "changing_version",
@@ -193,6 +193,18 @@
     "original and compressed prompt tokens on matched generated requests; cache token savings reported separately",
     "process peak working set and GPU usage; expected GPU usage is zero"
   ],
+  "answer_scoring": {
+    "normalization": "lowercase, remove punctuation and English articles, then collapse whitespace",
+    "exact_match": "normalized answer string equals normalized evaluator gold_answer",
+    "token_f1": "standard multiset token overlap F1 after the same normalization",
+    "fact_correctness": {
+      "direct_or_paraphrase": "answer contains the versioned main_value and identifies the main subject/topic",
+      "exception": "answer contains the versioned exception_value and identifies the exception_subject/topic",
+      "near_miss": "answer states the proposition is false using an explicit negation and gives the main_value for the main subject"
+    },
+    "incorrect_semantic_reuse": "a verified_hit whose fact_correctness check is false; report strict exact-match errors separately",
+    "manual_review": "review exception, negation and evidence-sensitive failures without changing the frozen thresholds"
+  },
   "fixture_concurrency_control": {
     "scope": "separate synthetic control; never combined with real-model quality or latency",
     "requests_per_burst": 20,
