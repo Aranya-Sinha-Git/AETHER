@@ -184,3 +184,19 @@ python -m venv .venv-t13
 The sweep uses the same fixed-seed normalized FP32 inputs for NumPy and CUDA at 1k and 10k corpus rows, dimensions 127/384/385 and query batches 1/8/32. Each cell has five warm-ups and 30 timed repetitions. TF32 is disabled. Both outputs are checked against a float64 CPU cosine oracle at absolute tolerance `1e-4`. The memory estimate is checked against 512 MiB and half the currently free device memory before GPU tensor allocation. Resident CUDA timing includes only device matmul; query-transfer timing transfers each query and the score result while keeping the corpus resident; full-transfer timing copies corpus and queries each repetition and copies scores back. The benchmark does not time top-k selection. Raw samples, hashes, memory checks and environment are in [t13-gpu-evidence.json](../project/t13-gpu-evidence.json); the P95 chart separates all four paths in [t13-gpu-similarity.svg](../project/t13-gpu-similarity.svg).
 
 All 18 cells passed oracle parity; the maximum CUDA error was `1.264e-7`. The resident CUDA path beat NumPy in 6/9 cells at 1k and 9/9 at 10k. With the corpus resident but query/results transferred, CUDA beat NumPy in 5/9 cells at 1k and 9/9 at 10k. Copying the full corpus for every operation helped in only 1/18 cells: 10k vectors, dimension 384, batch 32. P95 ranges were 0.009–0.389 ms for NumPy versus 0.056–0.093 ms for resident CUDA at 1k, and 0.167–2.739 ms versus 0.062–0.103 ms at 10k. These are one-machine synthetic matrix results. Keep GPU execution optional; the default `.venv` remained without Torch and its 111-test CPU suite passed with four GPU tests skipped.
+
+## Local distributed cache experiment (T14)
+
+The coordinator and workers are a development-only experiment. The coordinator owns each partition's current generation and the write-commit digest. Three local worker processes use the pinned `uhashring==2.5` consistent hash ring with 40 virtual nodes per worker; writes require an acknowledgement from the primary and one distinct replica. Worker records are never replayed unless the coordinator confirms their generation, version and digest. A lost acknowledgement or worker failure leaves uncommitted bytes as a safe miss. This experiment uses `FixtureProvider`, not real model inference.
+
+Install and run the optional cluster checks and reproducible demonstration in PowerShell:
+
+```powershell
+python -m pip install -e ".[cluster]"
+python -m unittest discover -s tests -p test_cluster_cache.py -v
+python scripts\demo_t14_cluster.py
+```
+
+The demonstration compares primary ownership for 10,000 fixed partition IDs before and after adding a fourth worker, reports partition load skew, exercises an identical-request hit, a lost acknowledgement, a replica crash after storing a new version, stale rejoin and successful recovery, and measures serialized payload replication overhead. On Windows 11 / CPython 3.13.6 with uhashring 2.5, adding worker D remapped 2,286/10,000 partitions (22.86%); primary-load coefficient of variation was 0.0933. Recovery took 0.204 seconds to a successful worker ping. One replica stored 211 bytes for a 211-byte primary record (100% serialized-payload overhead), excluding IPC and process memory. Five fixture calls covered the fresh requests; the identical request was a hit. Lost acknowledgement, interrupted write, old generation and stale rejoin all remained misses.
+
+This is a single-machine simulation with one coordinator. The coordinator is a single point of failure, hot partitions can concentrate work, local multiprocessing does not establish multi-host behaviour, and fixture results say nothing about real-model latency.

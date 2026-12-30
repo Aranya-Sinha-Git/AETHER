@@ -17,6 +17,7 @@ retrieval = ["fastembed==0.10.0", "tokenizers==0.23.3"]
 verification = ["onnxruntime==1.32.0", "tokenizers==0.23.3"]
 compression = ["bm25s==0.3.18"]
 hnsw = ["faiss-cpu==1.16.1"]
+cluster = ["uhashring==2.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

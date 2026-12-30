@@ -19,7 +19,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T11 | Eviction study | T05 | verified | Codex | `86b1b17`: Windows CI 52782239887 passed and remote SHA matched; Win11 / CPython 3.13.6 focused 6/6, full CPU 102/102, `pip check` clean; see `t11-generation-costs.json` and `t11-eviction-study.json` | One synthetic trace and one CPU machine; production policy unchanged | Complete |
 | T12 | Library HNSW comparison | T07 | verified | Codex | `7454ed1` implementation; Windows CPython 3.13.6 focused 4/4, CPU 106/106, `pip check` clean; six seeded sweeps pass; CI 52788169703 passed both jobs on follow-up `a054b48`, remote tip matched | HNSW has no >=0.95-recall speed win on the measured corpus | Complete |
 | T13 | GPU similarity benchmark | T07 | verified | Codex | `36ea938`: Win11 / CPython 3.13.6 / RTX 4060 Laptop focused GPU 5/5, CPU suite 111 total (107 passed, 4 GPU-only skipped), `pip check` clean in both envs; 18 parity-checked workloads; CI 52793139086 passed both jobs; remote tip matched | One-machine synthetic timing; no production speed claim | Complete |
-| T14 | Local distributed cache | T05 and T07 | pending | — | — | — | Read T14 |
+| T14 | Local distributed cache | T05 and T07 | active | Codex | Focused optional cluster 4/4 in three repeats; base CPU 107 passed, 8 optional skips (115 total); `pip check` clean; demo evidence in `project/t14-distributed-evidence.json` | Single-machine coordinator and worker simulation only | Commit/push, verify CI, then Gate 3 review |
 | T15 | Evaluation | T10 | pending | — | — | — | Read T15 |
 | T16 | Interactive public replay | T15 | pending | — | — | — | Read T16 |
 | T17 | Python package and contributor experience | T10 | pending | — | — | — | Read T17 |
