@@ -1,11 +1,11 @@
 {
   "ticket": "T15",
-  "status": "rejected_before_evaluation",
+  "status": "locked",
   "dataset_path": "project/t15-blind-dataset.json",
-  "dataset_sha256": "83ebac3c05b9c7e32165b2b588f2bf59e03816fc18637fc16e6e41391303ce05",
+  "dataset_sha256": "5d58a711cc6c2c20e92aa55147695a4f1ef6646aed14ab7d93cc10f02e73c8ad",
   "manifest_path": "project/t15-run-manifest.json",
-  "manifest_sha256": "5f9ef82fc5d43f45f616d0182e8922adafa2d6df2284a72b91528b643e35d9b0",
-  "configuration_commit": "7db990e1f9d83aa925da022ff47fdde8b313c45f",
+  "manifest_sha256": "7322b84a7e05493d5a311045de4d10688a85bf016e7e863a4e2c17df8dcd4fb4",
+  "configuration_commit": "9617de13621e98de76e0dfec6a87389fffc5506a",
   "dataset_authored_after_configuration_freeze": true,
   "prepared_by": "separate independent evaluator agent",
   "dataset_character": "fresh synthetic, not human-reviewed and not copied from existing Cedar data",
@@ -13,9 +13,17 @@
     "rule_families": 20,
     "versions_per_family": 2,
     "question_rows": 160,
-    "passages": 80
+    "passages": 80,
+    "unique_fact_values": 80
   },
-  "schema_checks": "initial candidate schema passed, but fact-value overlap check failed; do not use",
-  "rejection_reason": "three exact main/exception values overlapped with existing Cedar values",
+  "evaluator_checks": {
+    "schema": "passed",
+    "unique_families_and_topic_subject_pairs": "passed",
+    "evidence_ids": "passed",
+    "source_cap": "passed",
+    "old_value_overlap": 0,
+    "manifest_vocabulary": "passed",
+    "passage_order": "passed"
+  },
   "locked_date": "2026-12-30"
 }

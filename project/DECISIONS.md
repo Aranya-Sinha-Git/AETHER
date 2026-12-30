@@ -97,3 +97,7 @@ Preserve D25's invalidated Cedar holdout and use a fresh synthetic blind dataset
 ## D27 - 2026-12-30 - T15 reject overlapping dataset candidate
 
 The first independent dataset candidate matched three exact main/exception values from the old Cedar data (`10 jobs`, `20 jobs`, `8 jobs`) and was rejected before evaluation. Finalize the scoring and weighted-trace details in manifest v2 before requesting another fresh dataset. Do not use the rejected candidate for any T15 result.
+
+## D28 - 2026-12-30 - T15 final blind dataset locked
+
+The separate evaluator authored a replacement after manifest v2 was frozen. Its digest, the manifest digest and the evaluator's schema/source-cap/zero-overlap checks are recorded in `project/t15-data-lock.json`. The runner must independently verify both hashes and all schema/evidence constraints before using the set. It remains synthetic and not human-reviewed.

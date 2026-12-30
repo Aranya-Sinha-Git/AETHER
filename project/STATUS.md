@@ -20,7 +20,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 | T12 | Library HNSW comparison | T07 | verified | Codex | `7454ed1` implementation; Windows CPython 3.13.6 focused 4/4, CPU 106/106, `pip check` clean; six seeded sweeps pass; CI 52788169703 passed both jobs on follow-up `a054b48`, remote tip matched | HNSW has no >=0.95-recall speed win on the measured corpus | Complete |
 | T13 | GPU similarity benchmark | T07 | verified | Codex | `36ea938`: Win11 / CPython 3.13.6 / RTX 4060 Laptop focused GPU 5/5, CPU suite 111 total (107 passed, 4 GPU-only skipped), `pip check` clean in both envs; 18 parity-checked workloads; CI 52793139086 passed both jobs; remote tip matched | One-machine synthetic timing; no production speed claim | Complete |
 | T14 | Local distributed cache | T05 and T07 | verified | Codex | `ba559c8`: focused cluster 4/4, base CPU 107 passed and 8 optional skips (115 total), dependency checks clean; CI 52796685468 passed all three jobs; independent Gate 3 PASS | Single-machine coordinator and worker simulation only; see `project/t14-distributed-evidence.json` | Complete; stop before T15 |
-| T15 | Evaluation | T10 | active | Codex | Final pre-data manifest v2 in `project/t15-run-manifest.json`; first dataset candidate rejected before evaluation for three fact-value overlaps. | Fresh dataset authored after final manifest freeze not yet locked | Lock its digest before opening labels, then build the matched six-configuration runner |
+| T15 | Evaluation | T10 | active | Codex | Final manifest v2 and fresh dataset hash locked in `project/t15-run-manifest.json` and `project/t15-data-lock.json`; evaluator reports schema/cap/overlap checks passed. | Runner validation and six-configuration experiment pending | Validate locked data, then run the frozen matched suite without tuning |
 | T16 | Interactive public replay | T15 | pending | — | — | — | Read T16 |
 | T17 | Python package and contributor experience | T10 | pending | — | — | — | Read T17 |
 | T18 | Final audit and application link | T15–T17 | pending | — | — | — | Read T18 |
@@ -31,7 +31,7 @@ Planning update 2026-12-29. See [implementation plan](../IMPLEMENTATION.md) and 
 
 ## T15 evaluation checkpoint - 2026-12-30
 
-The existing Cedar holdout was opened before a run manifest was frozen, so it will not be used for confirmatory T15 claims. No evaluation or tuning occurred. The final pre-data configuration manifest v2 fixes Qwen2.5-1.5B CPU settings, T08 thresholds, retrieval/verifier revisions, compression settings, six configurations, five workload definitions, seeds and scoring metrics. The first fresh dataset candidate was rejected before use because three fact values overlapped the old Cedar data. A replacement must be authored after manifest v2 is frozen; its digest must be recorded in `project/t15-data-lock.json` before opening it.
+The existing Cedar holdout was opened before a run manifest was frozen, so it will not be used for confirmatory T15 claims. No evaluation or tuning occurred. Final pre-data manifest v2 fixes Qwen2.5-1.5B CPU settings, T08 thresholds, retrieval/verifier revisions, compression settings, six configurations, five workloads, seeds and scoring metrics. The first candidate was rejected for three old-value overlaps. A new separate-evaluator dataset was authored after manifest v2; its digest and the manifest digest are recorded in `project/t15-data-lock.json` before this session inspects its contents. Independent runner validation is pending.
 
 ## Gate 2 final review - 2026-12-29
 
