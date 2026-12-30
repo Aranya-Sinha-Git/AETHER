@@ -123,3 +123,17 @@ Install the optional CPU packages, download the pinned Qwen, MiniLM and DeBERTa 
 The gateway accepts `X-Aether-Compression: off` for the full server-owned document and `on` for BM25S/MiniLM evidence selection. Responses expose the strategy, selected passage IDs, exact prompt count and budget under `aether.context`. `X-Aether-Mode: off` also disables compression and cache coordination. The script checks a fresh answer, exact hit, verified paraphrase, protected-role refusal, user and version isolation, full versus compressed answers, and 20 concurrent identical requests.
 
 On Windows 11 / CPython 3.13.6 with the CPU Qwen model, the run verified an exact hit and one semantic hit, rejected the student-to-accessible-session role change for fresh inference, and isolated a second user and v2. The maintenance answer used 721 prompt tokens in full context and 292 after compression (59.5% fewer) with matching expected content. Twenty simultaneous requests made one provider call. The complete raw result is [t10-end-to-end-evidence.json](../project/t10-end-to-end-evidence.json). These curated public Cedar observations are integration evidence, not held-out quality or production performance claims.
+
+## Cache eviction study (T11)
+
+Run the deterministic SQLite replay on the same 60-request synthetic trace for FIFO, LRU, LFU and utility per byte at three serialized-payload capacities:
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -p test_eviction.py -v
+.venv\Scripts\python.exe scripts\measure_t11_generation_costs.py
+.venv\Scripts\python.exe scripts\study_eviction.py
+```
+
+The cost measurement requires the pinned local Qwen model and `llama-cpp-python`; it performs one warm-up and three direct provider timings for each of six synthetic items. The committed cost file lets the trace replay run without the optional model. Entry sizes use the current cache-record serializer, including answer text, the 384-value embedding and metadata. SQLite page, index and allocator overhead is outside the payload cap. Utility is the Laplace-smoothed request frequency over the preceding 20 trace events, times measured direct provider latency and a 180-second exponential freshness half-life, divided by payload bytes. Smoothing uses only item IDs observed before the current request; victim selection uses no current or future request when calculating frequency. Ties resolve by stable item ID. Expired entries are removed before lookup and oversized entries are skipped.
+
+The trace is synthetic and deterministic. Direct latency samples come from one Windows CPU machine and measure the provider boundary, excluding ASGI, retrieval, verification and cache lookup. The avoided-time measure weights hits by each item's average measured direct provider time; it is a replay estimate for this one trace and machine. Raw timed samples are in [t11-generation-costs.json](../project/t11-generation-costs.json); request-level outcomes, eviction decisions and summaries are in [t11-eviction-study.json](../project/t11-eviction-study.json).

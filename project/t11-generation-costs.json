@@ -1,0 +1,216 @@
+{
+  "ticket": "T11 cold provider costs",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.6 (tags/v3.13.6:4e66535, Aug  6 2025, 14:36:00) [MSC v.1944 64 bit (AMD64)]",
+    "warmup_calls": 1,
+    "measured_repeats_per_item": 3,
+    "provider_calls": 19
+  },
+  "model_identity": {
+    "provider": "llama-cpp-python",
+    "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+    "model_revision": "Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runtime_version": "0.3.38",
+    "tokenizer_identity": "53a511b82b55189ae8a90783445740c01cc03a702892afb74f0183666ad68d6d",
+    "chat_template_sha256": "793c977983168a9fe4e2949fa0a76a4fbed0b2a86dfa9efd329590c55b8b0c50",
+    "context_size": 2048,
+    "threads": 4,
+    "gpu_layers": 0,
+    "temperature_policy": "request temperature must equal zero",
+    "generation_defaults": {
+      "top_p": 0.95,
+      "top_k": 40,
+      "min_p": 0.05,
+      "typical_p": 1.0,
+      "presence_penalty": 0.0,
+      "frequency_penalty": 0.0,
+      "repeat_penalty": 1.0,
+      "seed": 0
+    }
+  },
+  "timing_definition": "time.perf_counter around direct LocalLlamaProvider.complete_chat; excludes ASGI, retrieval, verification and cache lookup. One warm-up call is not included in item costs.",
+  "items": [
+    {
+      "item_id": "rare-expensive",
+      "question": "Explain in several sentences why users should respect the interactive login idle limit.",
+      "max_tokens": 160,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 2887.602,
+          "prompt_tokens": 87,
+          "completion_tokens": 131,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 2409.58,
+          "prompt_tokens": 87,
+          "completion_tokens": 115,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 2406.292,
+          "prompt_tokens": 87,
+          "completion_tokens": 115,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 2567.825,
+      "median_elapsed_ms": 2409.58
+    },
+    {
+      "item_id": "frequent-cheap",
+      "question": "What is the staff GPU reservation? Answer with one short sentence.",
+      "max_tokens": 48,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 288.612,
+          "prompt_tokens": 85,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 226.282,
+          "prompt_tokens": 85,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 230.655,
+          "prompt_tokens": 85,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 248.516,
+      "median_elapsed_ms": 230.655
+    },
+    {
+      "item_id": "moderate",
+      "question": "Summarize the maintenance window and give one practical reminder.",
+      "max_tokens": 96,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 993.049,
+          "prompt_tokens": 84,
+          "completion_tokens": 43,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 875.438,
+          "prompt_tokens": 84,
+          "completion_tokens": 41,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 876.771,
+          "prompt_tokens": 84,
+          "completion_tokens": 41,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 915.086,
+      "median_elapsed_ms": 876.771
+    },
+    {
+      "item_id": "rare-cheap",
+      "question": "How long are scratch files retained? Answer briefly.",
+      "max_tokens": 48,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 304.226,
+          "prompt_tokens": 82,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 229.922,
+          "prompt_tokens": 82,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 239.148,
+          "prompt_tokens": 82,
+          "completion_tokens": 10,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 257.765,
+      "median_elapsed_ms": 239.148
+    },
+    {
+      "item_id": "large",
+      "question": "Write a public maintenance notice in two short paragraphs, about 90 words. End after the notice.",
+      "max_tokens": 256,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 1839.455,
+          "prompt_tokens": 93,
+          "completion_tokens": 83,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 1543.216,
+          "prompt_tokens": 93,
+          "completion_tokens": 71,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 1487.877,
+          "prompt_tokens": 93,
+          "completion_tokens": 71,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 1623.516,
+      "median_elapsed_ms": 1543.216
+    },
+    {
+      "item_id": "oversized",
+      "question": "Write a thorough public handbook appendix in two paragraphs, about 180 words, with examples and reminders. End after the appendix.",
+      "max_tokens": 512,
+      "samples": [
+        {
+          "repeat": 1,
+          "elapsed_ms": 8538.075,
+          "prompt_tokens": 99,
+          "completion_tokens": 387,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 2,
+          "elapsed_ms": 7702.907,
+          "prompt_tokens": 99,
+          "completion_tokens": 356,
+          "finish_reason": "stop"
+        },
+        {
+          "repeat": 3,
+          "elapsed_ms": 7675.82,
+          "prompt_tokens": 99,
+          "completion_tokens": 356,
+          "finish_reason": "stop"
+        }
+      ],
+      "mean_elapsed_ms": 7972.267,
+      "median_elapsed_ms": 7702.907
+    }
+  ]
+}
