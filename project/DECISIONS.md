@@ -113,3 +113,7 @@ Windows CI run 52820877798 failed in the T15 lock validation. The manifest was c
 ## D31 - 2026-12-30 - T15 portable lock validation verified
 
 The line-ending-equivalent digest check passed its CRLF regression locally and all three Windows CI jobs in run 52822347180 for `1438f9a8002fc4155a6d503d5c2056ed3087301e`. `origin/main` matched the commit. No locked dataset or manifest bytes changed. T15 is verified; proceed to the offline T16 replay while preserving T15's negative results.
+
+## D32 - 2026-12-31 - T15 evidence hashes use committed bytes
+
+The first T16 replay audit compared the displayed primary-evidence digest with the Git object and found that the report used a Windows CRLF working-file hash. Update the report table and replay footer to the Git-stored LF blob digests, and keep the prior Windows raw-byte digests in an explicit note. No evaluation observations, labels, thresholds or evidence-file contents changed.

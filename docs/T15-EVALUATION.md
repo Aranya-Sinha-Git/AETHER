@@ -8,8 +8,10 @@ The original Cedar held-out answers were read before the T15 manifest was frozen
 | --- | --- |
 | Run manifest v2 | `7322b84a7e05493d5a311045de4d10688a85bf016e7e863a4e2c17df8dcd4fb4` |
 | Fresh synthetic blind set | `5d58a711cc6c2c20e92aa55147695a4f1ef6646aed14ab7d93cc10f02e73c8ad` |
-| Primary raw evidence | `75f13fd48e51bff949c58bc3b5067f911ec621dd2b5bde15934d9bd1b523fdc3` |
-| Memory instrumentation repeat | `771305085b27311a21d1be45d4cb5e3d559bf45aafc3845cc800cbed96497a69` |
+| Primary raw evidence (Git LF bytes) | `1ae30f6efb6e9337a03d505202323b44b1be49f94cf9ce77d2cafaeeaed46562` |
+| Memory instrumentation repeat (Git LF bytes) | `2216198062766132e34a6d3918fb9cc919c6e74bec9693e43bdcb31242e6bcfa` |
+
+The Windows working copies use CRLF, so their raw-byte SHA-256 values are `75f13fd48e51bff949c58bc3b5067f911ec621dd2b5bde15934d9bd1b523fdc3` and `771305085b27311a21d1be45d4cb5e3d559bf45aafc3845cc800cbed96497a69`, respectively. The table uses the LF bytes committed by Git so another checkout can verify the same evidence without depending on line-ending settings.
 
 The blind set contains 20 rule families, two versions per family, 160 labelled questions and 80 passages. It is synthetic and has not had human review. T08’s cosine 0.85, bidirectional entailment 0.90 and contradiction 0.05 thresholds stayed unchanged.
 
