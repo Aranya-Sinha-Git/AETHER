@@ -15,3 +15,7 @@ T18-specific checks: local Markdown link validation passed for 62 links across 1
 **CONDITIONAL PASS — 2026-12-31.** A separate read-only reviewer found no correctness mismatch in the T18 claims. The reviewer independently traced the T15 counts, zero errors, zero semantic hits, compression range, two accuracy regressions and separate memory result to committed evidence. From `%TEMP%`, the installed wheel's `aether-demo` passed 7/7; an isolated `python -I` import resolved to `.venv-t17\\Lib\\site-packages`; `pip check` was clean. The reviewer checked 60 local Markdown links across 12 files and parsed both issue-template YAMLs. After two additional README links were added, the local checker resolved all 62 links across the same 12 files. The reviewer inspected the wheel and source archive: the wheel contains package code only, while the sdist contains tests but no project evidence, docs or model weights.
 
 The gate remains conditional because release readiness is not established. The owner must select the project's license, then the exact pinned and transitive dependency notices must be reviewed for the intended distribution. This review did not authorize publication, upload or deployment.
+
+## GitHub checkpoint
+
+T18 commit `7bc9eca` was pushed to `main`; `origin/main` matched. Windows CI run [52836213470](https://github.com/Aranya-Sinha-Git/AETHER/actions/runs/52836213470) passed all three jobs (`test`, `hnsw-optional`, `cluster-optional`) on that exact SHA.

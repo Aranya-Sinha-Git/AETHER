@@ -133,3 +133,7 @@ T17's wheel/source parity, isolated offline installation, fixture walkthrough, l
 ## D36 - 2026-12-31 - T18 Gate 4 and publication boundary
 
 T18's README, architecture, support matrix, contribution guidance, issue forms, dependency inventory, changelog, recording outline, application summary and publication checklist are prepared. The independent read-only Gate 4 review found no correctness mismatch and returned CONDITIONAL PASS. Keep T18 blocked for publication readiness: the owner must choose the project license, and exact pinned plus transitive dependency notices must be reviewed for the intended distribution. No package upload, demo deployment or external application submission is authorized by this checkpoint.
+
+## D37 - 2026-12-31 - T18 documentation CI verified
+
+T18 docs and records commit `7bc9eca` was pushed to `main`; remote SHA matched. Windows CI run 52836213470 passed the `test`, `hnsw-optional` and `cluster-optional` jobs for the exact commit. Gate 4 remains conditional and publication remains blocked by the owner license decision and dependency-notice review.
