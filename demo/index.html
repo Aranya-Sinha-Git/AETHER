@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f4">
+  <meta name="description" content="An offline replay of AETHER's measured synthetic documentation traces, including safe misses and quality failures.">
+  <title>AETHER · Trace replay</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#replay-controls">Skip to replay controls</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="AETHER trace replay home">AETHER<span> / TRACE REPLAY</span></a>
+    <span class="replay-badge"><span aria-hidden="true" class="pulse"></span> SAVED REPLAY · NO LIVE INFERENCE</span>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">MEASURED SYSTEM · SYNTHETIC DOCUMENTATION</p>
+      <h1 id="page-title">Where inference disappears.<br><em>Where quality breaks.</em></h1>
+      <p class="hero-copy">Step through recorded requests from AETHER’s blind evaluation. See what was retained, why a request missed or replayed, and what the model actually answered.</p>
+      <div class="summary-strip" aria-label="Evaluation summary">
+        <div><strong>1,620</strong><span>recorded observations</span></div>
+        <div><strong>6 / 5</strong><span>configurations / workloads</span></div>
+        <div><strong>0</strong><span>HTTP errors</span></div>
+        <div><strong>0</strong><span>approved semantic hits</span></div>
+        <div><strong>71.9–76.1%</strong><span>fewer prompt tokens with compression</span></div>
+        <div><strong>2,238.3 MiB</strong><span>peak working set · separate run</span></div>
+      </div>
+    </section>
+
+    <section class="replay-shell" aria-labelledby="replay-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TRACE PLAYER</p>
+          <h2 id="replay-title">Choose a recorded request</h2>
+        </div>
+        <p class="section-note">Every displayed value comes from a saved T15 run. Changing these controls only changes the replay.</p>
+      </div>
+
+      <form id="replay-controls" class="controls" onsubmit="return false">
+        <label for="scenario-select">Scenario
+          <select id="scenario-select" name="scenario"></select>
+        </label>
+        <label for="configuration-select">Configuration
+          <select id="configuration-select" name="configuration"></select>
+        </label>
+        <button class="compare-control" type="button" id="compare-toggle" aria-pressed="false">Compare with baseline</button>
+      </form>
+
+      <div id="replay-output" class="replay-output" aria-live="polite" aria-atomic="false" tabindex="-1">
+        <p>Loading saved traces…</p>
+      </div>
+    </section>
+
+    <section class="limits" aria-labelledby="limits-title">
+      <div class="limits-mark" aria-hidden="true">!</div>
+      <div>
+        <p class="eyebrow">READ THE RESULT, INCLUDING THE MISS</p>
+        <h2 id="limits-title">A saved answer can preserve a mistake.</h2>
+        <p>T15 found that compression reduced prompt size but lowered exact-match family accuracy on two workloads. A near-miss question about the 40-job limit was answered incorrectly in all 27 observations. AETHER’s cache cannot correct a bad fresh answer; correctness remains the limiting factor.</p>
+      </div>
+      <a class="text-link" href="../docs/T15-EVALUATION.md">Read the complete evaluation <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Replay data · synthetic · not human-reviewed</strong>
+      <p>This page is static and works offline. It does not call a model, server, analytics service, or external asset.</p>
+    </div>
+    <div class="footer-links">
+      <a href="../project/t15-evaluation-evidence.json">Raw evidence</a>
+      <a href="../project/STATUS.md">Project status</a>
+    </div>
+    <p class="hash">T15 evidence SHA-256 <code id="evidence-hash">loading</code></p>
+  </footer>
+
+  <script src="replay-data.js"></script>
+  <script src="replay.js"></script>
+</body>
+</html>

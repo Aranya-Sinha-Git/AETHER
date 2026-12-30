@@ -117,3 +117,7 @@ The line-ending-equivalent digest check passed its CRLF regression locally and a
 ## D32 - 2026-12-31 - T15 evidence hashes use committed bytes
 
 The first T16 replay audit compared the displayed primary-evidence digest with the Git object and found that the report used a Windows CRLF working-file hash. Update the report table and replay footer to the Git-stored LF blob digests, and keep the prior Windows raw-byte digests in an explicit note. No evaluation observations, labels, thresholds or evidence-file contents changed.
+
+## D33 - 2026-12-31 - T16 replay remains a local static artifact
+
+The replay reads only the curated approved synthetic T15 trace subset from local JavaScript. It has no external asset or inference endpoint, and it labels answers as saved replay data. No public deployment or hosted application link is part of this ticket.
