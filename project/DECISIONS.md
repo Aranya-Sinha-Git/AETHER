@@ -109,3 +109,7 @@ Keep the original Cedar held-out split excluded and preserve manifest v2's T08 t
 ## D30 - 2026-12-30 - T15 lock hashes across checkout line endings
 
 Windows CI run 52820877798 failed in the T15 lock validation. The manifest was committed with LF bytes and its frozen hash reflected LF; the replacement blind dataset had been authored with CRLF bytes, while Git stored its content with LF. GitHub's Windows checkout may materialize either line ending form. Do not rewrite the manifest, dataset or frozen lock values. Verify that the locked digest matches the raw file or its LF/CRLF-only equivalent; any other byte change remains a failure. Add a CRLF regression. Local T15 focused 10/10 and CPU 117 passed / 8 optional skips; the fixed CI retry is pending.
+
+## D31 - 2026-12-30 - T15 portable lock validation verified
+
+The line-ending-equivalent digest check passed its CRLF regression locally and all three Windows CI jobs in run 52822347180 for `1438f9a8002fc4155a6d503d5c2056ed3087301e`. `origin/main` matched the commit. No locked dataset or manifest bytes changed. T15 is verified; proceed to the offline T16 replay while preserving T15's negative results.

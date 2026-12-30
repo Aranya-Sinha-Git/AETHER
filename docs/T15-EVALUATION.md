@@ -64,7 +64,7 @@ Use the committed lock and installed optional model artifacts in the documented 
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-The full suite passed 125 tests with 8 optional tests skipped; `pip check` found no broken requirements. The first run’s process peak counter was unavailable because of an incorrect Windows API binding. The runner and regression test were fixed, and the same frozen trace was repeated only to measure that counter. Its raw output is in `project/t15-memory-repeat-evidence.json`; it was not used to increase the quality sample. The exact runner source hashes and run metadata are recorded in both evidence files. GitHub CI run 52820877798 also exposed LF/CRLF conversion between frozen manifest and dataset hashes. The runner now accepts only equivalent LF/CRLF encodings, with a regression covering Windows checkout bytes; CI for that repair is pending.
+The full suite passed 125 tests with 8 optional tests skipped; `pip check` found no broken requirements. The first run’s process peak counter was unavailable because of an incorrect Windows API binding. The runner and regression test were fixed, and the same frozen trace was repeated only to measure that counter. Its raw output is in `project/t15-memory-repeat-evidence.json`; it was not used to increase the quality sample. The exact runner source hashes and run metadata are recorded in both evidence files. GitHub CI run 52820877798 exposed LF/CRLF conversion between frozen manifest and dataset hashes. The runner now accepts only equivalent LF/CRLF encodings, with a regression covering Windows checkout bytes. The repair passed all three jobs in Windows CI run 52822347180 on commit `1438f9a`.
 
 ## Limits
 
