@@ -166,3 +166,21 @@ Three fixed-seed random-vector corpora were measured at each size. The values be
 | 10,000 | 256 | 0.975 | 2.025 | 1.025 |
 
 At 1,000 vectors exact search was faster at every breadth. At 10,000 vectors HNSW was faster only at low recall; reaching 0.95 recall required `efSearch=256`, where HNSW was about twice as slow as exact search. Mean build time was 92 ms at 1,000 vectors and 7.34 s at 10,000. Serialized indexes were 1.81 MB and 18.08 MB, with noisy mean process working-set increases of 2.14 MB and 18.68 MB. The synthetic random corpus, small query sample and single Windows CPU do not establish application retrieval behavior. Keep HNSW experimental and do not route production requests through it.
+
+## GPU similarity experiment (T13)
+
+Keep the CUDA wheel outside the default project dependencies. This local run used Python 3.13.6, an RTX 4060 Laptop GPU, NVIDIA driver 621.47 and CUDA 13.5. PyTorch 2.16.0 publishes a CPython 3.13 Windows wheel on the [official CUDA 13.5 index](https://download.pytorch.org/whl/cu135/torch/); use the [PyTorch install selector](https://docs.pytorch.org/get-started/) to choose a matching build on other systems.
+
+In PowerShell, create the ignored GPU environment and install the pinned prebuilt wheel separately from AETHER:
+
+```powershell
+python -m venv .venv-t13
+.venv-t13\Scripts\python.exe -m pip install --only-binary=:all: -e .
+.venv-t13\Scripts\python.exe -m pip install --only-binary=:all: "torch==2.16.0+cu135" --index-url https://download.pytorch.org/whl/cu135 --extra-index-url https://pypi.org/simple
+.venv-t13\Scripts\python.exe -m unittest discover -s tests -p test_gpu_similarity.py -v
+.venv-t13\Scripts\python.exe scripts\benchmark_gpu_similarity.py
+```
+
+The sweep uses the same fixed-seed normalized FP32 inputs for NumPy and CUDA at 1k and 10k corpus rows, dimensions 127/384/385 and query batches 1/8/32. Each cell has five warm-ups and 30 timed repetitions. TF32 is disabled. Both outputs are checked against a float64 CPU cosine oracle at absolute tolerance `1e-4`. The memory estimate is checked against 512 MiB and half the currently free device memory before GPU tensor allocation. Resident CUDA timing includes only device matmul; query-transfer timing transfers each query and the score result while keeping the corpus resident; full-transfer timing copies corpus and queries each repetition and copies scores back. The benchmark does not time top-k selection. Raw samples, hashes, memory checks and environment are in [t13-gpu-evidence.json](../project/t13-gpu-evidence.json); the P95 chart separates all four paths in [t13-gpu-similarity.svg](../project/t13-gpu-similarity.svg).
+
+All 18 cells passed oracle parity; the maximum CUDA error was `1.264e-7`. The resident CUDA path beat NumPy in 6/9 cells at 1k and 9/9 at 10k. With the corpus resident but query/results transferred, CUDA beat NumPy in 5/9 cells at 1k and 9/9 at 10k. Copying the full corpus for every operation helped in only 1/18 cells: 10k vectors, dimension 384, batch 32. P95 ranges were 0.009–0.389 ms for NumPy versus 0.056–0.093 ms for resident CUDA at 1k, and 0.167–2.739 ms versus 0.062–0.103 ms at 10k. These are one-machine synthetic matrix results. Keep GPU execution optional; the default `.venv` remained without Torch and its 111-test CPU suite passed with four GPU tests skipped.

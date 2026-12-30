@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="650" viewBox="0 0 1150 650">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#222}.axis{stroke:#666;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.line{fill:none;stroke-width:2}.point{stroke:white;stroke-width:1}</style>
+<text x="575" y="28" text-anchor="middle" font-size="18" font-weight="600">FP32 cosine similarity P95 latency by workload</text>
+<line x1="195.0" y1="51" x2="217.0" y2="51" stroke="#444444" stroke-width="3"/>
+<text x="224.0" y="55" font-size="12">NumPy CPU</text>
+<line x1="385.0" y1="51" x2="407.0" y2="51" stroke="#1769aa" stroke-width="3"/>
+<text x="414.0" y="55" font-size="12">CUDA resident</text>
+<line x1="575.0" y1="51" x2="597.0" y2="51" stroke="#24824a" stroke-width="3"/>
+<text x="604.0" y="55" font-size="12">CUDA query transfer</text>
+<line x1="765.0" y1="51" x2="787.0" y2="51" stroke="#c45a11" stroke-width="3"/>
+<text x="794.0" y="55" font-size="12">CUDA full transfer</text>
+<text x="237.5" y="92" text-anchor="middle" font-size="14" font-weight="600">1,000 vectors, dim 127</text>
+<line class="grid" x1="113" y1="290.00" x2="395" y2="290.00"/>
+<text x="106" y="294.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="113" y1="253.00" x2="395" y2="253.00"/>
+<text x="106" y="257.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="113" y1="216.00" x2="395" y2="216.00"/>
+<text x="106" y="220.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="113" y1="179.00" x2="395" y2="179.00"/>
+<text x="106" y="183.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="113" y1="142.00" x2="395" y2="142.00"/>
+<text x="106" y="146.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="113" y1="105.00" x2="395" y2="105.00"/>
+<text x="106" y="109.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="113" y1="105" x2="113" y2="290"/>
+<line class="axis" x1="113" y1="290" x2="395" y2="290"/>
+<text x="113.00" y="307" text-anchor="middle" font-size="10">1</text>
+<text x="254.00" y="307" text-anchor="middle" font-size="10">8</text>
+<text x="395.00" y="307" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="113.00,254.11 254.00,213.79 395.00,205.27"/>
+<circle class="point" cx="113.00" cy="254.11" r="3.5" fill="#444444"/>
+<circle class="point" cx="254.00" cy="213.79" r="3.5" fill="#444444"/>
+<circle class="point" cx="395.00" cy="205.27" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="113.00,222.78 254.00,217.11 395.00,223.02"/>
+<circle class="point" cx="113.00" cy="222.78" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="254.00" cy="217.11" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="395.00" cy="223.02" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="113.00,214.18 254.00,213.55 395.00,207.10"/>
+<circle class="point" cx="113.00" cy="214.18" r="3.5" fill="#24824a"/>
+<circle class="point" cx="254.00" cy="213.55" r="3.5" fill="#24824a"/>
+<circle class="point" cx="395.00" cy="207.10" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="113.00,205.78 254.00,199.02 395.00,198.37"/>
+<circle class="point" cx="113.00" cy="205.78" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="254.00" cy="199.02" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="395.00" cy="198.37" r="3.5" fill="#c45a11"/>
+<text x="608.5" y="92" text-anchor="middle" font-size="14" font-weight="600">1,000 vectors, dim 384</text>
+<line class="grid" x1="484" y1="290.00" x2="766" y2="290.00"/>
+<text x="477" y="294.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="484" y1="253.00" x2="766" y2="253.00"/>
+<text x="477" y="257.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="484" y1="216.00" x2="766" y2="216.00"/>
+<text x="477" y="220.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="484" y1="179.00" x2="766" y2="179.00"/>
+<text x="477" y="183.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="484" y1="142.00" x2="766" y2="142.00"/>
+<text x="477" y="146.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="484" y1="105.00" x2="766" y2="105.00"/>
+<text x="477" y="109.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="484" y1="105" x2="484" y2="290"/>
+<line class="axis" x1="484" y1="290" x2="766" y2="290"/>
+<text x="484.00" y="307" text-anchor="middle" font-size="10">1</text>
+<text x="625.00" y="307" text-anchor="middle" font-size="10">8</text>
+<text x="766.00" y="307" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="484.00,240.48 625.00,208.96 766.00,194.18"/>
+<circle class="point" cx="484.00" cy="240.48" r="3.5" fill="#444444"/>
+<circle class="point" cx="625.00" cy="208.96" r="3.5" fill="#444444"/>
+<circle class="point" cx="766.00" cy="194.18" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="484.00,220.12 625.00,223.46 766.00,221.56"/>
+<circle class="point" cx="484.00" cy="220.12" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="625.00" cy="223.46" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="766.00" cy="221.56" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="484.00,212.90 625.00,213.95 766.00,208.53"/>
+<circle class="point" cx="484.00" cy="212.90" r="3.5" fill="#24824a"/>
+<circle class="point" cx="625.00" cy="213.95" r="3.5" fill="#24824a"/>
+<circle class="point" cx="766.00" cy="208.53" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="484.00,198.59 625.00,196.28 766.00,190.93"/>
+<circle class="point" cx="484.00" cy="198.59" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="625.00" cy="196.28" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="766.00" cy="190.93" r="3.5" fill="#c45a11"/>
+<text x="979.5" y="92" text-anchor="middle" font-size="14" font-weight="600">1,000 vectors, dim 385</text>
+<line class="grid" x1="855" y1="290.00" x2="1137" y2="290.00"/>
+<text x="848" y="294.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="855" y1="253.00" x2="1137" y2="253.00"/>
+<text x="848" y="257.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="855" y1="216.00" x2="1137" y2="216.00"/>
+<text x="848" y="220.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="855" y1="179.00" x2="1137" y2="179.00"/>
+<text x="848" y="183.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="855" y1="142.00" x2="1137" y2="142.00"/>
+<text x="848" y="146.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="855" y1="105.00" x2="1137" y2="105.00"/>
+<text x="848" y="109.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="855" y1="105" x2="855" y2="290"/>
+<line class="axis" x1="855" y1="290" x2="1137" y2="290"/>
+<text x="855.00" y="307" text-anchor="middle" font-size="10">1</text>
+<text x="996.00" y="307" text-anchor="middle" font-size="10">8</text>
+<text x="1137.00" y="307" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="855.00,237.92 996.00,209.42 1137.00,204.44"/>
+<circle class="point" cx="855.00" cy="237.92" r="3.5" fill="#444444"/>
+<circle class="point" cx="996.00" cy="209.42" r="3.5" fill="#444444"/>
+<circle class="point" cx="1137.00" cy="204.44" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="855.00,221.45 996.00,225.34 1137.00,222.02"/>
+<circle class="point" cx="855.00" cy="221.45" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="996.00" cy="225.34" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="1137.00" cy="222.02" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="855.00,209.77 996.00,212.92 1137.00,208.36"/>
+<circle class="point" cx="855.00" cy="209.77" r="3.5" fill="#24824a"/>
+<circle class="point" cx="996.00" cy="212.92" r="3.5" fill="#24824a"/>
+<circle class="point" cx="1137.00" cy="208.36" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="855.00,195.72 996.00,195.30 1137.00,192.79"/>
+<circle class="point" cx="855.00" cy="195.72" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="996.00" cy="195.30" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="1137.00" cy="192.79" r="3.5" fill="#c45a11"/>
+<text x="237.5" y="376" text-anchor="middle" font-size="14" font-weight="600">10,000 vectors, dim 127</text>
+<line class="grid" x1="113" y1="574.00" x2="395" y2="574.00"/>
+<text x="106" y="578.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="113" y1="537.00" x2="395" y2="537.00"/>
+<text x="106" y="541.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="113" y1="500.00" x2="395" y2="500.00"/>
+<text x="106" y="504.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="113" y1="463.00" x2="395" y2="463.00"/>
+<text x="106" y="467.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="113" y1="426.00" x2="395" y2="426.00"/>
+<text x="106" y="430.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="113" y1="389.00" x2="395" y2="389.00"/>
+<text x="106" y="393.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="113" y1="389" x2="113" y2="574"/>
+<line class="axis" x1="113" y1="574" x2="395" y2="574"/>
+<text x="113.00" y="591" text-anchor="middle" font-size="10">1</text>
+<text x="254.00" y="591" text-anchor="middle" font-size="10">8</text>
+<text x="395.00" y="591" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="113.00,491.78 254.00,485.52 395.00,469.91"/>
+<circle class="point" cx="113.00" cy="491.78" r="3.5" fill="#444444"/>
+<circle class="point" cx="254.00" cy="485.52" r="3.5" fill="#444444"/>
+<circle class="point" cx="395.00" cy="469.91" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="113.00,507.65 254.00,505.23 395.00,506.41"/>
+<circle class="point" cx="113.00" cy="507.65" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="254.00" cy="505.23" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="395.00" cy="506.41" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="113.00,497.44 254.00,488.11 395.00,478.25"/>
+<circle class="point" cx="113.00" cy="497.44" r="3.5" fill="#24824a"/>
+<circle class="point" cx="254.00" cy="488.11" r="3.5" fill="#24824a"/>
+<circle class="point" cx="395.00" cy="478.25" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="113.00,470.54 254.00,468.38 395.00,467.67"/>
+<circle class="point" cx="113.00" cy="470.54" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="254.00" cy="468.38" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="395.00" cy="467.67" r="3.5" fill="#c45a11"/>
+<text x="608.5" y="376" text-anchor="middle" font-size="14" font-weight="600">10,000 vectors, dim 384</text>
+<line class="grid" x1="484" y1="574.00" x2="766" y2="574.00"/>
+<text x="477" y="578.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="484" y1="537.00" x2="766" y2="537.00"/>
+<text x="477" y="541.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="484" y1="500.00" x2="766" y2="500.00"/>
+<text x="477" y="504.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="484" y1="463.00" x2="766" y2="463.00"/>
+<text x="477" y="467.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="484" y1="426.00" x2="766" y2="426.00"/>
+<text x="477" y="430.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="484" y1="389.00" x2="766" y2="389.00"/>
+<text x="477" y="393.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="484" y1="389" x2="484" y2="574"/>
+<line class="axis" x1="484" y1="574" x2="766" y2="574"/>
+<text x="484.00" y="591" text-anchor="middle" font-size="10">1</text>
+<text x="625.00" y="591" text-anchor="middle" font-size="10">8</text>
+<text x="766.00" y="591" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="484.00,489.28 625.00,463.74 766.00,446.81"/>
+<circle class="point" cx="484.00" cy="489.28" r="3.5" fill="#444444"/>
+<circle class="point" cx="625.00" cy="463.74" r="3.5" fill="#444444"/>
+<circle class="point" cx="766.00" cy="446.81" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="484.00,506.52 625.00,500.47 766.00,499.51"/>
+<circle class="point" cx="484.00" cy="506.52" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="625.00" cy="500.47" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="766.00" cy="499.51" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="484.00,495.19 625.00,476.23 766.00,473.63"/>
+<circle class="point" cx="484.00" cy="495.19" r="3.5" fill="#24824a"/>
+<circle class="point" cx="625.00" cy="476.23" r="3.5" fill="#24824a"/>
+<circle class="point" cx="766.00" cy="473.63" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="484.00,451.40 625.00,452.94 766.00,451.24"/>
+<circle class="point" cx="484.00" cy="451.40" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="625.00" cy="452.94" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="766.00" cy="451.24" r="3.5" fill="#c45a11"/>
+<text x="979.5" y="376" text-anchor="middle" font-size="14" font-weight="600">10,000 vectors, dim 385</text>
+<line class="grid" x1="855" y1="574.00" x2="1137" y2="574.00"/>
+<text x="848" y="578.00" text-anchor="end" font-size="10">0.001</text>
+<line class="grid" x1="855" y1="537.00" x2="1137" y2="537.00"/>
+<text x="848" y="541.00" text-anchor="end" font-size="10">0.01</text>
+<line class="grid" x1="855" y1="500.00" x2="1137" y2="500.00"/>
+<text x="848" y="504.00" text-anchor="end" font-size="10">0.1</text>
+<line class="grid" x1="855" y1="463.00" x2="1137" y2="463.00"/>
+<text x="848" y="467.00" text-anchor="end" font-size="10">1</text>
+<line class="grid" x1="855" y1="426.00" x2="1137" y2="426.00"/>
+<text x="848" y="430.00" text-anchor="end" font-size="10">10</text>
+<line class="grid" x1="855" y1="389.00" x2="1137" y2="389.00"/>
+<text x="848" y="393.00" text-anchor="end" font-size="10">100</text>
+<line class="axis" x1="855" y1="389" x2="855" y2="574"/>
+<line class="axis" x1="855" y1="574" x2="1137" y2="574"/>
+<text x="855.00" y="591" text-anchor="middle" font-size="10">1</text>
+<text x="996.00" y="591" text-anchor="middle" font-size="10">8</text>
+<text x="1137.00" y="591" text-anchor="middle" font-size="10">32</text>
+<polyline class="line" stroke="#444444" points="855.00,484.38 996.00,468.45 1137.00,459.42"/>
+<circle class="point" cx="855.00" cy="484.38" r="3.5" fill="#444444"/>
+<circle class="point" cx="996.00" cy="468.45" r="3.5" fill="#444444"/>
+<circle class="point" cx="1137.00" cy="459.42" r="3.5" fill="#444444"/>
+<polyline class="line" stroke="#1769aa" points="855.00,506.95 996.00,499.75 1137.00,499.46"/>
+<circle class="point" cx="855.00" cy="506.95" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="996.00" cy="499.75" r="3.5" fill="#1769aa"/>
+<circle class="point" cx="1137.00" cy="499.46" r="3.5" fill="#1769aa"/>
+<polyline class="line" stroke="#24824a" points="855.00,495.38 996.00,485.54 1137.00,479.23"/>
+<circle class="point" cx="855.00" cy="495.38" r="3.5" fill="#24824a"/>
+<circle class="point" cx="996.00" cy="485.54" r="3.5" fill="#24824a"/>
+<circle class="point" cx="1137.00" cy="479.23" r="3.5" fill="#24824a"/>
+<polyline class="line" stroke="#c45a11" points="855.00,451.63 996.00,451.90 1137.00,447.81"/>
+<circle class="point" cx="855.00" cy="451.63" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="996.00" cy="451.90" r="3.5" fill="#c45a11"/>
+<circle class="point" cx="1137.00" cy="447.81" r="3.5" fill="#c45a11"/>
+<text x="575" y="636" text-anchor="middle" font-size="12">Query batch size (log scale for latency, ms)</text>
+</svg>
