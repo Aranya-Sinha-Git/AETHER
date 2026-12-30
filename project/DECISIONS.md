@@ -85,3 +85,7 @@ Keep PyTorch CUDA out of project dependencies and install pinned `torch==2.16.0+
 ## D24 - 2026-12-30 - T14 local distributed cache experiment
 
 Keep the experiment under `experiments/cluster` and `uhashring==2.5` behind the optional `cluster` extra. Use one synchronous coordinator, three local worker processes and a 40-vnode consistent hash ring. The coordinator alone owns current generations and commit digests; store only after each configured owner acknowledges, and serve only a current coordinator-authorized digest. Lost acknowledgements, partial writes and stale worker snapshots therefore remain safe misses. The 10,000-partition run remapped 22.86% after adding a fourth worker; primary-load coefficient of variation was 0.0933. One replica adds 100% serialized record payload, excluding IPC/process overhead. Recovery to ping-ready took 0.204 seconds in this run. These are single-machine fixture measurements; coordinator failure and hot partitions remain limitations. Independent Gate 3 review passed for `ba559c8`; concurrent coordinator callers, real-model inference and replicated byte-load skew remain unmeasured.
+
+## D25 - 2026-12-30 - T15 holdout integrity checkpoint
+
+Do not use the existing Cedar held-out split for confirmatory T15 claims in this session: its questions, answers and labels were opened before the T15 manifest was frozen. No evaluation or tuning was run. Keep T08's thresholds frozen. To resume confirmatory evaluation, establish a new independent blind set; otherwise label the run exploratory and report no held-out quality estimate.
