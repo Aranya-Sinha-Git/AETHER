@@ -125,3 +125,7 @@ The replay reads only the curated approved synthetic T15 trace subset from local
 ## D34 - 2026-12-31 - T17 CPU package and local commands
 
 Keep NumPy as the only base dependency. Add optional no-model fixture and loopback gateway console commands; model, semantic, retrieval, HNSW and cluster dependencies remain separate extras. The clean installed fixture command verifies exact miss, hit, clear and post-clear miss without network or model use. The distribution name remains unreserved and no package was published. Do not add a license until the owner chooses one; publication stays blocked.
+
+## D35 - 2026-12-31 - T17 package verification complete
+
+T17's wheel/source parity, isolated offline installation, fixture walkthrough, loopback gateway smoke and CPU suite are recorded in `docs/T17-PACKAGING.md`. Commit `30df629cc74840d17a49fc99119886af69a063af` passed Windows CI run 52833622997 and matches `origin/main`. Keep the absent project license as a publication blocker; do not upload the distribution or choose a license without the owner.
