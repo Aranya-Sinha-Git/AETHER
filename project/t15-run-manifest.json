@@ -186,13 +186,21 @@
   "metrics": [
     "raw request observations, failures and HTTP status",
     "client wall latency P50/P95, throughput and sample counts",
-    "actual provider calls and call avoidance against the matched baseline, split into exact and verified reuse",
+    "actual provider calls and call avoidance against the matched baseline, split into exact, verified and fixture-only coalesced savings",
     "wrong semantic reuses and useful semantic coverage with raw numerator/denominator; zero denominator is undefined",
     "normalized exact match and token F1 against evaluator gold answers",
     "manual exception, negation, near-miss and evidence review; worst three failures or all failures if fewer",
-    "original and compressed prompt tokens on matched generated requests; cache savings reported separately",
+    "original and compressed prompt tokens on matched generated requests; cache token savings reported separately",
     "process peak working set and GPU usage; expected GPU usage is zero"
   ],
+  "fixture_concurrency_control": {
+    "scope": "separate synthetic control; never combined with real-model quality or latency",
+    "requests_per_burst": 20,
+    "bursts_per_mode": 3,
+    "modes": ["off", "exact"],
+    "provider": "FixtureProvider with a fixed 30 ms delay",
+    "expected_provider_calls_per_burst": {"off": 20, "exact": 1}
+  },
   "analysis_rules": {
     "no_threshold_or_configuration_tuning_after_data_lock": true,
     "repeated_runs_are_not_independent_examples": true,
