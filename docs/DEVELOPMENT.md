@@ -214,7 +214,7 @@ The trace is synthetic and deterministic. Direct latency samples come from one W
 
 ## Optional FAISS HNSW comparison (T12)
 
-The HNSW experiment uses the prebuilt CPU FAISS wheel only through the optional `hnsw` extra. It does not change the default CPU install or wire approximate results into cache authorization:
+The optional HNSW component uses the prebuilt CPU FAISS wheel only through the optional `hnsw` extra. It does not change the default CPU install or wire approximate results into cache authorization:
 
 ```powershell
 .venv\Scripts\python.exe -m pip install --only-binary=:all: -e ".[hnsw]"
@@ -239,9 +239,9 @@ Three fixed-seed random-vector corpora were measured at each size. The values be
 | 10,000 | 128 | 0.862 | 1.114 | 1.025 |
 | 10,000 | 256 | 0.975 | 2.025 | 1.025 |
 
-At 1,000 vectors exact search was faster at every breadth. At 10,000 vectors HNSW was faster only at low recall; reaching 0.95 recall required `efSearch=256`, where HNSW was about twice as slow as exact search. Mean build time was 92 ms at 1,000 vectors and 7.34 s at 10,000. Serialized indexes were 1.81 MB and 18.08 MB, with noisy mean process working-set increases of 2.14 MB and 18.68 MB. The synthetic random corpus, small query sample and single Windows CPU do not establish application retrieval behavior. Keep HNSW experimental and do not route production requests through it.
+At 1,000 vectors exact search was faster at every breadth. At 10,000 vectors HNSW was faster only at low recall; reaching 0.95 recall required `efSearch=256`, where HNSW was about twice as slow as exact search. Mean build time was 92 ms at 1,000 vectors and 7.34 s at 10,000. Serialized indexes were 1.81 MB and 18.08 MB, with noisy mean process working-set increases of 2.14 MB and 18.68 MB. The synthetic random corpus, small query sample and single Windows CPU do not establish application retrieval behavior. Do not route production requests through HNSW.
 
-## GPU similarity experiment (T13)
+## GPU similarity (T13)
 
 Keep the CUDA wheel outside the default project dependencies. This local run used Python 3.13.6, an RTX 4060 Laptop GPU, NVIDIA driver 621.47 and CUDA 13.5. PyTorch 2.16.0 publishes a CPython 3.13 Windows wheel on the [official CUDA 13.5 index](https://download.pytorch.org/whl/cu135/torch/); use the [PyTorch install selector](https://docs.pytorch.org/get-started/) to choose a matching build on other systems.
 
@@ -259,9 +259,9 @@ The sweep uses the same fixed-seed normalized FP32 inputs for NumPy and CUDA at 
 
 All 18 cells passed oracle parity; the maximum CUDA error was `1.264e-7`. The resident CUDA path beat NumPy in 6/9 cells at 1k and 9/9 at 10k. With the corpus resident but query/results transferred, CUDA beat NumPy in 5/9 cells at 1k and 9/9 at 10k. Copying the full corpus for every operation helped in only 1/18 cells: 10k vectors, dimension 384, batch 32. P95 ranges were 0.009–0.389 ms for NumPy versus 0.056–0.093 ms for resident CUDA at 1k, and 0.167–2.739 ms versus 0.062–0.103 ms at 10k. These are one-machine synthetic matrix results. Keep GPU execution optional; the default `.venv` remained without Torch and its 111-test CPU suite passed with four GPU tests skipped.
 
-## Local distributed cache experiment (T14)
+## Local distributed cache (T14)
 
-The coordinator and workers are a development-only experiment. The coordinator owns each partition's current generation and the write-commit digest. Three local worker processes use the pinned `uhashring==2.5` consistent hash ring with 40 virtual nodes per worker; writes require an acknowledgement from the primary and one distinct replica. Worker records are never replayed unless the coordinator confirms their generation, version and digest. A lost acknowledgement or worker failure leaves uncommitted bytes as a safe miss. This experiment uses `FixtureProvider`, not real model inference.
+The coordinator and workers run locally. The coordinator owns each partition's current generation and the write-commit digest. Three local worker processes use the pinned `uhashring==2.5` consistent hash ring with 40 virtual nodes per worker; writes require an acknowledgement from the primary and one distinct replica. Worker records are never replayed unless the coordinator confirms their generation, version and digest. A lost acknowledgement or worker failure leaves uncommitted bytes as a safe miss. This configuration uses `FixtureProvider`, not real model inference.
 
 Install and run the optional cluster checks and reproducible demonstration in PowerShell:
 

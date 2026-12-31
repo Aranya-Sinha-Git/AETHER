@@ -1,4 +1,4 @@
-"""A small, single-machine distributed-cache experiment.
+"""A small, single-machine distributed cache.
 
 The coordinator owns generations and commit authority. Workers only store opaque
 records; a worker's bytes never become a hit until both configured owners have

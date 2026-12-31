@@ -88,7 +88,7 @@ Depends on T05. Read S5 eviction and S6. Own cache policies and trace replay. Co
 **Accept** when the byte limit always holds, no future observations influence decisions, tie-breaking is deterministic and the report shows both hits and generation time avoided.
 
 ### T12 · Days 16–17 · Library HNSW comparison
-Depends on T07. Read S5 HNSW. Use an optional prebuilt index and its existing bindings. Record seed, thread count and revision. Test insert, query, deletion or filtered rebuild, and persistence. Compare recall, build time, memory and P95 search latency across search breadths. Keep this experimental if parity or portability is incomplete.
+Depends on T07. Read S5 HNSW. Use an optional prebuilt index and its existing bindings. Record seed, thread count and revision. Test insert, query, deletion or filtered rebuild, and persistence. Compare recall, build time, memory and P95 search latency across search breadths. Keep this off the default path if parity or portability is incomplete.
 
 **Accept** when repeated seeds reproduce the index, deleted items stay absent after reload, incompatible files fail clearly and a recall-versus-latency table uses the CPU oracle.
 

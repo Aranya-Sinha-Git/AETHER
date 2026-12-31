@@ -1,1 +1,1 @@
-"""Single-machine cache cluster experiment."""
+"""Single-machine cache cluster."""

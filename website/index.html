@@ -46,15 +46,49 @@
       </div>
     </div>
   </section>
-  <section class="wrap lower" id="install">
-    <div><h2>Install AETHER</h2>
-      <p>Download the <a href="$wheel" download>Python wheel</a>. In the download folder, use a Python 3.13 virtual environment and run these commands. Installation needs internet access for dependencies.</p>
-      <p>The walkthrough runs seven checks offline using synthetic answers. No GPU or model download required.</p>
+  <section class="wrap lower" id="install" aria-labelledby="install-title">
+    <div><h2 id="install-title">Install AETHER</h2>
+      <p>Follow the steps to install AETHER and run its offline walkthrough. You need Python 3.13 and internet access to install dependencies.</p>
+      <p>The walkthrough runs seven checks using synthetic answers. No GPU or model download is required.</p>
       <a href="$source" download>Source archive ↓</a> &nbsp; <a href="SHA256SUMS.txt">SHA-256 checksums</a>
     </div>
-    <div class="terminal"><div>Terminal <button type="button" id="copy">Copy commands</button></div>
-      <pre><code>python -m pip install "./${wheel}[demo]"
-aether-demo</code></pre>
+    <div class="install-guide" id="install-guide">
+      <div class="install-platform" hidden>
+        <label for="install-os">Your terminal</label>
+        <select id="install-os"><option value="windows">Windows PowerShell</option><option value="unix">macOS / Linux</option></select>
+      </div>
+      <p class="install-progress" id="install-progress" aria-live="polite"></p>
+      <div class="install-step">
+        <h3>1. Download the wheel</h3>
+        <p>Save the <a href="$wheel" download>Python wheel</a>, then open a terminal in the folder containing it. Keep the terminal open for the following steps.</p>
+      </div>
+      <div class="install-step">
+        <h3>2. Check Python</h3>
+        <p>Confirm the output starts with Python 3.13. Install Python 3.13 first if the command is unavailable or shows another version.</p>
+        <div class="terminal"><pre data-os="windows"><code>python --version</code></pre><pre data-os="unix"><code>python3.13 --version</code></pre></div>
+      </div>
+      <div class="install-step">
+        <h3>3. Create a virtual environment</h3>
+        <p>Run this in the same folder to keep AETHER's dependencies separate.</p>
+        <div class="terminal"><pre data-os="windows"><code>python -m venv .venv</code></pre><pre data-os="unix"><code>python3.13 -m venv .venv</code></pre></div>
+      </div>
+      <div class="install-step">
+        <h3>4. Install AETHER</h3>
+        <p>Install the downloaded wheel and its demo dependencies. This step requires internet access.</p>
+        <div class="terminal"><pre data-os="windows"><code>.\.venv\Scripts\python.exe -m pip install "./${wheel}[demo]"</code></pre><pre data-os="unix"><code>./.venv/bin/python -m pip install "./${wheel}[demo]"</code></pre></div>
+      </div>
+      <div class="install-step">
+        <h3>5. Run the walkthrough</h3>
+        <p>Run the offline demo. It reports seven checks covering service health, caching and invalidation.</p>
+        <div class="terminal"><pre data-os="windows"><code>.\.venv\Scripts\aether-demo.exe</code></pre><pre data-os="unix"><code>./.venv/bin/aether-demo</code></pre></div>
+      </div>
+      <div class="install-actions" hidden>
+        <button type="button" id="install-prev">Previous</button>
+        <button type="button" id="install-copy">Copy command</button>
+        <button type="button" id="install-next">Next step</button>
+      </div>
+      <p class="install-copy-status" id="install-copy-status" aria-live="polite"></p>
+      <noscript><p>Both Windows and macOS / Linux commands are shown above, in that order.</p></noscript>
     </div>
   </section>
   <section class="wrap" id="results" tabindex="-1" aria-labelledby="results-title">
@@ -95,7 +129,7 @@ aether-demo</code></pre>
     </div>
   </section>
 </main>
-<footer class="wrap">AETHER v$version · Experimental software <a href="#top">Back to top ↑</a></footer>
+<footer class="wrap">AETHER v$version <a href="#top">Back to top ↑</a></footer>
 <script src="replay-data.js"></script>
 <script src="replay.js"></script>
 <script src="site.js"></script>

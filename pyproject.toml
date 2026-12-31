@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aether-local-experiment"
 version = "0.1.0"
-description = "CPU-first local documentation middleware experiment"
+description = "CPU-first local documentation middleware"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.6.0"]
 

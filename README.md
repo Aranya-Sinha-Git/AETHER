@@ -1,6 +1,6 @@
 # AETHER
 
-**How much local inference can a documentation assistant avoid while still answering from the right user, source version and evidence?** AETHER is a CPU-first middleware experiment built to measure that trade-off. It combines scoped exact caching with conservative semantic verification and evidence compression, then records where those mechanisms save work and where they harm answer quality.
+**How much local inference can a documentation assistant avoid while still answering from the right user, source version and evidence?** AETHER is a CPU-first middleware built to measure that trade-off. It combines scoped exact caching with conservative semantic verification and evidence compression, then records where those mechanisms save work and where they harm answer quality.
 
 ## Try the offline walkthrough
 
@@ -20,7 +20,7 @@ The [saved interactive replay](demo/index.html) opens locally in a browser. It c
 
 T15 ran six configurations against five matched synthetic workloads for 1,620 observations, with three measured repeats and zero HTTP errors. The independently authored dataset was small and synthetic; the original Cedar holdout was excluded. The frozen semantic policy approved **zero semantic hits**. Compression reduced generated prompt tokens by **71.9–76.1%**, while exact-match family accuracy fell on two workloads: from 7/20 to 6/20 on mostly unique questions and from 3/5 to 1/5 on paraphrase-heavy questions. A separate instrumentation repeat measured 2,238.3 MiB peak working set; its observations were not pooled with the primary evaluation.
 
-Those results are the point of the experiment: fewer tokens and fewer provider calls are useful only when the answer remains correct. The small family counts do not support a general quality estimate. See the [full protocol and results](docs/T15-EVALUATION.md), [raw primary evidence](project/t15-evaluation-evidence.json), [separate memory repeat](project/t15-memory-repeat-evidence.json), and [local replay](demo/index.html). Do not tune thresholds against this blind dataset.
+Those results show the trade-off: fewer tokens and fewer provider calls are useful only when the answer remains correct. The small family counts do not support a general quality estimate. See the [full protocol and results](docs/T15-EVALUATION.md), [raw primary evidence](project/t15-evaluation-evidence.json), [separate memory repeat](project/t15-memory-repeat-evidence.json), and [local replay](demo/index.html). Do not tune thresholds against this blind dataset.
 
 | T15 result | Observation |
 | --- | ---: |
@@ -34,7 +34,7 @@ Those results are the point of the experiment: fewer tokens and fewer provider c
 
 ## Architecture
 
-The diagram shows the T10 experimental request path. The packaged `aether-serve` command is narrower: it exposes a loopback gateway with exact caching. Semantic verification and compression require the separately configured T10 integration.
+The diagram shows the T10 integrated request path. The packaged `aether-serve` command is narrower: it exposes a loopback gateway with exact caching. Semantic verification and compression require the separately configured T10 integration.
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ For the complete T10 local-model walkthrough, model and tokenizer setup, and exa
 - Compression saved tokens but reduced exact-match family accuracy in two T15 workloads.
 - Correct cache behavior cannot correct an incorrect fresh model answer; T15 includes quantity and negation failures.
 - The 2,238.3 MiB memory result came from a separate run on one Windows laptop.
-- HNSW, CUDA similarity and distributed cache work are optional experiments. The distributed cache used local processes and one coordinator, not a multi-host deployment.
+- HNSW, CUDA similarity and distributed cache are optional components. The distributed cache used local processes and one coordinator, not a multi-host deployment.
 - The verified support boundary is Windows 11 with CPython 3.13.6. Other operating systems and Python versions are unverified; see [the support matrix](docs/SUPPORT.md).
 - No hosted demo, package upload or application link exists. The repository has no project license, so publication is blocked pending the owner's license choice.
 

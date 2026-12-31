@@ -4,7 +4,7 @@ This is a recording plan; no video has been recorded or published.
 
 | Time | Screen and narration |
 | --- | --- |
-| 0–10 s | Show the project title and question: “How much inference can we avoid without changing the answer?” State that this is a local documentation-middleware experiment. |
+| 0–10 s | Show the project title and question: “How much inference can we avoid without changing the answer?” State that this is local documentation middleware. |
 | 10–24 s | Run the offline `aether-demo` command. Show the first exact miss, repeated exact hit, cache clear and fresh miss. Say this section uses a deterministic fixture, not a model. |
 | 24–38 s | Open `demo/index.html` locally. Select the version-change or near-miss scenario and toggle original versus selected context. Show the saved decision and answer checks. |
 | 38–55 s | Open the T15 result summary. Show 1,620 observations, zero HTTP errors, 71.9–76.1% fewer prompt tokens and zero approved semantic hits. |

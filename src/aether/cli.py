@@ -1,4 +1,4 @@
-"""Installed CPU-first commands for the local AETHER experiment."""
+"""Installed CPU-first commands for the local AETHER application."""
 
 import argparse
 import asyncio

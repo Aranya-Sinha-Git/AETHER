@@ -21,7 +21,7 @@ Build a local Python package and HTTP gateway for developers answering repeated 
 
 Provide a sample integration, readable failure messages, an opt-out and a way to clear a namespace. The public site replays measured, sanitised traces. Only the local app runs live inference. Label both modes continuously. No paid API, user accounts, training, general chat memory or production availability promise.
 
-**Release boundary.** Ship the CPU gateway, exact and verified semantic caching, extractive compression, tests, evidence report, Python package and demo first. Library-backed HNSW, GPU similarity and three-node routing are separately testable experiments. Keep an unfinished experiment off the default path. Do not sacrifice evidence collection to complete an extension.
+**Release boundary.** Ship the CPU gateway, exact and verified semantic caching, extractive compression, tests, evidence report, Python package and demo first. Library-backed HNSW, GPU similarity and three-node routing are separately testable components. Keep unfinished components off the default path. Do not sacrifice evidence collection to complete an extension.
 
 ## S2 · Components and ownership
 
@@ -100,7 +100,7 @@ Reject malformed requests with 400, invalid credentials with 401, unknown corpus
 | Latency | Client wall-clock P50 and P95 by path, throughput, sample count, errors and peak RAM/VRAM. Include verification overhead on misses. |
 | Recall at k | Mean fraction of exhaustive top-k IDs recovered, using the same valid candidate count and tie convention. |
 
-**Interpretation.** Aim for under 1% wrong reuse, 40% fewer input tokens with at most 3 percentage points of quality loss, and 95% recall at 10. These are hypotheses. Even 0 errors in 50 accepted pairs is too little evidence for a sub-1% claim. With zero errors, the approximate one-sided 95% upper bound is 3 divided by independent observations. Do not count repeated replays as independent. Report misses and failures. Leave verified mode experimental if evidence is weak.
+**Interpretation.** Aim for under 1% wrong reuse, 40% fewer input tokens with at most 3 percentage points of quality loss, and 95% recall at 10. These are hypotheses. Even 0 errors in 50 accepted pairs is too little evidence for a sub-1% claim. With zero errors, the approximate one-sided 95% upper bound is 3 divided by independent observations. Do not count repeated replays as independent. Report misses and failures. Keep verified mode off the default path if evidence is weak.
 
 **Reproducibility.** Save commit, data split digest, seeds, model IDs and revisions, thresholds, configuration, machine and operating system, power mode, driver and runtime versions, batch sizes, warm-ups, repetitions and raw observations. Every headline number links to its run. Record time saved in seconds and tokens avoided. Currency estimates require an explicit hypothetical tariff. Never present them as actual spending.
 

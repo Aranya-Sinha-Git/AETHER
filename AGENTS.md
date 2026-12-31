@@ -1,6 +1,6 @@
 # AETHER contributor instructions
 
-AETHER is a local middleware experiment for versioned documentation. The main question is how much inference we can avoid while still answering the correct question. A wrong cached answer is worse than a miss.
+AETHER is a local middleware for versioned documentation. The main question is how much inference we can avoid while still answering the correct question. A wrong cached answer is worse than a miss.
 
 ## Begin every session
 

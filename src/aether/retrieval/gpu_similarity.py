@@ -11,7 +11,7 @@ def cosine_similarity_matrix(query_rows, corpus_rows):
     try:
         import torch
     except (ImportError, OSError) as exc:
-        raise RuntimeError('Install a compatible prebuilt CUDA PyTorch wheel for this experiment.') from exc
+        raise RuntimeError('Install a compatible prebuilt CUDA PyTorch wheel for GPU similarity.') from exc
 
     if not isinstance(query_rows, torch.Tensor) or not isinstance(corpus_rows, torch.Tensor):
         raise TypeError('query and corpus rows must be torch tensors')
