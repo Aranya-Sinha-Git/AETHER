@@ -36,10 +36,10 @@ installCopy.addEventListener("click", async () => {
 });
 showInstallStep();
 
-const config = document.querySelector("#configuration-select");
-const compare = document.querySelector("#compare-toggle");
-config.addEventListener("change", () => {
-  const baseline = config.value === "baseline";
-  if (baseline && compare.getAttribute("aria-pressed") === "true") compare.click();
-  compare.disabled = baseline;
-});
+// Keep bookmarks to the sections that used to live on this page working.
+const demoSections = new Set(["#request-preview", "#walkthrough", "#compression", "#demo", "#results"]);
+function followDemoBookmark() {
+  if (demoSections.has(location.hash)) location.replace(`demo.html${location.hash}`);
+}
+window.addEventListener("hashchange", followDemoBookmark);
+followDemoBookmark();

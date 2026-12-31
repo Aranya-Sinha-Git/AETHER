@@ -7,9 +7,9 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
   const controls = [...selector.querySelectorAll("button")];
   const descriptions = {
     "first question": "There’s no saved answer yet. AETHER calls the model.",
-    "identical question": "The question and document scope match. AETHER returns the saved answer.",
-    "protected role change": "Accessible sessions follow a different rule. Verification rejects the earlier answer.",
-    "changed corpus version": "AETHER checks the new document version and calls the model for the updated limit.",
+    "identical question": "The same user asks the same question about the same handbook. AETHER returns the saved answer.",
+    "protected role change": "Cedar’s handbook gives accessible sessions a longer timeout. AETHER calls the model for the answer to this different rule.",
+    "changed corpus version": "A saved answer from version 1 could give the old limit. AETHER calls the model using version 2.",
   };
 
   function showRequest(key) {
@@ -27,11 +27,13 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
     }
     change.hidden = key !== "changed corpus version";
     if (!change.hidden) {
-      const previous = document.createElement("del");
-      const current = document.createElement("ins");
-      previous.textContent = showcase.gpuLimits.v1;
-      current.textContent = showcase.gpuLimits.v2;
-      change.replaceChildren("Student GPU limit ", previous, " → ", current);
+      const limits = showcase.handbook.studentGpuLimits;
+      const current = document.createElement("mark");
+      current.textContent = limits.v2;
+      change.replaceChildren(
+        `Cedar’s handbook used to let students book a graphics processor (GPU) for up to ${limits.v1}. `,
+        "Version 2 raises that limit to ", current, ".",
+      );
     }
     output.querySelector("#hero-route").textContent = cacheHit ? "Saved answer" : "Local model";
     output.querySelector("#hero-answer").textContent = row.answer;
@@ -71,8 +73,8 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
     const useException = exception.getAttribute("aria-pressed") === "true";
     const row = showcase.traces[useException ? "protected role change" : "identical question"];
     const detail = [
-      `The gateway resolves Cedar ${row.corpus_version} for this question.`,
-      useException ? "The verifier detects a different rule for accessible sessions." : "AETHER finds an exact match in the current scope.",
+      `AETHER identifies the user and selects version ${row.corpus_version.slice(1)} of the Cedar handbook.`,
+      useException ? "AETHER sees that accessible sessions have a different timeout." : "AETHER finds a saved answer for the same question and handbook version.",
       `${row.answer} ${row.provider_calls === 0 ? "No model call." : "One model call."}`,
     ][step];
     frame.querySelector("#walk-question").textContent = row.question;
@@ -162,4 +164,14 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
   });
   showPrompt("full");
   inspector.hidden = false;
+}
+
+{
+  const config = document.querySelector("#configuration-select");
+  const compare = document.querySelector("#compare-toggle");
+  config.addEventListener("change", () => {
+    const baseline = config.value === "baseline";
+    if (baseline && compare.getAttribute("aria-pressed") === "true") compare.click();
+    compare.disabled = baseline;
+  });
 }

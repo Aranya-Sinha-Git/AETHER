@@ -12,21 +12,21 @@
 <header>
   <nav class="wrap" aria-label="Main">
     <a href="index.html" class="logo"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#244eff" d="M0 34 18 2h5l17 32H29L20 16 10 34Z"/><path fill="#7198ff" d="m14 34 6-11 6 11Z"/></svg>AETHER</a>
-    <div class="links"><a href="how-it-works.html" aria-current="page">How it works</a><a href="index.html#demo">Demo</a><a href="index.html#install">Installation</a><a href="index.html#results">Results</a></div>
+    <div class="links"><a href="demo.html">Demo</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="demo.html#results">Results</a><a href="index.html#install">Installation</a></div>
     <a class="repo" href="https://github.com/Aranya-Sinha-Git/AETHER">GitHub ↗</a>
   </nav>
 </header>
 <main class="wrap">
   <div class="intro-row">
-    <div><h1>How AETHER works</h1><p>Follow one question from the gateway to the answer. Change the scenario to see when the model runs.</p></div>
-    <label>Scenario
+    <div><h1>How AETHER works</h1><p>Replay saved requests about Cedar, a fictional campus computing service. Choose an example to see when AETHER reuses an answer and when it calls the local model.</p></div>
+    <label>Recorded request
       <select id="scenario">
         <option value="first question">First request</option>
         <option value="identical question">Repeat the question</option>
         <option value="equivalent paraphrase">Rephrase the question</option>
-        <option value="protected role change">Change the access rule</option>
+        <option value="protected role change">Try the accessible-session timeout</option>
         <option value="different user scope">Switch users</option>
-        <option value="changed corpus version">Use a new document version</option>
+        <option value="changed corpus version">See the GPU booking rule update</option>
         <option value="long documentation without compression">Use the full document</option>
         <option value="same question with evidence compression">Compress the document</option>
       </select>
@@ -51,8 +51,8 @@
     </div>
   </section>
   <div class="notes">
-    <p><strong>Recorded walkthrough.</strong> These curated Cedar requests ran on a local Qwen 2.5 1.5B model. Playback follows the gateway logic at a reading pace. Timings are for the entire request.</p>
-    <p>One paraphrase passed verification here. The separate blind evaluation approved zero semantic hits. <a href="index.html#results">View results</a> · <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t10-end-to-end-evidence.json">View recordings ↗</a></p>
+    <p><strong>Recorded walkthrough.</strong> These requests ran on a local Qwen 2.5 1.5B model. The displayed times measure each full request.</p>
+    <p>One rephrased question reused a saved answer in this walkthrough. In a separate evaluation, no rephrased questions reused an answer. <a href="demo.html#results">View results</a> · <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t10-end-to-end-evidence.json">View recordings ↗</a></p>
   </div>
 </main>
 <script type="application/json" id="traces">$traces</script>

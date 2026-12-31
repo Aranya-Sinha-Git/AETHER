@@ -43,7 +43,7 @@
     const rows = showcase.workloads[workload.value];
     const baseline = rows.baseline;
     explorer.querySelector("#workload-summary").textContent =
-      `${baseline.requests} requests across three runs. A rule family counts as correct when all its tested questions pass.`;
+      `${baseline.requests} requests across three runs. The baseline calls the model every time. Exact caching starts with an empty cache. A handbook rule counts as correct only if every question about it passes.`;
     chart.replaceChildren(...metrics.map(metric => {
       const group = document.createElement("section");
       group.className = "metric-group";

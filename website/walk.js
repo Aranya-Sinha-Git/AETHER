@@ -8,7 +8,7 @@ const icons = [
   "M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6",
   "M4 12l5 5L20 6",
 ];
-const labels = ["Gateway", "Context", "Exact cache", "Verification", "Answer"];
+const labels = ["Request", "Prompt", "Exact match", "Check reuse", "Answer"];
 const steps = labels.map((label, i) => {
   const button = document.createElement("button");
   button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg>${label}`;
@@ -27,7 +27,7 @@ function describe(row) {
   const scope = row.scenario === "different user scope"
     ? "A different user asks the same question. The earlier user’s entry is outside this scope."
     : row.corpus_version === "v2"
-      ? "Only entries for version 2 can match. A version 1 answer cannot cross that boundary."
+      ? "Version 2 of the Cedar handbook changes how long students can reserve a graphics processor (GPU). AETHER only considers saved answers from the selected version."
       : "The server resolves the user and tenant from credentials, validates the request and selects a document version.";
   const check = {
     exact_hit: ["Skip semantic search", "The exact key already matched. AETHER checks the source, cache generation and expiry again before returning the saved answer.", "Exact match"],
@@ -44,7 +44,7 @@ function describe(row) {
   if (compressed) context.unshift(["Before compression", traces["long documentation without compression"].tokens + " tokens"]);
   return [
     ["Identify the request", scope + " Only the server can set the cache scope.", "Request settings",
-      [["Corpus", "Cedar · " + row.corpus_version], ["Cache mode", row.cache_mode], ["Compression", compressed ? "On" : "Off"]]],
+      [["Handbook", "Cedar · " + row.corpus_version], ["Cache mode", row.cache_mode], ["Compression", compressed ? "On" : "Off"]]],
     [compressed ? "Select the evidence" : "Prepare the full prompt", prompt, "Prepared context", context],
     [exact ? "Find an exact match" : "Check for an exact match",
       "AETHER checks the full question, instructions, source content, user scope, model, tokenizer and settings. " +

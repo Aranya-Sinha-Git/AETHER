@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" class="home-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AETHER Demo</title>
+  <meta name="description" content="Try AETHER with Cedar’s fictional IT handbook. Replay recorded requests and explore how answer reuse and shorter prompts work.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="$stylesheet">
+</head>
+<body id="top" class="home">
+<a class="skip-link" href="#request-preview">Skip to request preview</a>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a href="index.html" class="logo"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#244eff" d="M0 34 18 2h5l17 32H29L20 16 10 34Z"/><path fill="#7198ff" d="m14 34 6-11 6 11Z"/></svg>AETHER</a>
+    <div class="links"><a href="demo.html" aria-current="page">Demo</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="index.html#install">Installation</a></div>
+    <a class="repo" href="https://github.com/Aranya-Sinha-Git/AETHER">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <section class="intro wrap" aria-labelledby="hero-title">
+    <div class="pitch">
+      <h1 id="hero-title">Try AETHER.</h1>
+      <p>These recordings use Cedar, a fictional campus IT service. Its example handbook gives AETHER rules it can check before reusing an answer.</p>
+      <dl class="cedar-rules" aria-label="Cedar handbook examples">
+        <div><dt>Login timeout</dt><dd>$login_limit of inactivity, or $accessible_timeout for accessible sessions.</dd></div>
+        <div><dt>Student GPU bookings</dt><dd>The limit for booking a graphics processor (GPU) is $gpu_v1 in version 1 and $gpu_v2 in version 2.</dd></div>
+        <div><dt>Planned maintenance</dt><dd>Cedar gives $maintenance_notice of notice.</dd></div>
+      </dl>
+    </div>
+    <div class="request-preview" id="request-preview" tabindex="-1">
+      <div class="preview-header">
+        <h2>Request preview</h2>
+        <span class="recorded">Recorded replay</span>
+      </div>
+      <div class="preview-selector" hidden>
+        <p id="preview-label">Choose a recording</p>
+        <div class="preview-actions" role="group" aria-labelledby="preview-label">
+          <button type="button" data-request="first question" aria-pressed="true">Login question</button>
+          <button type="button" data-request="identical question" aria-pressed="false">Login repeat</button>
+          <button type="button" data-request="protected role change" aria-pressed="false">Login exception</button>
+          <button type="button" data-request="changed corpus version" aria-pressed="false">GPU booking update</button>
+        </div>
+      </div>
+      <div class="preview-data" aria-live="polite" aria-atomic="true" hidden>
+        <p id="hero-change" class="preview-change" hidden></p>
+        <p id="hero-question" class="preview-question"></p>
+        <div class="preview-route" role="group" aria-label="Request route">
+          <span class="route-node">Question</span><span class="route-link" aria-hidden="true"></span>
+          <span class="route-node">Check</span><span class="route-link" aria-hidden="true"></span>
+          <strong class="route-node" id="hero-route"></strong>
+        </div>
+        <div class="preview-answer">
+          <p id="hero-answer"></p>
+          <p id="hero-reason" class="preview-reason"></p>
+        </div>
+        <dl class="preview-metrics">
+          <div><dt>Model calls</dt><dd id="hero-calls"></dd></div>
+          <div><dt>Text sent (tokens)</dt><dd id="hero-tokens"></dd></div>
+          <div><dt>Handbook version</dt><dd id="hero-version"></dd></div>
+        </dl>
+      </div>
+      <noscript><p>Enable JavaScript to replay a saved Cedar request.</p></noscript>
+    </div>
+  </section>
+
+  <section id="walkthrough" class="walkthrough" aria-labelledby="walkthrough-title">
+    <div class="wrap">
+      <div class="section-intro">
+        <h2 id="walkthrough-title">One question.<br>Two ways to answer.</h2>
+        <p>Follow a question about Cedar’s login timeout. Try the accessible-session rule to see when AETHER needs a fresh answer.</p>
+      </div>
+      <div class="walk-grid" id="walk-grid">
+        <div class="walk-chapters">
+          <article data-chapter="0">
+            <h3>Ask</h3>
+            <p>AETHER receives the question and identifies the user, the instructions, and the version of the handbook.</p>
+          </article>
+          <article data-chapter="1">
+            <h3>Check</h3>
+            <p>AETHER checks that the saved answer still applies to the question, user, and handbook version. Similar questions can have different answers if they refer to different rules.</p>
+          </article>
+          <article data-chapter="2">
+            <h3>Answer</h3>
+            <p>If the saved answer still applies, AETHER returns it. Otherwise, the model answers using the current handbook.</p>
+          </article>
+        </div>
+        <div class="walk-sticky" hidden>
+          <div class="walk-frame">
+            <div class="walk-frame-header">
+              <span class="recorded">Recorded replay</span>
+              <button type="button" id="walk-exception" aria-pressed="false">Try accessible sessions</button>
+            </div>
+            <div class="walk-steps" role="group" aria-label="Request steps">
+              <button type="button" data-step="0" aria-current="step">Ask</button>
+              <button type="button" data-step="1">Check</button>
+              <button type="button" data-step="2">Answer</button>
+            </div>
+            <p id="walk-question" class="walk-question"></p>
+            <div class="walk-routes" role="group" aria-label="Routes">
+              <div data-path="cache">Saved answer</div><div data-path="model">Local model</div>
+            </div>
+            <p id="walk-detail" class="walk-detail"></p>
+            <p id="walk-status" class="screen-reader" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <a class="text-link" href="how-it-works.html">Explore all eight recorded requests <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section id="compression" class="wrap compression" aria-labelledby="compression-title">
+    <div class="section-intro">
+      <h2 id="compression-title">See what the model reads.</h2>
+      <p>A prompt is the text sent to the model. It includes the question, instructions, and handbook passages. Tokens are the units the model uses to count that text.</p>
+    </div>
+    <div class="prompt-inspector" hidden>
+      <div class="prompt-overview">
+        <span class="recorded">Recorded replay</span>
+        <h3 id="prompt-question"></h3>
+        <p class="prompt-answer" id="prompt-answer"></p>
+        <button type="button" id="prompt-source">Find the source passage <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="prompt-evidence">
+        <div class="prompt-toolbar">
+          <div class="prompt-options" role="group" aria-label="Prompt version">
+            <button type="button" data-prompt="full" aria-pressed="true">Full prompt</button>
+            <button type="button" data-prompt="compressed" aria-pressed="false">Compressed prompt</button>
+          </div>
+          <div class="prompt-stats" aria-live="polite"><strong id="prompt-tokens"></strong> tokens <span id="prompt-count"></span></div>
+        </div>
+        <p class="prompt-legend">Handbook passages in the selected prompt. Blue highlights mark passages kept after compression.</p>
+        <ol id="prompt-passages" tabindex="0" aria-label="Handbook passages"></ol>
+      </div>
+    </div>
+    <noscript><p>The full prompt used 721 tokens and the compressed prompt used 292. Both recordings returned a 48-hour notice for planned maintenance.</p></noscript>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="heading"><h2>Interactive demo</h2><span class="recorded">Recorded data</span></div>
+      <p>Play a saved request from a fictional handbook. The baseline sends the full handbook and asks the model to answer every time.</p>
+      <div class="replay-shell">
+        <form class="controls" onsubmit="return false">
+          <label>Scenario<select id="scenario-select"></select></label>
+          <label>Configuration<select id="configuration-select"></select></label>
+          <button type="button" class="compare-control" id="compare-toggle" aria-pressed="false">Compare with baseline</button>
+        </form>
+        <div id="replay-output" aria-live="polite"><p>Enable JavaScript to explore the replay.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" id="results" tabindex="-1" aria-labelledby="results-title">
+    <h2 id="results-title">Results</h2>
+    <p>In a separate evaluation, we compared six configurations on 1,620 recorded requests about fictional handbooks. The five request patterns include repeat questions, rephrased questions, and handbook updates.</p>
+    <dl class="findings">
+      <div><dt>Fewer prompt tokens with compression</dt><dd>71.9–76.1%</dd></div>
+      <div><dt>Request patterns where compression reduced exact matches</dt><dd>2 of 5</dd></div>
+      <div><dt>Saved answers reused across different wording</dt><dd>0</dd></div>
+    </dl>
+    <div class="results-explorer" hidden>
+      <div class="chart-title">
+        <h3 id="workload-title">Compare request patterns</h3>
+        <label for="workload-select">Request pattern
+          <select id="workload-select">
+            <option value="mostly_unique">Mostly unique</option>
+            <option value="paraphrase_heavy">Many rephrased questions</option>
+            <option value="repeated_exact">Exact repeats</option>
+            <option value="skewed_popularity">A few popular questions</option>
+            <option value="changing_version">Handbook updates</option>
+          </select>
+        </label>
+      </div>
+      <p id="workload-summary" aria-live="polite"></p>
+      <p class="chart-method">Exact match compares answers after standardizing formatting. Fact correctness checks whether an answer gets the required details right.</p>
+      <div class="results-layout">
+        <div id="workload-chart" role="group" aria-labelledby="workload-title"></div>
+        <aside class="case-study" id="recorded-case" aria-labelledby="case-title" aria-live="polite" tabindex="-1">
+          <div class="case-label">Recorded example</div>
+          <h4 id="case-title"></h4>
+          <p id="case-question"></p>
+          <dl>
+            <div><dt>Recorded answer</dt><dd id="case-answer"></dd></div>
+            <div><dt>Expected answer</dt><dd id="case-expected"></dd></div>
+          </dl>
+          <p id="case-outcome"></p>
+          <a href="#demo" id="replay-case" hidden>Compare this exception in the full replay ↑</a>
+          <button type="button" class="case-back">Back to selected result</button>
+        </aside>
+      </div>
+    </div>
+    <div class="references">
+      <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/docs/T15-EVALUATION.md">Read the evaluation ↗</a>
+      <details><summary>Replay evidence</summary><a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t15-evaluation-evidence.json">Raw observations ↗</a><p>SHA-256 <code id="evidence-hash"></code></p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap">AETHER v$version <a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="showcase-data">$showcase</script>
+<script src="replay-data.js"></script>
+<script src="replay.js"></script>
+<script src="showcase.js"></script>
+<script src="results.js"></script>
+</body>
+</html>

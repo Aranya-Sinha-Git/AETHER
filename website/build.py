@@ -70,13 +70,18 @@ def showcase_data(traces, observations):
     compressed_key = "same question with evidence compression"
     full_ids = observations[full_key]["context"]["selected_passage_ids"]
     retained_ids = set(observations[compressed_key]["context"]["selected_passage_ids"])
-    gpu_rule = next(rule for rule in rules if rule["id"] == "gpu_student")
+    by_id = {rule["id"]: rule for rule in rules}
     return {
         "traces": {key: traces[key] for key in (
             "first question", "identical question", "protected role change", "changed corpus version",
             full_key, compressed_key,
         )},
-        "gpuLimits": gpu_rule["values"],
+        "handbook": {
+            "loginLimit": by_id["login_idle"]["values"]["v1"],
+            "accessibleTimeout": by_id["login_idle"]["exception_value"],
+            "studentGpuLimits": by_id["gpu_student"]["values"],
+            "maintenanceNotice": by_id["maintenance"]["values"]["v1"],
+        },
         "passages": [
             {"id": key, "text": passages[key], "retained": key in retained_ids} for key in full_ids
         ],
@@ -126,9 +131,18 @@ def build():
     template = Template((HERE / "index.html").read_text("utf-8"))
     page = template.substitute(
         version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
-        size=f"{wheel.stat().st_size / 1024:.1f}", showcase=embedded_json(showcase_data(traces, observations)),
+        size=f"{wheel.stat().st_size / 1024:.1f}",
     )
     (output / "index.html").write_text(page, encoding="utf-8")
+    showcase = showcase_data(traces, observations)
+    handbook = showcase["handbook"]
+    demo = Template((HERE / "demo.html").read_text("utf-8"))
+    (output / "demo.html").write_text(demo.substitute(
+        version=version, stylesheet=stylesheet, showcase=embedded_json(showcase),
+        login_limit=handbook["loginLimit"], accessible_timeout=handbook["accessibleTimeout"],
+        gpu_v1=handbook["studentGpuLimits"]["v1"], gpu_v2=handbook["studentGpuLimits"]["v2"],
+        maintenance_notice=handbook["maintenanceNotice"],
+    ), encoding="utf-8")
     print(output / "index.html")
 
 

@@ -132,6 +132,13 @@ footer{padding:30px 0;gap:18px;color:var(--muted)}
 .home .pitch h1 { font-size: clamp(46px, 5.35vw, 72px); }
 .home .pitch em { color: #2449e1; }
 .home .button { min-height: 48px; height: auto; padding-block: 10px; border-radius: 100px; }
+.home .landing-intro { grid-template-columns: minmax(0, 680px); justify-content: center; text-align: center; }
+.landing-intro .tag, .landing-intro .actions { justify-content: center; }
+.landing-intro .pitch p { margin-inline: auto; }
+.cedar-rules { display: grid; gap: 10px; margin: 0; }
+.cedar-rules div { border-top: 1px solid var(--line); padding-top: 10px; }
+.cedar-rules dt { font-weight: 700; }
+.cedar-rules dd { margin: 4px 0 0; color: var(--muted); line-height: 1.45; }
 .request-preview {
   min-width: 0;
   background: radial-gradient(ellipse at top right, #293d92, transparent 70%), #101830;
@@ -171,9 +178,8 @@ footer{padding:30px 0;gap:18px;color:var(--muted)}
   color: #162968;
 }
 .preview-question { min-height: 2.7em; margin: 0; color: #f0f3ff; font-size: clamp(17px, 1.76vw, 23px); font-weight: 650; }
-.preview-question mark, .preview-change ins { border-radius: 4px; background: #dbe4ff; color: #152d79; padding: 0 .17em; }
-.preview-change { margin: 4px 0 0; color: #e0e8ff; font-size: 13px; }
-.preview-change ins { text-decoration: none; }
+.preview-question mark, .preview-change mark { border-radius: 4px; background: #dbe4ff; color: #152d79; padding: 0 .17em; }
+.preview-change { margin: 0 0 8px; color: #e0e8ff; font-size: 13px; line-height: 1.5; }
 .preview-route { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: 6px; margin: 15px 0; }
 .route-node { border: 1px solid #53679d; border-radius: 8px; padding: 7px 9px; color: #e1e9ff; font-size: 12px; }
 .route-link { height: 2px; background: #596d9f; }
@@ -235,6 +241,7 @@ footer{padding:30px 0;gap:18px;color:var(--muted)}
 .chart-title h3 { margin: 0; font-size: clamp(23px, 2.8vw, 32px); letter-spacing: -.045em; }
 .chart-title label { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: 14px; font-weight: 650; }
 .chart-title select { width: auto; font-weight: 550; }
+#results .chart-method { font-size: 14px; }
 .results-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: start; gap: clamp(18px, 3.4vw, 46px); }
 .metric-group { border-top: 1px solid var(--line); padding: 13px 0 9px; }
 .metric-group h4 { margin: 0 0 6px; font-size: 15px; }
