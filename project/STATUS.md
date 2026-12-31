@@ -100,3 +100,5 @@ Commit `30df629cc74840d17a49fc99119886af69a063af` is on `main`; remote SHA match
 ## T16–T18 website follow-up · 2026-12-31
 
 Local download and replay site built with `python website/build.py` using T17 archives. Windows CPython 3.13.6, `node --check website/site.js` passed. Checked 375 and 1366 px browser layouts, exact and compression comparisons and baseline switch. Loopback downloads matched both original archives. Outside the checkout, fresh venv install with `python -m pip install "./aether_local_experiment-0.1.0-py3-none-any.whl[demo]"`, `python -m pip check` and `aether-demo` passed 7/7 checks. `python -m unittest discover -s tests -q` passed 117, skipped 8, failed 0. Local ZIP integrity passed. Gate 4 remains conditional.
+
+Website navigation fix: `python website/build.py` passed. Results landed 48 px from the top at 1366 x 900 and 52 px at 375 x 812. Enter also passed in the preview. Rebuilt local ZIP passed integrity checks for all nine files.

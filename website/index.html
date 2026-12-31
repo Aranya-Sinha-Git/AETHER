@@ -6,7 +6,7 @@
   <title>AETHER — Local inference middleware</title>
   <meta name="description" content="Download AETHER for Python 3.13 and explore how caching and context compression affect local documentation answers.">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="$stylesheet">
 </head>
 <body id="top">
 <a class="skip-link" href="#demo">Skip to demo</a>
@@ -57,9 +57,15 @@
 aether-demo</code></pre>
     </div>
   </section>
-  <section class="wrap lower" id="results">
-    <h2>What the tests showed</h2>
-    <div><p>Across 1,620 observations on synthetic documentation, compression cut prompt tokens by 71.9–76.1%. Exact-match accuracy fell on two of five workloads. The verifier approved zero semantic hits.</p>
+  <section class="wrap" id="results" tabindex="-1" aria-labelledby="results-title">
+    <h2 id="results-title">Results</h2>
+    <p>We compared six configurations across five workloads using 1,620 observations on synthetic documentation.</p>
+    <dl class="findings">
+      <div><dt>Fewer prompt tokens with compression</dt><dd>71.9–76.1%</dd></div>
+      <div><dt>Workloads with lower exact-match accuracy</dt><dd>2 of 5</dd></div>
+      <div><dt>Semantic hits approved by the verifier</dt><dd>0</dd></div>
+    </dl>
+    <div>
       <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/docs/T15-EVALUATION.md">Read the evaluation ↗</a>
       <details><summary>Replay evidence</summary><a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t15-evaluation-evidence.json">Raw observations ↗</a><p>SHA-256 <code id="evidence-hash"></code></p></details>
     </div>

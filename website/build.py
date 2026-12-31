@@ -18,13 +18,16 @@ def build():
     source = DIST / (stem + ".tar.gz")
     output = DIST / "site"
     output.mkdir(exist_ok=True)
-    for path in (wheel, source, HERE / "site.css", HERE / "site.js",
+    css = (HERE / "site.css").read_bytes()
+    stylesheet = f"site-{sha256(css).hexdigest()[:12]}.css"
+    (output / stylesheet).write_bytes(css)
+    for path in (wheel, source, HERE / "site.js",
                  ROOT / "demo/styles.css", ROOT / "demo/replay-data.js", ROOT / "demo/replay.js"):
         copyfile(path, output / path.name)
     checksums = "".join(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (wheel, source))
     (output / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
     template = Template((HERE / "index.html").read_text("utf-8"))
-    page = template.substitute(version=version, wheel=wheel.name, source=source.name,
+    page = template.substitute(version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
                                size=f"{wheel.stat().st_size / 1024:.1f}")
     (output / "index.html").write_text(page, encoding="utf-8")
     print(output / "index.html")
