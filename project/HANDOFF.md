@@ -6,4 +6,6 @@ T16 `98dfc43` passed CI 52831433741. T17 `30df629` passed CI 52833622997; wheel/
 
 Independent Gate 4 found no correctness mismatch: T15 claims matched evidence; installed wheel demo passed 7/7; isolated import, `pip check`, 62 local links, both YAML templates and archive contents checked. It returned CONDITIONAL PASS because the project license is absent and exact pinned/transitive dependency notices remain for review.
 
-**Resume:** get the owner's project-license choice, review notices for the chosen distribution scope, then rerun the packaging and final review checks. No package upload, demo deployment or external application submission occurred.
+**Website follow-up** — Rebuild from the T17 wheel and sdist in dist/ with `python website/build.py`. Open `dist/site/index.html` or run `python -m http.server 8174 --bind 127.0.0.1 --directory dist/site`. The local site contains both downloads and the T16 recorded replay. Download hashes matched, clean wheel demo passed 7/7, desktop and mobile layouts checked. Generated assets stay outside Git.
+
+**Resume** — Obtain owner license choice, review dependency notices, rebuild archives and site, then repeat final review. No public deployment or release.

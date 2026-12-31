@@ -1,0 +1,34 @@
+"""Assemble the local site from reviewed distributions and the saved replay."""
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfile
+from string import Template
+import tomllib
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DIST = ROOT / "dist"
+
+
+def build():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
+    version = project["version"]
+    stem = project["name"].replace("-", "_") + "-" + version
+    wheel = DIST / (stem + "-py3-none-any.whl")
+    source = DIST / (stem + ".tar.gz")
+    output = DIST / "site"
+    output.mkdir(exist_ok=True)
+    for path in (wheel, source, HERE / "site.css", HERE / "site.js",
+                 ROOT / "demo/styles.css", ROOT / "demo/replay-data.js", ROOT / "demo/replay.js"):
+        copyfile(path, output / path.name)
+    checksums = "".join(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (wheel, source))
+    (output / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
+    template = Template((HERE / "index.html").read_text("utf-8"))
+    page = template.substitute(version=version, wheel=wheel.name, source=source.name,
+                               size=f"{wheel.stat().st_size / 1024:.1f}")
+    (output / "index.html").write_text(page, encoding="utf-8")
+    print(output / "index.html")
+
+
+if __name__ == "__main__":
+    build()

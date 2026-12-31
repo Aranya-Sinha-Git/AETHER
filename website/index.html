@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AETHER — Local inference middleware</title>
+  <meta name="description" content="Download AETHER for Python 3.13 and explore how caching and context compression affect local documentation answers.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#demo">Skip to demo</a>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a href="#top" class="logo"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#244eff" d="M0 34 18 2h5l17 32H29L20 16 10 34Z"/><path fill="#7198ff" d="m14 34 6-11 6 11Z"/></svg>AETHER</a>
+    <div class="links"><a href="#demo">Demo</a><a href="#install">Installation</a><a href="#results">Results</a></div>
+    <a class="repo" href="https://github.com/Aranya-Sinha-Git/AETHER">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <section class="intro wrap">
+    <div class="pitch">
+      <div class="tag"><span></span> Local inference middleware</div>
+      <h1>Fewer calls.<br><em>Smaller prompts.</em></h1>
+      <p>AETHER helps local AI assistants reuse answers and trim documentation before it reaches the model. See what changes in the answer and how much work you save.</p>
+      <div class="actions">
+        <a class="button primary" href="$wheel" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download AETHER</a>
+        <a class="button" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Try demo</a>
+      </div>
+      <div class="meta">v$version <b>·</b> Python 3.13 <b>·</b> Wheel · $size KiB</div>
+    </div>
+    <canvas width="1400" height="1240" aria-hidden="true"></canvas>
+  </section>
+  <section id="demo">
+    <div class="wrap">
+      <div class="heading"><h2>Interactive demo</h2><span class="recorded">Recorded data</span></div>
+      <p>Choose a synthetic request and compare its answer, model calls and token count with the baseline. No live inference runs here.</p>
+      <div class="replay-shell">
+        <form class="controls" onsubmit="return false">
+          <label>Scenario<select id="scenario-select"></select></label>
+          <label>Configuration<select id="configuration-select"></select></label>
+          <button type="button" class="compare-control" id="compare-toggle" aria-pressed="false">Compare with baseline</button>
+        </form>
+        <div id="replay-output" aria-live="polite"><p>Enable JavaScript to explore the replay.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap lower" id="install">
+    <div><h2>Install AETHER</h2>
+      <p>Download the <a href="$wheel" download>Python wheel</a>. In the download folder, use a Python 3.13 virtual environment and run these commands. Installation needs internet access for dependencies.</p>
+      <p>The walkthrough runs seven checks offline using synthetic answers. No GPU or model download required.</p>
+      <a href="$source" download>Source archive ↓</a> &nbsp; <a href="SHA256SUMS.txt">SHA-256 checksums</a>
+    </div>
+    <div class="terminal"><div>Terminal <button type="button" id="copy">Copy commands</button></div>
+      <pre><code>python -m pip install "./${wheel}[demo]"
+aether-demo</code></pre>
+    </div>
+  </section>
+  <section class="wrap lower" id="results">
+    <h2>What the tests showed</h2>
+    <div><p>Across 1,620 observations on synthetic documentation, compression cut prompt tokens by 71.9–76.1%. Exact-match accuracy fell on two of five workloads. The verifier approved zero semantic hits.</p>
+      <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/docs/T15-EVALUATION.md">Read the evaluation ↗</a>
+      <details><summary>Replay evidence</summary><a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t15-evaluation-evidence.json">Raw observations ↗</a><p>SHA-256 <code id="evidence-hash"></code></p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap">AETHER v$version · Experimental software <a href="#top">Back to top ↑</a></footer>
+<script src="replay-data.js"></script>
+<script src="replay.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

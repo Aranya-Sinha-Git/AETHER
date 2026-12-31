@@ -96,3 +96,7 @@ Portability repair `1438f9a` was pushed to `main`; remote tip matched `1438f9a80
 ## T17 package verification - 2026-12-31
 
 Commit `30df629cc74840d17a49fc99119886af69a063af` is on `main`; remote SHA matched. Windows CI run 52833622997 passed for that exact SHA. On Windows 11 / CPython 3.13.6, wheel and sdist built; all 17 packaged Python modules matched source. An isolated offline wheel install outside the checkout passed the fixture walkthrough (7/7), `aether-serve --help`, loopback health/readiness/cache-clear checks, and `pip check`; CPU suite: 125 total, 117 passed, 8 optional skips. No package was uploaded. The project has no license, so publication remains blocked. T17 verified; T18 active.
+
+## T16–T18 website follow-up · 2026-12-31
+
+Local download and replay site built with `python website/build.py` using T17 archives. Windows CPython 3.13.6, `node --check website/site.js` passed. Checked 375 and 1366 px browser layouts, exact and compression comparisons and baseline switch. Loopback downloads matched both original archives. Outside the checkout, fresh venv install with `python -m pip install "./aether_local_experiment-0.1.0-py3-none-any.whl[demo]"`, `python -m pip check` and `aether-demo` passed 7/7 checks. `python -m unittest discover -s tests -q` passed 117, skipped 8, failed 0. Local ZIP integrity passed. Gate 4 remains conditional.
