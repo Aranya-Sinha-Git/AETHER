@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from runpy import run_path
 from shutil import copyfile
 from string import Template
 import tomllib
@@ -9,6 +10,82 @@ import tomllib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DIST = ROOT / "dist"
+
+WORKLOAD_EXAMPLES = {
+    "mostly_unique": "rule-04:exception:v2:3",
+    "paraphrase_heavy": "rule-06:paraphrase:v2:100",
+    "repeated_exact": "rule-01:direct:v2:100",
+    "skewed_popularity": "rule-11:direct:v2:100",
+    "changing_version": "rule-16:direct:v2:100",
+}
+
+CONFIGURATIONS = {
+    "baseline": "not_applicable",
+    "exact_only": "cold",
+    "compression_only": "not_applicable",
+}
+
+
+def evaluation_summary():
+    evidence = json.loads((ROOT / "project/t15-evaluation-evidence.json").read_text("utf-8"))
+    aggregate = {(r["workload"], r["configuration"], r["cache_state"]): r for r in evidence["aggregate"]}
+    quality = {(r["workload"], r["configuration"], r["cache_state"]): r for r in evidence["independent_family_quality"]}
+    examples = {
+        (r["workload"], r["configuration"], r["cache_state"]): r
+        for r in evidence["raw_observations"]
+        if r["repetition"] == 0 and r["event_id"] == WORKLOAD_EXAMPLES.get(r["workload"])
+    }
+    workloads = {}
+    for workload in WORKLOAD_EXAMPLES:
+        modes = {}
+        for mode, state in CONFIGURATIONS.items():
+            key = (workload, mode, state)
+            totals, counts, example = aggregate[key], quality[key], examples[key]
+            modes[mode] = {
+                "requests": totals["request_count"],
+                "calls": totals["provider_calls"],
+                "tokens": totals["paired_prompt_tokens"]["observed"],
+                "families": counts["independent_families"],
+                "exact": counts["all_questions_exact_match_families"]["successes"],
+                "fact": counts["all_questions_fact_correct_families"]["successes"],
+                "example": {field: example[field] for field in (
+                    "question", "answer", "gold_answer", "evidence_ids", "fact_correct", "provider_calls",
+                )},
+            }
+        workloads[workload] = modes
+    return workloads
+
+
+def showcase_data(traces, observations):
+    cedar = run_path(str(ROOT / "src/aether/cedar.py"))
+    rules = cedar["RULES"]
+    passages = {}
+    for rule in rules:
+        main, exception = cedar["passage"]("v1", rule).split(" For ", 1)
+        passage_id = rule["passage_ids"]["v1"]
+        passages[passage_id] = main
+        passages[f"{passage_id}.exception"] = f"For {exception}"
+
+    full_key = "long documentation without compression"
+    compressed_key = "same question with evidence compression"
+    full_ids = observations[full_key]["context"]["selected_passage_ids"]
+    retained_ids = set(observations[compressed_key]["context"]["selected_passage_ids"])
+    gpu_rule = next(rule for rule in rules if rule["id"] == "gpu_student")
+    return {
+        "traces": {key: traces[key] for key in (
+            "first question", "identical question", "protected role change", "changed corpus version",
+            full_key, compressed_key,
+        )},
+        "gpuLimits": gpu_rule["values"],
+        "passages": [
+            {"id": key, "text": passages[key], "retained": key in retained_ids} for key in full_ids
+        ],
+        "workloads": evaluation_summary(),
+    }
+
+
+def embedded_json(value):
+    return json.dumps(value).replace("<", r"\u003c")
 
 
 def build():
@@ -22,15 +99,12 @@ def build():
     css = (HERE / "site.css").read_bytes()
     stylesheet = f"site-{sha256(css).hexdigest()[:12]}.css"
     (output / stylesheet).write_bytes(css)
-    for path in (wheel, source, HERE / "site.js", HERE / "results.js", HERE / "walk.css", HERE / "walk.js",
+    for path in (wheel, source, HERE / "site.js", HERE / "showcase.js", HERE / "results.js",
+                 HERE / "walk.css", HERE / "walk.js",
                  ROOT / "demo/styles.css", ROOT / "demo/replay-data.js", ROOT / "demo/replay.js"):
         copyfile(path, output / path.name)
     checksums = "".join(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (wheel, source))
     (output / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
-    template = Template((HERE / "index.html").read_text("utf-8"))
-    page = template.substitute(version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
-                               size=f"{wheel.stat().st_size / 1024:.1f}")
-    (output / "index.html").write_text(page, encoding="utf-8")
     # Ship only the public Cedar fields displayed by the offline walkthrough.
     evidence = json.loads((ROOT / "project/t10-end-to-end-evidence.json").read_text("utf-8"))
     fields = ("scenario", "question", "answer", "corpus_version", "cache_mode", "reason",
@@ -46,9 +120,15 @@ def build():
             "compressed": context["compression_requested"],
         }
     walk = Template((HERE / "how-it-works.html").read_text("utf-8"))
-    data = json.dumps(traces).replace("<", r"\u003c")
     (output / "how-it-works.html").write_text(
-        walk.substitute(stylesheet=stylesheet, traces=data), encoding="utf-8")
+        walk.substitute(stylesheet=stylesheet, traces=embedded_json(traces)), encoding="utf-8")
+    observations = {row["scenario"]: row for row in evidence["observations"]}
+    template = Template((HERE / "index.html").read_text("utf-8"))
+    page = template.substitute(
+        version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
+        size=f"{wheel.stat().st_size / 1024:.1f}", showcase=embedded_json(showcase_data(traces, observations)),
+    )
+    (output / "index.html").write_text(page, encoding="utf-8")
     print(output / "index.html")
 
 

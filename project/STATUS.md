@@ -118,3 +118,9 @@ Added a five-step interactive website installation walkthrough with Windows Powe
 T16 How it works: `node --check website/walk.js` and `python website/build.py` passed on Windows. All eight scenarios matched T10 recordings. Checked five-step navigation, play/pause, 1280 and 375 px layouts, local links and 13-file ZIP integrity.
 
 T18 combined pre-commit check on Windows: `node --check website/site.js`, `python website/build.py` and `python -m zipfile -t dist/AETHER-website-0.1.0.zip` passed. `python -m unittest discover -s tests -q` ran 125 tests, 117 passed, 8 skipped, 0 failed.
+
+## T16 homepage follow-up · 2026-12-31
+
+Added a recorded request preview, scroll-driven walkthrough, prompt evidence inspector and workload explorer. The hero uses the recorded accessible-sessions exception and the separate student GPU version-change request. The prompt inspector shows the matched maintenance request (721 and 292 prompt tokens, 40 and 14 passages). The results explorer compares baseline, cold exact caching and compression-only from the frozen T15 run, with recorded examples and the compression failure visible.
+
+Windows 11 / CPython 3.13.6 / Node 22.19.0: `python website/build.py`, `node --check` on `website/{site,showcase,results}.js`, and `.venv\Scripts\python.exe -m unittest discover -s tests -q` passed. CPU totals were 117 passed and 8 optional skips. Headless Chrome via Playwright verified offline playback, keyboard controls, sticky scroll and both routes, compression/source focus, all 60 chart values and their examples, the installation and full replay links, reduced motion, no JavaScript fallbacks and no horizontal overflow at 320, 375, 768, 861, 1024 and 1440 px. The rebuilt local site ZIP passed integrity checks for 14 files, and both download hashes matched. The tracked refresh has no hosting change.

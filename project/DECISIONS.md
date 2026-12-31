@@ -141,3 +141,7 @@ T18 docs and records commit `7bc9eca` was pushed to `main`; remote SHA matched. 
 ## D38 - 2026-12-31 - T18 final record sync verified
 
 Final T18 record commit `e2ca04b089c0bcf7c10e1d030e01a91f7292cf0b` is on `origin/main`; Windows CI run 52836536223 passed all three jobs for that SHA. Gate 4 remains CONDITIONAL PASS, and publication readiness remains blocked by the owner license choice and complete dependency-notice review.
+
+## D39 - 2026-12-31 - T16 homepage uses recorded requests
+
+Use the recorded T10 accessible-sessions exception for the hero’s reuse rejection and the recorded GPU reservation for the version change. Show upstream calls and tokens per request. Build the prompt inspector from the recorded Cedar passage IDs and the results explorer from frozen T15 aggregates, with one matched synthetic example per workload and configuration. Keep the homepage usable offline and keep the existing full replays available.

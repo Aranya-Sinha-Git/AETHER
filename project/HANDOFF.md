@@ -4,10 +4,8 @@
 
 T16–T18 CI passed. Independent Gate 4 conditional pass: evidence matched, clean wheel demo passed 7/7. See docs/FINAL-AUDIT.md.
 
-**Website** — At owner request, the existing `dist/site` was uploaded to https://aether-1000.netlify.app/ (Netlify deploy `6b35f784f5bb5d7651500e4d`, ready). Home and walkthrough returned HTTP 200 at the new address; the wheel returned 200 before the rename. The site publicly includes wheel and source archives; license and dependency-notice review remain outstanding. This is a one-off upload, not Git-connected deployment. Rebuild locally with `python website/build.py` using T17 archives in dist/.
+**T16 homepage follow-up** — The local build includes the recorded request preview, scroll-driven walkthrough, prompt inspector and T15 workload explorer. Windows build, JavaScript syntax, offline browser and 14-file ZIP checks passed. CPU suite passed 117 with 8 optional skips. See project/STATUS.md for check coverage. Rebuild locally with `python website/build.py` using the T17 archives in dist/.
 
-**Wording follow-up** — Owner requested removal of experimental/testing-phase descriptions. Product, component, package description and local site wording updated; rebuilt wheel, sdist and site ZIP locally. Distribution identifier remains unchanged. Targeted build, metadata, ZIP integrity and JavaScript syntax checks passed; full clean-install review remains to be repeated.
-
-**Installation guide** — Site now has five interactive installation steps with Windows PowerShell and macOS/Linux commands, copy and JavaScript-free fallback. Site build, JavaScript syntax and ZIP integrity passed; browser navigation and platform switch checked. macOS/Linux commands have not been executed on those systems.
+**Website** — https://aether-1000.netlify.app/ serves owner-authorized Netlify deploy `6b35f784f5bb5d7651500e4d`, which predates the homepage refresh. The one-off deployment contains the wheel and source archives. The installation guide has Windows PowerShell and macOS/Linux instructions. The macOS/Linux commands remain unrun on those systems.
 
 **Resume** — Obtain owner license choice, review dependency notices, rebuild archives and site, then repeat final review. The website is public; no package registry release has occurred.
