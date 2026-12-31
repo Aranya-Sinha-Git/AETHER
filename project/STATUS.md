@@ -104,3 +104,5 @@ Local download and replay site built with `python website/build.py` using T17 ar
 Website navigation fix: `python website/build.py` passed. Results landed 48 px from the top at 1366 x 900 and 52 px at 375 x 812. Enter also passed in the preview. Rebuilt local ZIP passed integrity checks for all nine files.
 
 T16 Results update: `node --check website/results.js` and `python website/build.py` passed. All 20 chart counts matched the T15 report. Browser checks at 1366 and 375 px covered both metrics and the recorded compression comparison. Local ZIP passed integrity checks (10 files).
+
+T16 How it works: `node --check website/walk.js` and `python website/build.py` passed on Windows. All eight scenarios matched T10 recordings. Checked five-step navigation, play/pause, 1280 and 375 px layouts, local links and 13-file ZIP integrity.

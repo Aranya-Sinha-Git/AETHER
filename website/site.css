@@ -104,7 +104,7 @@ footer{padding:30px 0;gap:18px;color:var(--muted)}
   .logo{font-size:18px;gap:6px}
   .logo svg{width:28px}
   .repo{padding:4px 10px}
-  .links{order:1;width:100%;justify-content:space-between}
+  .links{order:1;width:100%;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:clamp(12px,3.5vw,15px)}
   .links a{padding:14px 0}
   .findings{grid-template-columns:1fr;gap:10px;margin:18px 0}
   .findings div{padding:12px 16px;gap:2px}
