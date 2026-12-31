@@ -145,3 +145,7 @@ Final T18 record commit `e2ca04b089c0bcf7c10e1d030e01a91f7292cf0b` is on `origin
 ## D39 - 2026-12-31 - T16 homepage uses recorded requests
 
 Use the recorded T10 accessible-sessions exception for the hero’s reuse rejection and the recorded GPU reservation for the version change. Show upstream calls and tokens per request. Build the prompt inspector from the recorded Cedar passage IDs and the results explorer from frozen T15 aggregates, with one matched synthetic example per workload and configuration. Keep the homepage usable offline and keep the existing full replays available.
+
+## D40 - 2026-12-31 - Keep the public demo separate from the homepage
+
+The homepage explains AETHER, offers the download and installation, and links to the demo. The dedicated demo introduces Cedar as fictional and shows its rules alongside the saved requests, prompt comparison and evaluation results. Older homepage fragment links forward to the same sections of the demo when JavaScript is available. The full recorded walkthrough remains available as a detail page.
