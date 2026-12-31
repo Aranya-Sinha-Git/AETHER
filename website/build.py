@@ -21,7 +21,7 @@ def build():
     css = (HERE / "site.css").read_bytes()
     stylesheet = f"site-{sha256(css).hexdigest()[:12]}.css"
     (output / stylesheet).write_bytes(css)
-    for path in (wheel, source, HERE / "site.js",
+    for path in (wheel, source, HERE / "site.js", HERE / "results.js",
                  ROOT / "demo/styles.css", ROOT / "demo/replay-data.js", ROOT / "demo/replay.js"):
         copyfile(path, output / path.name)
     checksums = "".join(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (wheel, source))

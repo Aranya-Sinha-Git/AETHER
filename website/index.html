@@ -65,7 +65,31 @@ aether-demo</code></pre>
       <div><dt>Workloads with lower exact-match accuracy</dt><dd>2 of 5</dd></div>
       <div><dt>Semantic hits approved by the verifier</dt><dd>0</dd></div>
     </dl>
-    <div>
+    <div class="breakdown">
+      <section class="quality" aria-labelledby="quality-title">
+        <div class="chart-title">
+          <h3 id="quality-title">Answer quality</h3>
+          <select id="measure" aria-label="Answer quality metric">
+            <option value="exact">Exact match</option>
+            <option value="fact">Fact correct</option>
+          </select>
+        </div>
+        <div class="legend"><span>Baseline</span><span>Compression</span></div>
+        <div id="workloads" aria-live="polite"></div>
+        <p id="metric-note">Each rule family counts once per workload.</p>
+      </section>
+      <aside class="case-study">
+        <div class="case-label">Recorded example</div>
+        <h3>When hours became gigabytes</h3>
+        <p>The model saw the exception in both prompts. With less context, it gave the wrong value and unit for the login limit.</p>
+        <dl>
+          <div><dt>Baseline · 1,143 tokens</dt><dd>28 hours</dd></div>
+          <div><dt>Compressed · 275 tokens</dt><dd>97 GB</dd></div>
+        </dl>
+        <a href="#demo" id="replay-case">Compare these answers ↑</a>
+      </aside>
+    </div>
+    <div class="references">
       <a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/docs/T15-EVALUATION.md">Read the evaluation ↗</a>
       <details><summary>Replay evidence</summary><a href="https://github.com/Aranya-Sinha-Git/AETHER/blob/main/project/t15-evaluation-evidence.json">Raw observations ↗</a><p>SHA-256 <code id="evidence-hash"></code></p></details>
     </div>
@@ -75,5 +99,6 @@ aether-demo</code></pre>
 <script src="replay-data.js"></script>
 <script src="replay.js"></script>
 <script src="site.js"></script>
+<script src="results.js"></script>
 </body>
 </html>
