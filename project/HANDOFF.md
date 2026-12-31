@@ -4,10 +4,10 @@
 
 T16–T18 CI passed. Independent Gate 4 conditional pass: evidence matched, clean wheel demo passed 7/7. See docs/FINAL-AUDIT.md.
 
-**Website** — Run `python website/build.py` with T17 archives in dist/. Open dist/site/index.html. How it works explains eight recorded T10 requests. The separate demo replays T15. Both work offline. Keep archives local.
+**Website** — At owner request, the existing `dist/site` was uploaded to https://aether-e84r.netlify.app/ (Netlify deploy `6b35f784f5bb5d7651500e4d`, ready). Home, walkthrough and wheel returned HTTP 200. The site publicly includes wheel and source archives; license and dependency-notice review remain outstanding. This is a one-off upload, not Git-connected deployment. Rebuild locally with `python website/build.py` using T17 archives in dist/.
 
 **Wording follow-up** — Owner requested removal of experimental/testing-phase descriptions. Product, component, package description and local site wording updated; rebuilt wheel, sdist and site ZIP locally. Distribution identifier remains unchanged. Targeted build, metadata, ZIP integrity and JavaScript syntax checks passed; full clean-install review remains to be repeated.
 
 **Installation guide** — Site now has five interactive installation steps with Windows PowerShell and macOS/Linux commands, copy and JavaScript-free fallback. Site build, JavaScript syntax and ZIP integrity passed; browser navigation and platform switch checked. macOS/Linux commands have not been executed on those systems.
 
-**Resume** — Obtain owner license choice, review dependency notices, rebuild archives and site, then repeat final review. No public deployment or release.
+**Resume** — Obtain owner license choice, review dependency notices, rebuild archives and site, then repeat final review. The website is public; no package registry release has occurred.
