@@ -4,7 +4,7 @@
 
 T16–T18 CI passed. Independent Gate 4 conditional pass: evidence matched, clean wheel demo passed 7/7. See docs/FINAL-AUDIT.md.
 
-**Website** — At owner request, the existing `dist/site` was uploaded to https://aether-e84r.netlify.app/ (Netlify deploy `6b35f784f5bb5d7651500e4d`, ready). Home, walkthrough and wheel returned HTTP 200. The site publicly includes wheel and source archives; license and dependency-notice review remain outstanding. This is a one-off upload, not Git-connected deployment. Rebuild locally with `python website/build.py` using T17 archives in dist/.
+**Website** — At owner request, the existing `dist/site` was uploaded to https://aether-1000.netlify.app/ (Netlify deploy `6b35f784f5bb5d7651500e4d`, ready). Home and walkthrough returned HTTP 200 at the new address; the wheel returned 200 before the rename. The site publicly includes wheel and source archives; license and dependency-notice review remain outstanding. This is a one-off upload, not Git-connected deployment. Rebuild locally with `python website/build.py` using T17 archives in dist/.
 
 **Wording follow-up** — Owner requested removal of experimental/testing-phase descriptions. Product, component, package description and local site wording updated; rebuilt wheel, sdist and site ZIP locally. Distribution identifier remains unchanged. Targeted build, metadata, ZIP integrity and JavaScript syntax checks passed; full clean-install review remains to be repeated.
 
