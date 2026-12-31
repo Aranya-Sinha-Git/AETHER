@@ -2,9 +2,9 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
 
 {
   const preview = document.querySelector("#request-preview");
-  const actions = preview.querySelector(".preview-actions");
+  const selector = preview.querySelector(".preview-selector");
   const output = preview.querySelector(".preview-data");
-  const controls = [...actions.querySelectorAll("button")];
+  const controls = [...selector.querySelectorAll("button")];
   const descriptions = {
     "first question": "There’s no saved answer yet. AETHER calls the model.",
     "identical question": "The question and document scope match. AETHER returns the saved answer.",
@@ -39,7 +39,7 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
     output.querySelector("#hero-calls").textContent = row.provider_calls;
     output.querySelector("#hero-tokens").textContent = row.upstream_prompt_tokens;
     output.querySelector("#hero-version").textContent = row.corpus_version;
-    controls.filter(button => button.hasAttribute("aria-pressed")).forEach(button => {
+    controls.forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.request === key));
     });
     output.dataset.route = cacheHit ? "cache" : "model";
@@ -52,7 +52,7 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
   controls.forEach(button => button.addEventListener("click", () => showRequest(button.dataset.request)));
   showRequest("first question");
   output.hidden = false;
-  actions.hidden = false;
+  selector.hidden = false;
 }
 
 {
@@ -62,8 +62,8 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
   const controls = [...frame.querySelectorAll("[data-step]")];
   const exception = frame.querySelector("#walk-exception");
   const desktop = matchMedia("(min-width: 861px)");
+  const chapterTrigger = () => window.innerHeight * .46;
   let step = 0;
-  let scrollStep = 0;
   let framePending = false;
 
   function showStep(index, announce = false) {
@@ -93,19 +93,26 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
     framePending = true;
     requestAnimationFrame(() => {
       framePending = false;
-      const trigger = window.innerHeight * .46;
+      const trigger = chapterTrigger();
       const next = chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= trigger);
-      if (next < 0 || next === scrollStep || grid.getBoundingClientRect().bottom < trigger) return;
-      scrollStep = next;
+      if (next < 0 || next === step || grid.getBoundingClientRect().bottom < trigger) return;
       showStep(next);
     });
   }
 
-  controls.forEach((button, index) => button.addEventListener("click", () => showStep(index, true)));
+  function jumpToStep(index) {
+    showStep(index, true);
+    if (desktop.matches) {
+      // Place the chapter just inside the same threshold used for scroll-driven selection.
+      window.scrollBy(0, chapters[index].getBoundingClientRect().top - chapterTrigger() + 8);
+    }
+  }
+
+  controls.forEach((button, index) => button.addEventListener("click", () => jumpToStep(index)));
   exception.addEventListener("click", () => {
     const enabled = exception.getAttribute("aria-pressed") === "true";
     exception.setAttribute("aria-pressed", String(!enabled));
-    showStep(1, true);
+    jumpToStep(1);
   });
   window.addEventListener("scroll", syncScrollStep, { passive: true });
   desktop.addEventListener("change", syncScrollStep);

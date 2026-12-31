@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="home-page">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,11 +35,14 @@
         <h2>Request preview</h2>
         <span class="recorded">Recorded replay</span>
       </div>
-      <div class="preview-actions" role="group" aria-label="Choose a recorded request" hidden>
-        <button type="button" data-request="identical question" aria-pressed="false">Ask again</button>
-        <button type="button" data-request="protected role change" aria-pressed="false">Try an exception</button>
-        <button type="button" data-request="changed corpus version" aria-pressed="false">Update the handbook</button>
-        <button type="button" class="reset-request" data-request="first question" aria-label="Reset to first request">↺</button>
+      <div class="preview-selector" hidden>
+        <p id="preview-label">Choose a recording</p>
+        <div class="preview-actions" role="group" aria-labelledby="preview-label">
+          <button type="button" data-request="first question" aria-pressed="true">Login question</button>
+          <button type="button" data-request="identical question" aria-pressed="false">Login repeat</button>
+          <button type="button" data-request="protected role change" aria-pressed="false">Login exception</button>
+          <button type="button" data-request="changed corpus version" aria-pressed="false">GPU rule update</button>
+        </div>
       </div>
       <div class="preview-data" aria-live="polite" aria-atomic="true" hidden>
         <p id="hero-question" class="preview-question"></p>
@@ -173,7 +176,7 @@
       <p id="workload-summary" aria-live="polite"></p>
       <div class="results-layout">
         <div id="workload-chart" role="group" aria-labelledby="workload-title"></div>
-        <aside class="case-study" id="recorded-case" aria-labelledby="case-title" aria-live="polite">
+        <aside class="case-study" id="recorded-case" aria-labelledby="case-title" aria-live="polite" tabindex="-1">
           <div class="case-label">Recorded example</div>
           <h4 id="case-title"></h4>
           <p id="case-question"></p>
@@ -183,6 +186,7 @@
           </dl>
           <p id="case-outcome"></p>
           <a href="#demo" id="replay-case" hidden>Compare this exception in the full replay ↑</a>
+          <button type="button" class="case-back">Back to selected result</button>
         </aside>
       </div>
     </div>

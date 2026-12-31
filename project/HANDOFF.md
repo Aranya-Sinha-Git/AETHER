@@ -4,7 +4,7 @@
 
 T16–T18 CI passed. Independent Gate 4 conditional pass: evidence matched, clean wheel demo passed 7/7. See docs/FINAL-AUDIT.md.
 
-**T16 homepage follow-up** — The local build includes the recorded request preview, scroll-driven walkthrough, prompt inspector and T15 workload explorer. Windows build, JavaScript syntax, offline browser and 14-file ZIP checks passed. CPU suite passed 117 with 8 optional skips. See project/STATUS.md for check coverage. Rebuild locally with `python website/build.py` using the T17 archives in dist/.
+**T16 homepage follow-up** — The local build includes the recorded request preview, scroll-driven walkthrough, prompt inspector and T15 workload explorer. The UI review fixes cover sticky-header focus, mobile chart navigation, synchronized walkthrough chapters and independently labeled recordings. Windows build, JavaScript syntax, offline browser, axe and 14-file ZIP checks passed. CPU suite passed 117 with 8 optional skips. See project/STATUS.md for check coverage. Rebuild locally with `python website/build.py` using the T17 archives in dist/.
 
 **Website** — https://aether-1000.netlify.app/ serves owner-authorized Netlify deploy `6b35f784f5bb5d7651500e4d`, which predates the homepage refresh. The one-off deployment contains the wheel and source archives. The installation guide has Windows PowerShell and macOS/Linux instructions. The macOS/Linux commands remain unrun on those systems.
 

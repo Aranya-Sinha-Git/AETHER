@@ -4,6 +4,7 @@
   const chart = explorer.querySelector("#workload-chart");
   const caseStudy = explorer.querySelector(".case-study");
   const replayLink = caseStudy.querySelector("#replay-case");
+  const stackedResults = matchMedia("(max-width: 700px)");
   const format = new Intl.NumberFormat("en-US");
   const configurations = {
     baseline: "Baseline",
@@ -72,10 +73,11 @@
         const count = document.createElement("strong");
         count.textContent = metric.key === "tokens" ? format.format(value) : `${value}/${denominator}`;
         bar.append(name, track, count);
-        bar.addEventListener("click", event => {
+        bar.addEventListener("click", () => {
           showExample(mode, metric.key);
-          if (event.detail && matchMedia("(max-width: 700px)").matches) {
-            caseStudy.scrollIntoView({ block: "nearest" });
+          if (stackedResults.matches) {
+            caseStudy.focus({ preventScroll: true });
+            caseStudy.scrollIntoView({ block: "start" });
           }
         });
         group.append(bar);
@@ -86,6 +88,9 @@
   }
 
   workload.addEventListener("change", renderWorkload);
+  caseStudy.querySelector(".case-back").addEventListener("click", () => {
+    chart.querySelector('[aria-pressed="true"]').focus();
+  });
   replayLink.addEventListener("click", () => {
     document.querySelector("#scenario-select").value = "compression-exception";
     const mode = document.querySelector("#configuration-select");
