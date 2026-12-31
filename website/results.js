@@ -47,6 +47,7 @@
       const group = document.createElement("section");
       group.className = "metric-group";
       const heading = document.createElement("h4");
+      heading.id = `metric-title-${metric.key}`;
       heading.textContent = metric.label;
       group.append(heading);
       for (const [mode, label] of Object.entries(configurations)) {
@@ -59,6 +60,7 @@
         bar.dataset.mode = mode;
         bar.dataset.metric = metric.key;
         bar.setAttribute("aria-controls", "recorded-case");
+        bar.setAttribute("aria-describedby", heading.id);
         const name = document.createElement("span");
         name.textContent = label;
         const track = document.createElement("span");
@@ -69,7 +71,6 @@
         track.append(fill);
         const count = document.createElement("strong");
         count.textContent = metric.key === "tokens" ? format.format(value) : `${value}/${denominator}`;
-        bar.setAttribute("aria-label", `${metric.label}, ${label}, ${count.textContent}. Show recorded example`);
         bar.append(name, track, count);
         bar.addEventListener("click", event => {
           showExample(mode, metric.key);

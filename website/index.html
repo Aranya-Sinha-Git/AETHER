@@ -44,7 +44,7 @@
       <div class="preview-data" aria-live="polite" aria-atomic="true" hidden>
         <p id="hero-question" class="preview-question"></p>
         <p id="hero-change" class="preview-change" hidden></p>
-        <div class="preview-route" aria-label="Request route">
+        <div class="preview-route" role="group" aria-label="Request route">
           <span class="route-node">Question</span><span class="route-link" aria-hidden="true"></span>
           <span class="route-node">Check</span><span class="route-link" aria-hidden="true"></span>
           <strong class="route-node" id="hero-route"></strong>
@@ -96,7 +96,7 @@
               <button type="button" data-step="2">Answer</button>
             </div>
             <p id="walk-question" class="walk-question"></p>
-            <div class="walk-routes" aria-label="Routes">
+            <div class="walk-routes" role="group" aria-label="Routes">
               <div data-path="cache">Saved answer</div><div data-path="model">Local model</div>
             </div>
             <p id="walk-detail" class="walk-detail"></p>
@@ -172,7 +172,7 @@
       </div>
       <p id="workload-summary" aria-live="polite"></p>
       <div class="results-layout">
-        <div id="workload-chart" aria-labelledby="workload-title"></div>
+        <div id="workload-chart" role="group" aria-labelledby="workload-title"></div>
         <aside class="case-study" id="recorded-case" aria-labelledby="case-title" aria-live="polite">
           <div class="case-label">Recorded example</div>
           <h4 id="case-title"></h4>
