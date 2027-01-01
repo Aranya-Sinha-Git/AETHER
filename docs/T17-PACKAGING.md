@@ -9,7 +9,7 @@ Verified on Windows 11 with CPython 3.13.6, pip 25.2, `build==1.6.1` and isolate
 .\.venv\Scripts\python.exe -m build --outdir dist
 ```
 
-Artifacts: `aether_local_experiment-0.1.0-py3-none-any.whl` and `aether_local_experiment-0.1.0.tar.gz`. They are ignored local build outputs; neither was committed or uploaded.
+The build produced a local version 0.1.0 wheel and source archive. Both archives are ignored by Git.
 
 For the outside-checkout test, a new `.venv-t17` was installed from the wheel with `--no-index` and a temporary wheelhouse in `%TEMP%`. The wheelhouse held the pinned NumPy, FastAPI and HTTPX wheels plus their dependencies. From `%TEMP%`, the installed package passed `python -I -c "import aether; print(aether.__file__)"`; the import resolved to `.venv-t17\Lib\site-packages`, not the checkout. `pip check` reported no broken requirements.
 
@@ -33,8 +33,12 @@ The rebuilt source distribution has 53 files. It includes the shared test helper
 
 On Windows 11 with CPython 3.13.6 and `build==1.6.1`, `python -m build` built the wheel from the source archive. In a fresh environment outside the checkout, install that wheel with `python -m pip install --only-binary=:all: "<wheel-path>[dev,compression,cluster,hnsw]"`, then run `python -m unittest discover -s tests -q` from the extracted archive. The suite passed 121 tests with four CUDA skips and zero failures. The focused CUDA suite passed 5/5 separately from the extracted archive on an RTX 4060 Laptop GPU using the existing CUDA runtime and the rebuilt package. `python -m pip check` was clean, and the installed `aether-demo` passed 7/7.
 
-The Windows `sdist` CI job builds both distributions, installs the wheel and runs the bundled suite from the extracted archive. The locally verified source archive is `dist/aether_local_experiment-0.1.0.tar.gz` with SHA-256 `861c279536de30c895deacec140adc7c2e7d3b36a44f4bc0a8d81a76e4e7a7fe`.
+The Windows `sdist` CI job builds both distributions, installs the wheel and runs the bundled suite from the extracted archive. The source archive verified in this repair had SHA-256 `861c279536de30c895deacec140adc7c2e7d3b36a44f4bc0a8d81a76e4e7a7fe`.
+
+## aether-local download artifacts · 2027-01-01
+
+The local download filenames are `aether_local-0.1.0-py3-none-any.whl` and `aether_local-0.1.0.tar.gz`. Installing the rebuilt wheel in a fresh Windows 11 / CPython 3.13.6 environment and testing from the extracted source archive passed 121 tests with four CUDA skips. The installed walkthrough passed 7/7 and `python -m pip check` reported no broken requirements. The two file digests are in the rebuilt site's `SHA256SUMS.txt`.
 
 ## Distribution status
 
-The PyPI JSON lookup for `aether-local-experiment` returned 404 on 2026-12-31. The name remains provisional and unreserved; the lookup does not reserve the name. No registry upload or publication occurred. The repository currently has no license file, so package publication remains blocked until the owner selects and supplies a project license. Third-party model weights remain outside the wheel and repository.
+The Python distribution is `aether-local`. See the [publication checklist](PUBLICATION-CHECKLIST.md) for registry and licensing requirements.

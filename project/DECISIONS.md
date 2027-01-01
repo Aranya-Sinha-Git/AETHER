@@ -153,3 +153,7 @@ The homepage explains AETHER, offers the download and installation, and links to
 ## D41 - 2027-01-01 - Bundle the inputs needed by source archive tests
 
 Keep the existing test suite in the source distribution. List the shared test helper, frozen synthetic T15 inputs and runner, and optional cluster implementation explicitly in `MANIFEST.in`. Verify the extracted archive in Windows CI using its built wheel. The wheel continues to contain only the installed package and its metadata.
+
+## D42 - 2027-01-01 - Use aether-local for the Python distribution
+
+Use capability-focused product descriptions and the `aether-local` distribution name for the wheel, source archive and website downloads. Keep the version, Python import and console commands. Use a fresh environment when switching from an earlier download so two distributions do not share installed files. The PyPI JSON endpoint returned HTTP 404 for this name on 2027-01-01. Confirm name availability before registry publication.

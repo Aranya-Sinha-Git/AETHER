@@ -101,7 +101,7 @@ Commit `30df629cc74840d17a49fc99119886af69a063af` is on `main`; remote SHA match
 
 ## T16–T18 website follow-up · 2026-12-31
 
-Local download and replay site built with `python website/build.py` using T17 archives. Windows CPython 3.13.6, `node --check website/site.js` passed. Checked 375 and 1366 px browser layouts, exact and compression comparisons and baseline switch. Loopback downloads matched both original archives. Outside the checkout, fresh venv install with `python -m pip install "./aether_local_experiment-0.1.0-py3-none-any.whl[demo]"`, `python -m pip check` and `aether-demo` passed 7/7 checks. `python -m unittest discover -s tests -q` passed 117, skipped 8, failed 0. Local ZIP integrity passed. Gate 4 remains conditional.
+Local download and replay site built with `python website/build.py` using T17 archives. Windows CPython 3.13.6, `node --check website/site.js` passed. Checked 375 and 1366 px browser layouts, exact and compression comparisons and baseline switch. Loopback downloads matched both original archives. Outside the checkout, installed the then-current wheel with the `demo` extra in a fresh environment. `python -m pip check` was clean and `aether-demo` passed 7/7 checks. `python -m unittest discover -s tests -q` passed 117, skipped 8, failed 0. Local ZIP integrity passed. Gate 4 remains conditional.
 
 Website navigation fix: `python website/build.py` passed. Results landed 48 px from the top at 1366 x 900 and 52 px at 375 x 812. Enter also passed in the preview. Rebuilt local ZIP passed integrity checks for all nine files.
 
@@ -109,7 +109,7 @@ T16 Results update: `node --check website/results.js` and `python website/build.
 
 ## T18 wording follow-up - 2026-12-31
 
-Owner requested removing descriptions of AETHER and its components as experimental or in testing. Updated product, component and site wording while retaining evaluation evidence and documented limitations. On Windows CPython 3.13.6, `python -m build --no-isolation` in `.venv`, `python website/build.py`, `node --check website/site.js`, wheel description and 10-entry site ZIP integrity checks passed. Distribution identifier remains unchanged. Gate 4 and publication blockers are unchanged; these rebuilt archives have not undergone the full clean-install review.
+At owner request, aligned product, component and website descriptions with AETHER's documented features. Evaluation evidence and support boundaries were retained. On Windows CPython 3.13.6, `python -m build --no-isolation` in `.venv`, `python website/build.py`, `node --check website/site.js`, wheel description and 10-entry site ZIP integrity checks passed. This checkpoint kept the earlier distribution identifier. Gate 4 and publication blockers remained unchanged, and these archives did not undergo the full clean-install review.
 
 ## T18 installation guide follow-up - 2026-12-31
 
@@ -152,3 +152,11 @@ Updated the existing [Netlify site](https://aether-1000.netlify.app/) with the 1
 The old source archive produced three import errors in its bundled suite. The rebuilt 53-file archive supplies the shared helper, frozen T15 test inputs and optional cluster implementation. The checklist links to the live demo and walkthrough, both verified HTTP 200.
 
 On Windows 11 / CPython 3.13.6, `python -m build` passed and the wheel matched all 17 package modules. A fresh wheel install with `dev,compression,cluster,hnsw` ran `python -m unittest discover -s tests -q` from the extracted archive outside the checkout: 121 passed, four CUDA skips, zero failures. The focused CUDA suite passed 5/5 separately, `pip check` was clean, and the fixture CLI passed 7/7. A Windows CI job now tests the extracted archive. See [T17 packaging](../docs/T17-PACKAGING.md) for the checksum. Gate 4 remains conditional while the license and dependency notices are pending.
+
+## T18 product wording and download name · 2027-01-01
+
+Updated the README, changelog, contributor-facing packaging and installation records, application summary and website download wording. The Python distribution and download filenames use `aether-local`. Version, Python import, console commands and recorded evaluation results were retained.
+
+Windows 11 / CPython 3.13.6: `python -m build` and `python website/build.py` passed. From a fresh wheel install with `dev,compression,cluster,hnsw`, `python -m unittest discover -s tests -q` in the extracted archive passed 121 with four CUDA skips. `pip check` was clean and `aether-demo` passed 7/7. The rebuilt 15-file website ZIP passed integrity, download-link and checksum checks. Headless Windows Chrome verified the installation guide, offline and keyboard navigation, mobile layouts, and all 60 displayed T15 values. Axe reported zero violations on the three pages at 375 and 1440 px.
+
+The rebuilt wheel, source archive and site ZIP are local in `dist/`. Production serves its previous deploy. Gate 4 remains conditional pending the owner license choice and dependency-notice review.

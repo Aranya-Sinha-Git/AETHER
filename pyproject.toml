@@ -3,7 +3,7 @@ requires = ["setuptools>=77,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aether-local-experiment"
+name = "aether-local"
 version = "0.1.0"
 description = "CPU-first local documentation middleware"
 requires-python = ">=3.13,<3.14"

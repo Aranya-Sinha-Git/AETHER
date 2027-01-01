@@ -6,7 +6,7 @@ The [recorded demo](https://aether-1000.netlify.app/demo) and [detailed walkthro
 
 - [ ] Select the project's license and add the exact approved `LICENSE` text.
 - [ ] Confirm ownership and redistribution rights for project content and the separately downloaded model, tokenizer and evaluation artifacts.
-- [ ] Resolve the distribution name. The lookup for `aether-local-experiment` returned 404 on 2026-12-31; that does not reserve it.
+- [ ] Confirm `aether-local` is available on the package registry immediately before publication.
 - [ ] Explicitly authorize any package upload, website deployment or external application submission.
 
 ## Pre-publication verification
@@ -16,7 +16,7 @@ The [recorded demo](https://aether-1000.netlify.app/demo) and [detailed walkthro
 - [ ] Install the wheel outside the checkout and run `aether-demo` with no model download or runtime network access.
 - [ ] Inspect wheel and source-archive contents for credentials, local paths, private traces, cache databases, model weights and unexpected files.
 - [ ] Review [third-party dependency inventory](../THIRD-PARTY-NOTICES.md), exact pinned package notices and transitive dependencies.
-- [ ] Recheck the repository and package registry name immediately before release.
+- [ ] Verify the repository destination immediately before release.
 - [ ] Confirm README claims against the committed T10/T15 evidence and preserve the T15 negative results.
 - [ ] Verify the chosen destination, links and access controls after the owner authorizes publication.
 - [ ] If hosting is approved, run keyboard, mobile, offline and privacy checks against the hosted copy.

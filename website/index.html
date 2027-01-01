@@ -34,7 +34,7 @@
   <section class="wrap lower" id="install" aria-labelledby="install-title">
     <div><h2 id="install-title">Install AETHER</h2>
       <p>Follow the steps to install AETHER and run its offline walkthrough. You need Python 3.13 and internet access to install dependencies.</p>
-      <p>The walkthrough runs seven checks with prepared answers. You can run it without downloading a model.</p>
+      <p>The walkthrough uses prepared answers and runs without a model download.</p>
       <a href="$source" download>Source archive ↓</a> &nbsp; <a href="SHA256SUMS.txt">SHA-256 checksums</a>
     </div>
     <div class="install-guide" id="install-guide">
@@ -54,7 +54,7 @@
       </div>
       <div class="install-step">
         <h3>3. Create a virtual environment</h3>
-        <p>Run this in the same folder to keep AETHER's dependencies separate.</p>
+        <p>If this folder already has a <code>.venv</code>, move the wheel to a new folder and open a terminal there before continuing.</p>
         <div class="terminal"><pre data-os="windows"><code>python -m venv .venv</code></pre><pre data-os="unix"><code>python3.13 -m venv .venv</code></pre></div>
       </div>
       <div class="install-step">
@@ -64,7 +64,7 @@
       </div>
       <div class="install-step">
         <h3>5. Run the walkthrough</h3>
-        <p>Run the offline demo. It reports seven checks covering service health, caching and invalidation.</p>
+        <p>See service health, answer reuse and cache clearing in the offline walkthrough.</p>
         <div class="terminal"><pre data-os="windows"><code>.\.venv\Scripts\aether-demo.exe</code></pre><pre data-os="unix"><code>./.venv/bin/aether-demo</code></pre></div>
       </div>
       <div class="install-actions" hidden>

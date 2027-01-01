@@ -1,6 +1,6 @@
 # Install and develop
 
-The verified baseline is Windows 11, CPython 3.13.6, pip 25.2 and setuptools 78.1.0. The base install is CPU-only and does not load model or GPU packages. Distribution name `aether-local-experiment` returned HTTP 404 from the PyPI JSON API on 2026-12-31; it remains provisional and unreserved. No release has been uploaded.
+The Python distribution is `aether-local`. The base install is CPU-only and keeps model and GPU dependencies optional. The commands below use Windows 11, CPython 3.13.6, pip 25.2 and setuptools 78.1.0. Use a fresh virtual environment when switching from an earlier AETHER download.
 
 Create a base environment from a checkout:
 

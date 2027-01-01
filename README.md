@@ -1,6 +1,6 @@
 # AETHER
 
-**How much local inference can a documentation assistant avoid while still answering from the right user, source version and evidence?** AETHER is a CPU-first middleware built to measure that trade-off. It combines scoped exact caching with conservative semantic verification and evidence compression, then records where those mechanisms save work and where they harm answer quality.
+AETHER is CPU-first middleware for local documentation assistants. It reduces repeat inference by reusing answers scoped to the user and document version. It verifies candidate semantic matches and selects supporting passages to shorten prompts.
 
 ## Try the offline walkthrough
 
@@ -12,9 +12,9 @@ python -m venv .venv
 .\.venv\Scripts\aether-demo.exe
 ```
 
-The command checks health and readiness, a first exact miss, a repeated exact hit, scoped cache clearing, a fresh miss after invalidation, and the provider-call count. It is an installation smoke demonstration, not model output or answer-quality evidence. The wheel workflow is recorded in [T17 packaging evidence](docs/T17-PACKAGING.md).
+The walkthrough shows an initial cache miss, an identical question served from cache, and a fresh answer after clearing the cache. It also reports service health and provider calls. For a downloadable wheel, see the [installation page](https://aether-1000.netlify.app/#install).
 
-The [saved interactive replay](demo/index.html) opens locally in a browser. It compares selected scenarios and displays saved cache decisions, source passages, prompt tokens, latency and answer checks. It is synthetic replay data and has no live inference backend or hosted URL.
+The recorded replay shows cache decisions, source passages, prompt tokens, latency and answer checks for selected requests. Open the [interactive demo](https://aether-1000.netlify.app/demo) or the [offline replay](demo/index.html).
 
 ## What the evaluation found
 
@@ -75,18 +75,17 @@ For the complete T10 local-model walkthrough, model and tokenizer setup, and exa
 - The 2,238.3 MiB memory result came from a separate run on one Windows laptop.
 - HNSW, CUDA similarity and distributed cache are optional components. The distributed cache used local processes and one coordinator, not a multi-host deployment.
 - The verified support boundary is Windows 11 with CPython 3.13.6. Other operating systems and Python versions are unverified; see [the support matrix](docs/SUPPORT.md).
-- No hosted demo, package upload or application link exists. The repository has no project license, so publication is blocked pending the owner's license choice.
 
 ## Project links
 
 - [T15 evaluation report](docs/T15-EVALUATION.md)
-- [Interactive local replay](demo/index.html)
+- [Interactive demo](https://aether-1000.netlify.app/demo)
 - [Installation and developer guide](docs/DEVELOPMENT.md)
 - [Support matrix](docs/SUPPORT.md)
 - [Contribution guide](CONTRIBUTING.md)
 - [Third-party dependency inventory](THIRD-PARTY-NOTICES.md)
 - [Changelog](CHANGELOG.md)
-- [Application summary draft](docs/APPLICATION-SUMMARY.md)
+- [Application summary](docs/APPLICATION-SUMMARY.md)
 - [Recording outline](docs/T18-RECORDING-OUTLINE.md)
 - [Final audit and Gate 4 report](docs/FINAL-AUDIT.md)
 - [Publication checklist](docs/PUBLICATION-CHECKLIST.md)
