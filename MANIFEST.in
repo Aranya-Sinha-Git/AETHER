@@ -1,0 +1,12 @@
+include tests/gate1_helpers.py
+
+# Frozen synthetic inputs used by the T15 integrity and scoring tests.
+include scripts/evaluate_t15.py
+include project/t15-data-lock.json
+include project/t15-run-manifest.json
+include project/t15-blind-dataset.json
+
+# Source-only implementation needed by the optional cluster tests.
+include experiments/__init__.py
+include experiments/cluster/__init__.py
+include experiments/cluster/distributed_cache.py

@@ -10,6 +10,27 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install ".[dev,compression]"
       - run: python -m unittest discover -s tests -v
+  sdist:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "build==1.6.1"
+      - run: python -m build --outdir "$env:RUNNER_TEMP/aether-dist"
+      - name: Install the wheel built from the source archive
+        run: |
+          $wheel = Get-ChildItem "$env:RUNNER_TEMP/aether-dist" -Filter '*.whl'
+          python -m pip install "$($wheel.FullName)[dev,compression,cluster]"
+      - name: Run the bundled suite from the extracted source archive
+        run: |
+          $archive = Get-ChildItem "$env:RUNNER_TEMP/aether-dist" -Filter '*.tar.gz'
+          $output = New-Item -ItemType Directory "$env:RUNNER_TEMP/aether-source"
+          tar -xzf $archive.FullName -C $output.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location (Get-ChildItem -LiteralPath $output.FullName -Directory).FullName
+          python -m unittest discover -s tests -v
   hnsw-optional:
     runs-on: windows-latest
     steps:

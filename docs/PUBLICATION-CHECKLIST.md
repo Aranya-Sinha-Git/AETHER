@@ -1,18 +1,18 @@
 # Publication preparation checklist
 
-Repository and demo work is prepared locally. Completing this list requires owner decisions and separate authorization; no item below implies publication has occurred.
+The [recorded demo](https://aether-1000.netlify.app/demo) and [detailed walkthrough](https://aether-1000.netlify.app/how-it-works) are live. Package publication still requires the owner decisions and verification below.
 
 ## Blocked owner decisions
 
 - [ ] Select the project's license and add the exact approved `LICENSE` text.
 - [ ] Confirm ownership and redistribution rights for project content and the separately downloaded model, tokenizer and evaluation artifacts.
 - [ ] Resolve the distribution name. The lookup for `aether-local-experiment` returned 404 on 2026-12-31; that does not reserve it.
-- [ ] Decide whether to host the static replay and provide its destination. No hosted URL exists.
 - [ ] Explicitly authorize any package upload, website deployment or external application submission.
 
 ## Pre-publication verification
 
 - [ ] Rebuild wheel and source distribution from the reviewed commit in a clean CPU environment.
+- [ ] Run the bundled suite from the extracted source archive outside the checkout.
 - [ ] Install the wheel outside the checkout and run `aether-demo` with no model download or runtime network access.
 - [ ] Inspect wheel and source-archive contents for credentials, local paths, private traces, cache databases, model weights and unexpected files.
 - [ ] Review [third-party dependency inventory](../THIRD-PARTY-NOTICES.md), exact pinned package notices and transitive dependencies.

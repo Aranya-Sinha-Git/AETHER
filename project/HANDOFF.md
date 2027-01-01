@@ -1,11 +1,9 @@
 # Current handover
 
-**2026-12-31 — T17 verified; T18 publication readiness blocked after Gate 4 conditional pass.** T15 remains frozen: 1,620 observations, 6 configurations, 5 workloads, 0 HTTP errors, 0 approved semantic hits, 71.9–76.1% prompt-token reduction, lower accuracy on 2 workloads, and 2,238.3 MiB peak working set in a separate repeat. Do not tune against the blind dataset.
+**2027-01-01 — T18 source archive repair verified locally.** `dist/aether_local_experiment-0.1.0.tar.gz` includes the fixtures and support code needed by its tests. Windows 11 / CPython 3.13.6: installed the rebuilt wheel in a fresh environment and tested from the extracted archive. 121 passed, four CUDA skips, zero failures. Focused CUDA 5/5, fixture CLI 7/7, and `pip check` clean. See [T17 packaging](../docs/T17-PACKAGING.md) for commands and the archive checksum.
 
-T16–T18 CI passed. Independent Gate 4 conditional pass: evidence matched, clean wheel demo passed 7/7. See docs/FINAL-AUDIT.md.
+**Website** — The checklist links to the live [demo](https://aether-1000.netlify.app/demo) and [walkthrough](https://aether-1000.netlify.app/how-it-works). Both returned HTTP 200. Production still serves deploy `6b3608a50c2ebf9be74c54bd` from `4ff126c`. The rebuilt archive is local. The macOS/Linux install commands remain unrun on those platforms.
 
-**T16 page split** — The homepage now covers the product and installation. The Cedar rules, interactive demos, walkthrough and results are on `demo.html`. Five legacy homepage bookmarks still reach their sections. The offline browser, axe and 15-file ZIP checks passed. CPU suite passed 117 with 8 optional skips. See project/STATUS.md for coverage. Rebuild with `python website/build.py` using the T17 archives in dist/.
+**T15** — The evaluation remains frozen. It recorded 1,620 observations, zero HTTP errors, zero approved semantic hits, 71.9–76.1% prompt-token reduction and lower accuracy on two workloads. Do not tune against the blind dataset.
 
-**Website** — https://aether-1000.netlify.app/ serves production deploy `6b3608a50c2ebf9be74c54bd` from `4ff126c`. The dedicated demo is at https://aether-1000.netlify.app/demo. Live checks passed for the homepage, demo, detailed walkthrough, and legacy bookmarks. All 15 public paths returned HTTP 200 and both package checksums matched. The macOS/Linux installation commands remain unrun on those systems.
-
-**Resume** — Obtain owner license choice, review dependency notices, rebuild archives and site, then repeat final review. The website is public; no package registry release has occurred.
+**Resume** — Gate 4 remains conditional. Obtain the owner license choice, review pinned and transitive dependency notices, and repeat the release checks for the exact distribution candidates. Replacing the public downloads requires a separately authorized deployment.

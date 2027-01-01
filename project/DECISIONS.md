@@ -149,3 +149,7 @@ Use the recorded T10 accessible-sessions exception for the hero’s reuse reject
 ## D40 - 2026-12-31 - Keep the public demo separate from the homepage
 
 The homepage explains AETHER, offers the download and installation, and links to the demo. The dedicated demo introduces Cedar as fictional and shows its rules alongside the saved requests, prompt comparison and evaluation results. Older homepage fragment links forward to the same sections of the demo when JavaScript is available. The full recorded walkthrough remains available as a detail page.
+
+## D41 - 2027-01-01 - Bundle the inputs needed by source archive tests
+
+Keep the existing test suite in the source distribution. List the shared test helper, frozen synthetic T15 inputs and runner, and optional cluster implementation explicitly in `MANIFEST.in`. Verify the extracted archive in Windows CI using its built wheel. The wheel continues to contain only the installed package and its metadata.

@@ -15,7 +15,7 @@ For the outside-checkout test, a new `.venv-t17` was installed from the wheel wi
 
 ## Contents and optional dependencies
 
-The wheel has 17 Python modules, matching every `src/aether/**/*.py` file, plus the `aether-demo` and `aether-serve` console entry points. It contains no test suite, model weights, runtime cache, project evidence or private trace files. The 44-file source archive contains the package, README, build metadata and source tests; it contains no `project/`, `docs/`, model weights, cache database or environment directory.
+The wheel has 17 Python modules, matching every `src/aether/**/*.py` file, plus the `aether-demo` and `aether-serve` console entry points. It contains no test suite, model weights, runtime cache, project evidence or private trace files. The original 44-file source archive contained the package, README, build metadata and source tests. The T18 follow-up below records the rebuilt archive.
 
 The clean demo-extra install did not have `llama_cpp`, PyTorch, FastEmbed, ONNX Runtime or FAISS. The optional `demo` extra adds only FastAPI and HTTPX for the no-model walkthrough. The `models`, `retrieval`, `verification`, `hnsw` and `cluster` extras remain separate from the CPU base install.
 
@@ -26,6 +26,14 @@ From outside the checkout, the installed `aether-demo` command passed all seven 
 After installing the gateway extra, the installed service command was started on loopback with a deliberately missing model path. `/health` returned 200, `/ready` returned 503 as expected, and `DELETE /admin/cache` returned 200 with zero records affected. The process was stopped after the check. No model inference was performed in T17.
 
 The full CPU suite ran with `python -m unittest discover -s tests -q`: 125 total, 117 passed and 8 optional skips. `pip check` passed in both the development and clean wheel environments. The offline walkthrough uses an in-process ASGI transport and did not require a network connection at runtime.
+
+## T18 source archive verification · 2027-01-01
+
+The rebuilt source distribution has 53 files. It includes the shared test helper, the T15 evaluation runner and its three frozen synthetic inputs, and the implementation imported by the optional cluster tests. The archive contains no recorded benchmark outputs, model weights, cache databases or environments. All 17 wheel modules match the checkout.
+
+On Windows 11 with CPython 3.13.6 and `build==1.6.1`, `python -m build` built the wheel from the source archive. In a fresh environment outside the checkout, install that wheel with `python -m pip install --only-binary=:all: "<wheel-path>[dev,compression,cluster,hnsw]"`, then run `python -m unittest discover -s tests -q` from the extracted archive. The suite passed 121 tests with four CUDA skips and zero failures. The focused CUDA suite passed 5/5 separately from the extracted archive on an RTX 4060 Laptop GPU using the existing CUDA runtime and the rebuilt package. `python -m pip check` was clean, and the installed `aether-demo` passed 7/7.
+
+The Windows `sdist` CI job builds both distributions, installs the wheel and runs the bundled suite from the extracted archive. The locally verified source archive is `dist/aether_local_experiment-0.1.0.tar.gz` with SHA-256 `861c279536de30c895deacec140adc7c2e7d3b36a44f4bc0a8d81a76e4e7a7fe`.
 
 ## Distribution status
 
