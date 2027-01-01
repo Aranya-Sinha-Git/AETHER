@@ -160,3 +160,7 @@ Updated the README, changelog, contributor-facing packaging and installation rec
 Windows 11 / CPython 3.13.6: `python -m build` and `python website/build.py` passed. From a fresh wheel install with `dev,compression,cluster,hnsw`, `python -m unittest discover -s tests -q` in the extracted archive passed 121 with four CUDA skips. `pip check` was clean and `aether-demo` passed 7/7. The rebuilt 15-file website ZIP passed integrity, download-link and checksum checks. Headless Windows Chrome verified the installation guide, offline and keyboard navigation, mobile layouts, and all 60 displayed T15 values. Axe reported zero violations on the three pages at 375 and 1440 px.
 
 The rebuilt wheel, source archive and site ZIP are local in `dist/`. Production serves its previous deploy. Gate 4 remains conditional pending the owner license choice and dependency-notice review.
+
+## T16 live site badge · 2027-01-01
+
+Turned off the Powered by Netlify badge in the live project's General settings at the owner's request. Netlify confirmed the setting was saved and a fresh Windows Chrome tab showed the [homepage](https://aether-1000.netlify.app/) without the badge frame. Current deploy `6b3608a50c2ebf9be74c54bd` remained active.
