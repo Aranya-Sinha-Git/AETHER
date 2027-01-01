@@ -164,3 +164,9 @@ The rebuilt wheel, source archive and site ZIP are local in `dist/`. Production 
 ## T16 live site badge · 2027-01-01
 
 Turned off the Powered by Netlify badge in the live project's General settings at the owner's request. Netlify confirmed the setting was saved and a fresh Windows Chrome tab showed the [homepage](https://aether-1000.netlify.app/) without the badge frame. Current deploy `6b3608a50c2ebf9be74c54bd` remained active.
+
+## T16–T18 aether-local production deployment · 2027-01-01
+
+At the owner's request, published the verified 15-file website bundle from `522893d` to the existing [AETHER site](https://aether-1000.netlify.app/) through Netlify's manual upload. Deploy `6b376c35279b29506c59237c` was published at 09:04:57 UTC and verified as current and ready. All 15 live paths returned HTTP 200. The 12 non-HTML files, including both package downloads and the checksum file, matched the uploaded bundle byte for byte.
+
+Windows Chrome displayed the new wheel filename in both the Windows PowerShell and macOS/Linux commands on the [installation page](https://aether-1000.netlify.app/#install). The badge frame was absent and Netlify confirmed the project badge setting is off. The website provides direct downloads. The package registry release remains pending the license choice and dependency-notice review.
