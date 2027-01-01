@@ -165,3 +165,7 @@ Keep the introduction, downloads and installation first on the homepage. Render 
 ## D07 · Hosted provider follow-up
 
 Owner requested online model providers. Configure one provider and model per gateway process and keep provider credentials server-side, separate from the gateway credential. Send prompts only when the owner selects a hosted provider. Hosted responses are not eligible for cache reuse or context compression until immutable provider/model identity and exact tokenizer accounting have been established. Provider readiness reports configuration rather than a network or credential check. Live provider access and model-specific settings require further verification; the website remains a recorded static demo. Retain historical local-experiment descriptions and the existing distribution name for accuracy and compatibility.
+
+## D44 - 2027-01-01 - Describe AETHER as a prompt router
+
+Lead product descriptions with the central decision: return a saved answer only when its scope and validity checks pass; otherwise send the request to inference. Describe prompt compression as a separate local integrated capability. State that the installed gateway supports exact reuse and that hosted-provider mode currently bypasses reuse and compression. Do not imply that the static website routes live requests.

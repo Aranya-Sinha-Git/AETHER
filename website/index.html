@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AETHER — Inference middleware</title>
-  <meta name="description" content="Download AETHER for Python 3.13 and explore how caching and context compression affect documentation answers.">
+  <meta name="description" content="Explore AETHER's documentation prompt routing, exact saved-answer reuse, recorded verification examples and prompt compression.">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="$stylesheet">
 </head>
@@ -22,7 +22,7 @@
     <div class="pitch">
       <div class="tag"><span></span> For AI assistants</div>
       <h1 id="hero-title">Fewer calls.<br><em>Smaller prompts.</em></h1>
-      <p>AETHER helps AI assistants answer questions about documentation. It can reuse a saved answer or send the model fewer passages to read.</p>
+      <p>AETHER routes documentation questions. In the local integrated flow, it returns a saved answer when checks show it still applies; otherwise, it sends the question to a model. The downloaded gateway supports exact-match reuse; hosted-provider requests currently bypass reuse and compression.</p>
       <div class="actions">
         <a class="button primary" href="$wheel" download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download AETHER</a>
@@ -45,7 +45,7 @@
       <p class="install-progress" id="install-progress" aria-live="polite"></p>
       <div class="install-step">
         <h3>1. Download the wheel</h3>
-        <p>Save the <a href="$wheel" download>Python wheel</a>, the file that contains the AETHER package. Then open a terminal in the folder containing it.</p>
+        <p>Create a new, empty folder. Save the <a href="$wheel" download>Python wheel</a>, the file that contains the AETHER package, in that folder. Then open a terminal there.</p>
       </div>
       <div class="install-step">
         <h3>2. Check Python</h3>
@@ -54,7 +54,7 @@
       </div>
       <div class="install-step">
         <h3>3. Create a virtual environment</h3>
-        <p>If this folder already has a <code>.venv</code>, move the wheel to a new folder and open a terminal there before continuing.</p>
+        <p>This creates an isolated Python environment named <code>.venv</code> in the current folder. If <code>.venv</code> already exists, choose a different folder first.</p>
         <div class="terminal"><pre data-os="windows"><code>python -m venv .venv</code></pre><pre data-os="unix"><code>python3.13 -m venv .venv</code></pre></div>
       </div>
       <div class="install-step">

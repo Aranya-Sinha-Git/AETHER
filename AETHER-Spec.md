@@ -1,11 +1,11 @@
 # AETHER  /  Product and engineering specification
 Aranya Sinha · Proposed 0.1 · 24-hour sprint target, validation may continue · Target incremental spend ₹0
 
-**Core question.** How many local model calls and input tokens can we save on a documentation assistant before we start returning answers to the wrong questions?
+**Core question.** Which documentation questions can safely use a saved answer, and when inference is needed, how many input tokens can we save without returning an answer to the wrong question?
 
 ## S1 · Product and demo
 
-Build a local Python package and HTTP gateway for developers answering repeated questions about versioned documentation. Start with a fictional campus computing service called Cedar. Write the short handbook yourself so every fact, exception and version is auditable. Use English, single-turn questions and public demo content. AETHER is a working name. Check package and repository names before release.
+Build Python middleware and an HTTP gateway for developers answering questions about versioned documentation. Its central decision is whether a request can use a valid saved answer or must go to inference. Start with a fictional campus computing service called Cedar. Write the short handbook yourself so every fact, exception and version is auditable. Use English, single-turn questions and public demo content. AETHER is a working name. Check package and repository names before release.
 
 **The first 60 seconds of the demo**
 
@@ -19,7 +19,7 @@ Build a local Python package and HTTP gateway for developers answering repeated 
 | Switch to v2, where students get 3 hours. Repeat the first question. | Miss in the new document version |
 | Open the compression view | Highlight retained evidence and show actual before/after tokens and answers |
 
-Provide a sample integration, readable failure messages, an opt-out and a way to clear a namespace. The public site replays measured, sanitised traces. Only the local app runs live inference. Label both modes continuously. No paid API, user accounts, training, general chat memory or production availability promise.
+Provide a sample integration, readable failure messages, an opt-out and a way to clear a namespace. The gateway supports local inference and an owner-selected hosted provider. Hosted-provider requests currently bypass answer reuse and compression until provider identity and exact tokenizer accounting are established; provider access may incur charges. The public site replays measured, sanitised traces and does not run live inference. Label replay and live modes continuously. No user accounts, training, general chat memory or production availability promise.
 
 **Release boundary.** Ship the CPU gateway, exact and verified semantic caching, extractive compression, tests, evidence report, Python package and demo first. Library-backed HNSW, GPU similarity and three-node routing are separately testable components. Keep unfinished components off the default path. Do not sacrifice evidence collection to complete an extension.
 

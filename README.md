@@ -1,6 +1,6 @@
 # AETHER
 
-AETHER is CPU-first middleware for documentation assistants. It reduces repeat inference by reusing answers scoped to the user and document version. It verifies candidate semantic matches and selects supporting passages to shorten prompts.
+AETHER is Python middleware that routes documentation questions. In the local integrated flow, it returns a saved answer only when the user, document version, request settings and answer checks show that reuse is safe; otherwise it sends the question to inference. That flow can also select supporting passages to shorten prompts. The packaged `aether-serve` gateway currently provides exact caching; its hosted-provider mode bypasses caching and compression.
 
 ## Connect an online model
 

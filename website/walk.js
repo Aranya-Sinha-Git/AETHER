@@ -22,19 +22,19 @@ function describe(row) {
   const reuse = row.provider_calls === 0;
   const compressed = row.compressed;
   const prompt = compressed
-    ? "AETHER ranks passages by keywords and meaning, penalizes duplicates and keeps linked exceptions together. It restores source order and recounts the full prompt, including instructions and the question."
-    : "All passages fit. AETHER keeps the original order and counts the question, instructions and chat template with the model’s tokenizer. Compression is off for this request.";
+    ? "AETHER finds handbook passages that match the question by words and meaning, avoids duplicates, and keeps related exceptions together. It restores the document order and counts all the text sent to the model, including the question and instructions."
+    : "All passages fit, so AETHER keeps them in document order. It counts the question, instructions and formatting sent to the model. Shortening the document is not needed for this request.";
   const scope = row.scenario === "different user scope"
     ? "A different user asks the same question. The earlier user’s entry is outside this scope."
     : row.corpus_version === "v2"
       ? "Version 2 of the Cedar handbook changes how long students can reserve a graphics processor (GPU). AETHER only considers saved answers from the selected version."
-      : "The server resolves the user and tenant from credentials, validates the request and selects a document version.";
+      : "The server identifies the user and organization from their sign-in, checks the request and selects a document version.";
   const check = {
-    exact_hit: ["Skip semantic search", "The exact key already matched. AETHER checks the source, cache generation and expiry again before returning the saved answer.", "Exact match"],
-    exact_miss: ["Use exact matches only", "This request uses exact mode. AETHER cannot substitute a similar question, so it needs a fresh answer.", "Exact mode"],
-    verified_miss: ["No verified answer yet", "This is the first request. There is no earlier answer to verify. AETHER needs to call the model.", "Empty cache"],
-    verified_hit: ["Verify the paraphrase", "Similarity suggests the earlier question. AETHER checks protected facts and tests whether each question implies the other. Both directions passed here. The replay never becomes a new candidate.", "Paraphrase accepted"],
-    protected_fact_mismatch: ["Reject a similar question", "The earlier answer covers ordinary users. Accessible sessions have a different rule. The protected role changed, so the verifier rejects reuse even though the wording is similar.", "Role changed"],
+    exact_hit: ["Use the exact saved answer", "The question and request settings match. Before returning the answer, AETHER checks that the handbook has not changed and the answer has not expired.", "Exact match"],
+    exact_miss: ["Use exact matches only", "This request only reuses an answer to the same question with the same settings. A similar question needs a fresh answer.", "Exact match only"],
+    verified_miss: ["No saved answer to check", "This is the first request. There is no earlier answer to compare, so AETHER asks the model for a fresh answer.", "No saved answer"],
+    verified_hit: ["Check the rephrased question", "A search finds a similar earlier question. AETHER checks that important details, such as the user type, match and that both questions mean the same thing. If they do, it reuses the original saved answer.", "Same meaning"],
+    protected_fact_mismatch: ["Get a fresh answer", "The earlier answer is for ordinary users, but this question is about accessible sessions, which have a different timeout. AETHER asks the model for a fresh answer instead of reusing the ordinary-user answer.", "Different user type"],
   }[row.reason];
   const verification = [["Decision", check[2]], ["Reason", row.reason]];
   if (["verified_hit", "protected_fact_mismatch"].includes(row.reason)) {
@@ -47,13 +47,13 @@ function describe(row) {
       [["Handbook", "Cedar · " + row.corpus_version], ["Cache mode", row.cache_mode], ["Compression", compressed ? "On" : "Off"]]],
     [compressed ? "Select the evidence" : "Prepare the full prompt", prompt, "Prepared context", context],
     [exact ? "Find an exact match" : "Check for an exact match",
-      "AETHER checks the full question, instructions, source content, user scope, model, tokenizer and settings. " +
-      (exact ? "The stored answer matches and is still valid." : "No current entry matches this request."),
-      "Cache lookup", [["Exact key", exact ? "Hit" : "Miss"], ["Next", exact ? "Freshness check" : row.cache_mode === "verified" ? "Candidate search" : "Skip verification"]]],
+      "AETHER checks that the question, instructions, handbook, user, model and settings match the saved request. " +
+      (exact ? "The saved answer matches and is still valid." : "There is no saved answer for this exact request."),
+      "Saved-answer lookup", [["Exact match", exact ? "Found" : "Not found"], ["Next", exact ? "Check it is current" : row.cache_mode === "verified" ? "Search for similar questions" : "No further check"]]],
     [check[0], check[1], "Reuse decision", verification],
     [reuse ? "Return the saved answer" : "Generate a fresh answer",
-      reuse ? "AETHER rechecks the source, generation and expiry before replay. The prompt was prepared locally, but no tokens were sent to the model."
-        : "One request leads the model call. Identical requests can share that work. AETHER only caches a complete answer if the source and generation are still current and the deadline holds.",
+      reuse ? "Before reusing the saved answer, AETHER checks that the handbook has not changed and the answer has not expired. No text was sent to the model for this request."
+        : "AETHER asks the model for a fresh answer. Identical requests can share that work. It saves a complete answer only if the handbook has not changed while the model was working.",
       "Recorded answer", [["Answer", row.answer], ["Model calls", row.provider_calls], ["Prompt tokens sent", row.upstream_prompt_tokens], ["Request time", row.elapsed_ms + " ms"]]],
   ];
 }

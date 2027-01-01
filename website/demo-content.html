@@ -91,8 +91,8 @@
 
   <section id="compression" class="wrap compression" aria-labelledby="compression-title">
     <div class="section-intro">
-      <h2 id="compression-title">See what the model reads.</h2>
-      <p>A prompt is the text sent to the model. It includes the question, instructions, and handbook passages. Tokens are the units the model uses to count that text.</p>
+      <h2 id="compression-title">Compare the handbook text sent to the model.</h2>
+      <p>The cards below show handbook passages only. “All passages” shows the full document; “Selected passages” shows what compression kept. The token total also includes the question, instructions, and model formatting.</p>
     </div>
     <div class="prompt-inspector" hidden>
       <div class="prompt-overview">
@@ -103,13 +103,13 @@
       </div>
       <div class="prompt-evidence">
         <div class="prompt-toolbar">
-          <div class="prompt-options" role="group" aria-label="Prompt version">
-            <button type="button" data-prompt="full" aria-pressed="true">Full prompt</button>
-            <button type="button" data-prompt="compressed" aria-pressed="false">Compressed prompt</button>
+          <div class="prompt-options" role="group" aria-label="Handbook passages shown">
+            <button type="button" data-prompt="full" aria-pressed="true">All passages</button>
+            <button type="button" data-prompt="compressed" aria-pressed="false">Selected passages</button>
           </div>
           <div class="prompt-stats" aria-live="polite"><strong id="prompt-tokens"></strong> tokens <span id="prompt-count"></span></div>
         </div>
-        <p class="prompt-legend">Handbook passages in the selected prompt. Blue highlights mark passages kept after compression.</p>
+        <p class="prompt-legend">Blue marks passages also included in the selected version. The cards do not show the question or instructions; those are included in the token total above.</p>
         <ol id="prompt-passages" tabindex="0" aria-label="Handbook passages"></ol>
       </div>
     </div>
@@ -152,7 +152,7 @@
         </label>
       </div>
       <p id="workload-summary" aria-live="polite"></p>
-      <p class="chart-method">Exact match compares answers after standardizing formatting. Fact correctness checks whether an answer gets the required details right.</p>
+      <p class="chart-method">Each question group covers one handbook rule. A group counts as an exact match only when every answer matches after formatting is standardized. It counts as fact-correct only when every answer includes the required details.</p>
       <div class="results-layout">
         <div id="workload-chart" role="group" aria-labelledby="workload-title"></div>
         <aside class="case-study" id="recorded-case" aria-labelledby="case-title" aria-live="polite" tabindex="-1">

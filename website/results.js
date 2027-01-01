@@ -14,8 +14,8 @@
   const metrics = [
     { key: "calls", label: "Model calls", denominator: row => row.requests },
     { key: "tokens", label: "Prompt tokens sent", denominator: row => row.tokens },
-    { key: "exact", label: "Exact-match families", denominator: row => row.families },
-    { key: "fact", label: "Fact-correct families", denominator: row => row.families },
+    { key: "exact", label: "Question groups with exact answers", denominator: row => row.families },
+    { key: "fact", label: "Question groups with all required facts right", denominator: row => row.families },
   ];
   let selectedMode = "compression_only";
   let selectedMetric = "fact";
@@ -43,7 +43,7 @@
     const rows = showcase.workloads[workload.value];
     const baseline = rows.baseline;
     explorer.querySelector("#workload-summary").textContent =
-      `${baseline.requests} requests across three runs. The baseline calls the model every time. Exact caching starts with an empty cache. A handbook rule counts as correct only if every question about it passes.`;
+      `${baseline.requests} requests across three runs. The baseline calls the model every time. Exact caching starts with an empty cache. Each question group covers one handbook rule; it counts as correct only if every question in that group passes.`;
     chart.replaceChildren(...metrics.map(metric => {
       const group = document.createElement("section");
       group.className = "metric-group";

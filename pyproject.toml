@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aether-local"
 version = "0.1.0"
-description = "CPU-first documentation middleware"
+description = "Prompt routing middleware for documentation assistants"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.6.0"]
 
