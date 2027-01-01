@@ -1,9 +1,7 @@
 # Current handover
 
-**2027-01-01 — T18 product wording and download name verified locally.** The wheel and source archive use `aether-local`. Windows 11 / CPython 3.13.6: a fresh wheel install and extracted suite passed 121 tests with four CUDA skips. The installed walkthrough passed 7/7 and `pip check` was clean. See [T17 packaging](../docs/T17-PACKAGING.md).
+**2027-01-01 — Hosted provider follow-up.** Added OpenAI, Anthropic and Gemini API adapters configured through `AETHER_PROVIDER`, `AETHER_PROVIDER_MODEL` and provider API-key environment variables; `AETHER_API_KEY` remains the separate gateway credential. The gateway stays on loopback. Hosted answers bypass cache and compression, and `/ready` checks configuration only. The static website is a recorded replay, not a provider UI. Updated generic product wording; preserved experiment provenance and the existing distribution name. See D07 and README.
 
-**Website** — The full [interactive demo](https://aether-1000.netlify.app/#try-demo) is below homepage installation. The standalone page and detailed walkthrough still work. Production deploy `6b376eb23fa7bec6cfa3064a` is verified. All 15 paths returned HTTP 200, the `aether-local` downloads matched their checksums, and Chrome verified the inline replay and badge absence. The macOS/Linux commands remain unrun on those systems.
+Windows 11 / CPython 3.13.6: hosted mock tests 4/4, gateway tests 5/5, CPU suite 121 passed / 8 optional skips; `node --check website/showcase.js` passed. Actual online calls, model-specific options and credentials remain unverified. No package rebuild or website deployment was performed.
 
-**T15** — The evaluation remains frozen. It recorded 1,620 observations, zero HTTP errors, zero approved semantic hits, 71.9–76.1% prompt-token reduction and lower accuracy on two workloads. Do not tune against the blind dataset.
-
-**Resume** — Gate 4 remains conditional. Obtain the owner license choice, review pinned and transitive dependency notices, and repeat the release checks for the exact distribution candidates before a package registry release.
+**Resume:** Run a controlled real API smoke test for each provider with owner-configured credentials and model IDs; review hosted model identity and token accounting before enabling caching or compression. Gate 4 remains conditional on the owner license choice, dependency notices and release checks. Preserve frozen T15 evaluation.

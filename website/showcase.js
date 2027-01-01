@@ -35,7 +35,7 @@ const showcase = JSON.parse(document.querySelector("#showcase-data").textContent
         "Version 2 raises that limit to ", current, ".",
       );
     }
-    output.querySelector("#hero-route").textContent = cacheHit ? "Saved answer" : "Local model";
+    output.querySelector("#hero-route").textContent = cacheHit ? "Saved answer" : "Model";
     output.querySelector("#hero-answer").textContent = row.answer;
     output.querySelector("#hero-reason").textContent = descriptions[key];
     output.querySelector("#hero-calls").textContent = row.provider_calls;

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aether-local"
 version = "0.1.0"
-description = "CPU-first local documentation middleware"
+description = "CPU-first documentation middleware"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.6.0"]
 
@@ -14,7 +14,7 @@ aether-serve = "aether.cli:serve"
 aether-demo = "aether.cli:demo"
 
 [project.optional-dependencies]
-gateway = ["fastapi==0.170.1", "uvicorn==0.58.0"]
+gateway = ["fastapi==0.170.1", "uvicorn==0.58.0", "httpx==0.29.0"]
 dev = ["fastapi==0.170.1", "uvicorn==0.58.0", "httpx==0.29.0", "openai==3.76.1"]
 demo = ["fastapi==0.170.1", "httpx==0.29.0"]
 models = ["llama-cpp-python==0.3.38"]

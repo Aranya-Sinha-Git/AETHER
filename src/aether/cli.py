@@ -1,4 +1,4 @@
-"""Installed CPU-first commands for the local AETHER application."""
+"""Installed CPU-first commands for the AETHER application."""
 
 import argparse
 import asyncio
@@ -13,7 +13,7 @@ def _user_data_dir() -> Path:
 
 
 def serve() -> None:
-    """Start the optional local model gateway on loopback."""
+    """Start the model gateway on loopback."""
     parser = argparse.ArgumentParser(description=__doc__)
     model_default = (
         Path(os.environ['AETHER_MODEL_PATH'])
@@ -21,6 +21,8 @@ def serve() -> None:
         else _user_data_dir() / 'models' / 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
     )
     parser.add_argument('--model', type=Path, default=model_default)
+    parser.add_argument('--provider', choices=('local', 'openai', 'anthropic', 'gemini'), default=os.environ.get('AETHER_PROVIDER', 'local'))
+    parser.add_argument('--provider-model', default=os.environ.get('AETHER_PROVIDER_MODEL'))
     parser.add_argument('--port', type=int, default=None)
     parser.add_argument('--cache', type=Path, default=None)
     args = parser.parse_args()
@@ -53,11 +55,22 @@ def serve() -> None:
         parser.error(f'Gateway or model runtime is missing ({exc.name}); install the gateway and models extras first.')
 
     cache = ExactCache(cache_path, ttl=ttl)
-    provider = LocalLlamaProvider(args.model, n_ctx=2048, n_gpu_layers=0)
+    if args.provider == 'local':
+        provider = LocalLlamaProvider(args.model, n_ctx=2048, n_gpu_layers=0)
+    else:
+        from aether.providers.hosted import HostedProvider
+        key_name = {'openai': 'OPENAI_API_KEY', 'anthropic': 'ANTHROPIC_API_KEY', 'gemini': 'GEMINI_API_KEY'}[args.provider]
+        if not os.environ.get(key_name) or not args.provider_model:
+            parser.error(f'Set {key_name} and AETHER_PROVIDER_MODEL (or --provider-model).')
+        try:
+            provider = HostedProvider(args.provider, args.provider_model, os.environ[key_name])
+        except ValueError as exc:
+            parser.error(str(exc))
     app = create_app(
         provider,
         credentials={api_key: ('local', 'local', True)},
         cache=cache,
+        timeout=60.0 if args.provider != 'local' else 10.0,
     )
     uvicorn.run(app, host='127.0.0.1', port=port)
 

@@ -1,6 +1,20 @@
 # AETHER
 
-AETHER is CPU-first middleware for local documentation assistants. It reduces repeat inference by reusing answers scoped to the user and document version. It verifies candidate semantic matches and selects supporting passages to shorten prompts.
+AETHER is CPU-first middleware for documentation assistants. It reduces repeat inference by reusing answers scoped to the user and document version. It verifies candidate semantic matches and selects supporting passages to shorten prompts.
+
+## Connect an online model
+
+Install `.[gateway]`, then configure the provider, a model ID available to your account, its API key, and a separate key for the AETHER gateway. For example, in PowerShell:
+
+```powershell
+$env:AETHER_API_KEY = '<your gateway key>'
+$env:AETHER_PROVIDER = 'openai' # also: anthropic or gemini
+$env:AETHER_PROVIDER_MODEL = '<provider model ID>'
+$env:OPENAI_API_KEY = '<your OpenAI API key>' # ANTHROPIC_API_KEY or GEMINI_API_KEY for those providers
+aether-serve
+```
+
+Send a text-only OpenAI-compatible chat completion to `http://127.0.0.1:8000/v1/chat/completions`, using the gateway key as the bearer token and the configured model ID in the request. AETHER supports one user message and an optional system message; streaming, tools and multi-turn conversations are unavailable. Provider API access requires a provider account and may incur charges; ChatGPT or Claude subscriptions do not themselves configure API access. The prompt is sent to the selected provider. `/ready` checks configuration, not credentials or connectivity. Hosted responses bypass AETHER caching and compression until provider identity and exact token counting are reviewed. Provider-specific model settings may be rejected by the upstream API. The packaged website is a recorded demo, not a provider connection interface.
 
 ## Try the offline walkthrough
 
