@@ -35,11 +35,3 @@ installCopy.addEventListener("click", async () => {
   }
 });
 showInstallStep();
-
-// Keep bookmarks to the sections that used to live on this page working.
-const demoSections = new Set(["#request-preview", "#walkthrough", "#compression", "#demo", "#results"]);
-function followDemoBookmark() {
-  if (demoSections.has(location.hash)) location.replace(`demo.html${location.hash}`);
-}
-window.addEventListener("hashchange", followDemoBookmark);
-followDemoBookmark();

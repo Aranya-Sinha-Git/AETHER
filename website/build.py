@@ -128,20 +128,27 @@ def build():
     (output / "how-it-works.html").write_text(
         walk.substitute(stylesheet=stylesheet, traces=embedded_json(traces)), encoding="utf-8")
     observations = {row["scenario"]: row for row in evidence["observations"]}
-    template = Template((HERE / "index.html").read_text("utf-8"))
-    page = template.substitute(
-        version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
-        size=f"{wheel.stat().st_size / 1024:.1f}",
-    )
-    (output / "index.html").write_text(page, encoding="utf-8")
     showcase = showcase_data(traces, observations)
     handbook = showcase["handbook"]
+    demo_content = Template((HERE / "demo-content.html").read_text("utf-8"))
+    demo_context = {
+        "showcase": embedded_json(showcase),
+        "login_limit": handbook["loginLimit"],
+        "accessible_timeout": handbook["accessibleTimeout"],
+        "gpu_v1": handbook["studentGpuLimits"]["v1"],
+        "gpu_v2": handbook["studentGpuLimits"]["v2"],
+        "maintenance_notice": handbook["maintenanceNotice"],
+    }
+    home = Template((HERE / "index.html").read_text("utf-8"))
+    (output / "index.html").write_text(home.substitute(
+        version=version, stylesheet=stylesheet, wheel=wheel.name, source=source.name,
+        size=f"{wheel.stat().st_size / 1024:.1f}",
+        demo_content=demo_content.substitute(title_tag="h2", **demo_context),
+    ), encoding="utf-8")
     demo = Template((HERE / "demo.html").read_text("utf-8"))
     (output / "demo.html").write_text(demo.substitute(
-        version=version, stylesheet=stylesheet, showcase=embedded_json(showcase),
-        login_limit=handbook["loginLimit"], accessible_timeout=handbook["accessibleTimeout"],
-        gpu_v1=handbook["studentGpuLimits"]["v1"], gpu_v2=handbook["studentGpuLimits"]["v2"],
-        maintenance_notice=handbook["maintenanceNotice"],
+        version=version, stylesheet=stylesheet,
+        demo_content=demo_content.substitute(title_tag="h1", **demo_context),
     ), encoding="utf-8")
     print(output / "index.html")
 

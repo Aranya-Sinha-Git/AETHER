@@ -157,3 +157,7 @@ Keep the existing test suite in the source distribution. List the shared test he
 ## D42 - 2027-01-01 - Use aether-local for the Python distribution
 
 Use capability-focused product descriptions and the `aether-local` distribution name for the wheel, source archive and website downloads. Keep the version, Python import and console commands. Use a fresh environment when switching from an earlier download so two distributions do not share installed files. The PyPI JSON endpoint returned HTTP 404 for this name on 2027-01-01. Confirm name availability before registry publication.
+
+## D43 - 2027-01-01 - Place the interactive demo below homepage installation
+
+Keep the introduction, downloads and installation first on the homepage. Render the full demo from one shared template on the homepage and at the existing standalone URL. Homepage links and bookmarks jump directly to the corresponding sections.

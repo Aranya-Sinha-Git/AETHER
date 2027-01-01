@@ -170,3 +170,11 @@ Turned off the Powered by Netlify badge in the live project's General settings a
 At the owner's request, published the verified 15-file website bundle from `522893d` to the existing [AETHER site](https://aether-1000.netlify.app/) through Netlify's manual upload. Deploy `6b376c35279b29506c59237c` was published at 09:04:57 UTC and verified as current and ready. All 15 live paths returned HTTP 200. The 12 non-HTML files, including both package downloads and the checksum file, matched the uploaded bundle byte for byte.
 
 Windows Chrome displayed the new wheel filename in both the Windows PowerShell and macOS/Linux commands on the [installation page](https://aether-1000.netlify.app/#install). The badge frame was absent and Netlify confirmed the project badge setting is off. The website provides direct downloads. The package registry release remains pending the license choice and dependency-notice review.
+
+## T16 demo on the homepage · 2027-01-01
+
+At the owner's request, the [full demo](https://aether-1000.netlify.app/#try-demo) now follows the homepage's introduction, downloads and installation guide. Homepage Demo, Try the demo and Results links jump down the page. The standalone demo and detailed walkthrough still work. Both demo pages share one build template and the same saved evaluation data.
+
+Windows 11 / CPython 3.13.6 / Node 22.19.0: `python website/build.py`, `node --check website/site.js` and the 15-file ZIP integrity check passed. `python -m unittest discover -s tests -q` passed 117 with eight optional skips and zero failures. Chrome verified the layout and interactions at six widths, the homepage bookmarks and keyboard navigation, the JavaScript-free fallback, and the standalone demo, including all 60 displayed T15 values. Axe found zero violations on the updated homepage at 375 and 1440 px.
+
+Netlify published the update at 09:15:33 UTC. Deploy `6b376eb23fa7bec6cfa3064a` is current and ready. All 15 live paths returned HTTP 200, the renamed downloads matched their checksums, and the inline replay worked in live Chrome. The Netlify badge remained absent.
